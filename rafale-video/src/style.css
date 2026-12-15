@@ -35,13 +35,15 @@ svg.layer { overflow: visible; }
 .slam .o { color: transparent; -webkit-text-stroke: 3px #fff; }
 .bar { position: absolute; height: 14px; background: var(--red); transform-origin: 0 50%; }
 
-.chip { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 30px; letter-spacing: .1em; text-transform: uppercase; color: #fff;
+.chip { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 42px; letter-spacing: .1em; text-transform: uppercase; color: #fff;
   background: var(--red); padding: 10px 18px 9px; }
 .chip.w { background: #fff; color: #000; }
 .chip .k { font-weight: 400; opacity: .75; margin-right: 14px; }
-.small { font-family: 'JetBrains Mono', monospace; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.small { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 38px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.88); }
+.kicker { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 40px; letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+.kicker i { display: inline-block; width: 26px; height: 26px; background: var(--red); margin-right: 18px; vertical-align: -2px; }
 
-.maplabel { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; color: #fff;
+.maplabel { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 32px; letter-spacing: .1em; text-transform: uppercase; color: #fff;
   padding: 5px 11px; background: rgba(0,0,0,.82); border-left: 4px solid #fff; }
 .maplabel.red { border-left-color: var(--red); }
 .maplabel.fill { background: var(--red); border-left-color: #fff; }
@@ -50,7 +52,7 @@ svg.layer { overflow: visible; }
 .maplabel.big { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 52px; letter-spacing: .02em; padding: 2px 16px 4px; }
 
 .counter { font-family: 'Anton', sans-serif; color: #fff; line-height: .86; }
-.counter .lab { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 26px; letter-spacing: .16em; display: block; color: #fff; margin-top: 14px; }
+.counter .lab { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 36px; letter-spacing: .16em; display: block; color: #fff; margin-top: 14px; }
 .counter .lab b { background: var(--red); padding: 2px 10px; }
 
 /* HUD */
@@ -59,7 +61,7 @@ svg.layer { overflow: visible; }
 #hud .tr { right: 40px; top: 40px; border-right-width: 2px; border-top-width: 2px; }
 #hud .bl { left: 40px; bottom: 40px; border-left-width: 2px; border-bottom-width: 2px; }
 #hud .br { right: 40px; bottom: 40px; border-right-width: 2px; border-bottom-width: 2px; }
-#hud .lab { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+#hud .lab { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.72); }
 #hud .lab b { color: #fff; font-weight: 700; }
 #hud .lab .r { color: var(--red); }
 #hud .dot { display: inline-block; width: 12px; height: 12px; background: var(--red); margin-right: 14px; vertical-align: 0; }
@@ -73,6 +75,9 @@ svg.layer { overflow: visible; }
 
 #end { background: #000; display: grid; place-items: center; }
 #end .brand { font-family: 'Anton', sans-serif; font-size: 190px; letter-spacing: .02em; line-height: 1; }
-#end .brand i { display: inline-block; width: 52px; height: 52px; background: var(--red); margin-right: 36px; vertical-align: 32px; }
-#end .sub { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 30px; letter-spacing: .3em; text-align: center; margin-top: 26px; }
+#end .brand i { display: inline-block; width: .5em; height: .5em; background: var(--red); margin-right: .2em; vertical-align: .08em; }
+#end .card { text-align: center; }
+#end .sub { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 56px; letter-spacing: .22em; text-align: center; margin-top: 30px; }
+#end .rule { width: 240px; height: 6px; background: var(--red); margin: 34px auto 30px; }
+#end .next { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 36px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); }
 #end .sub span { color: var(--red); }

@@ -19,6 +19,16 @@ Pour que ça tombe juste, la musique doit démarrer **à 0 s** de la vidéo, au 
 référence. Si la piste choisie dans la bibliothèque TikTok commence ailleurs, décaler son point de départ
 jusqu'à ce que le premier gros temps tombe sur l'apparition de « RAFALE » (0,62 s).
 
+## v3 : relecture par 8 agents
+
+La v2 a été évaluée par 8 relecteurs (synchro musicale, direction artistique, 3D, narration, format TikTok,
+vérification des faits, contrôle technique, spectateur type) : note moyenne **6,3/10**. Corrections appliquées :
+script réécrit et vérifié (« équipé », « feu vert américain », « plus de 300 avions »), accroche dès la
+première image, noms d'industriels en gros titres, textes agrandis et gardés à gauche (interface TikTok à
+droite), HUD allégé, montée stroboscopique sur la fin de la musique (temps 108 → 113) puis passage de l'avion
+au-dessus de la caméra sur le coup final, flashs plafonnés, verrière dorée, entrées d'air et
+post-combustion retravaillées, niveaux de voix égalisés, mixage à −16 LUFS.
+
 ## Fabrication
 
 Tout est généré par du code :
@@ -42,11 +52,12 @@ npx esbuild src/gl/main.js --bundle --format=iife --minify --outfile=src/gl.bund
 # voix (facultatif : les WAV sont déjà dans audio/) — pip install piper-tts, puis télécharger la voix
 # https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/tom/medium
 python tools/tts.py chemin/vers/fr_FR-tom-medium.onnx 0.85
+python tools/tts.py chemin/vers/fr_FR-tom-medium.onnx 0.85 - --only gripen   # refaire une seule prise
 python tools/marks.py audio/vo_*.wav   # (facultatif) instants des mots, pour mettre à jour "marks"
 
 python tools/timeline.py         # cale les répliques sur la grille -> src/timeline.js, audio/timeline.json
 node tools/render.mjs 3 30       # -> out/video.mp4 (muet)   (Playwright + ffmpeg, ~0,6 s par image)
-tools/mux.sh                     # voix seule (tools/voice.py) -> out/rafale.mp4
+tools/mux.sh                     # voix seule (tools/voice.py), −16 LUFS -> out/rafale.mp4
 ```
 
 Aperçu en direct : ouvrir `src/index.html` dans un navigateur, ou `src/index.html?t=12.5` pour figer une image.
@@ -54,7 +65,9 @@ Aperçu en direct : ouvrir `src/index.html` dans un navigateur, ou `src/index.ht
 ## Modifier
 
 - **Texte de la voix** : `narration.json` (`text` = réplique, `say` = orthographe phonétique pour la synthèse,
-  `marks` = instant des mots-clés). Relancer `tts.py`, mettre à jour `marks`, puis `timeline.py`.
+  `marks` = instant des mots-clés, `beat` = temps sur lequel la réplique démarre). Relancer `tts.py`
+  (`--only id` pour une seule réplique), mettre à jour `marks`, puis `timeline.py` (qui vérifie qu'aucune
+  réplique ne chevauche la suivante).
 - **Grille rythmique** (autre musique) : `BEAT`, `PHASE`, `FINAL_HIT` dans `tools/timeline.py`.
 - **Scènes, plans 3D, titres, couleurs** : `src/app.js` (plans `SC`, fonction `heroState`, cartes `mapKeys`)
   et `src/style.css`. Les temps sont écrits en numéros de temps : `B(31)` = 31ᵉ temps.
@@ -62,10 +75,11 @@ Aperçu en direct : ouvrir `src/index.html` dans un navigateur, ou `src/index.ht
 ## Chiffres affichés
 
 Commandes à l'export annoncées (Émirats 80, Inde 62, Égypte 54, Indonésie 42, Qatar 36, Grèce 24,
-Croatie 12, Serbie 12 = 322) ; opérations : Afghanistan (2007), Libye (2011), Mali (2013), Irak (2014),
+Croatie 12, Serbie 12 = 322, affiché « plus de 300 ») ; opérations : Afghanistan (2007), Libye (2011), Mali (2013), Irak (2014),
 Syrie (2015). Industriels : Dassault Aviation, Safran (M88), Thales (RBE2), Thales/MBDA (Spectra).
 **À revérifier avant publication** : ces chiffres évoluent, et la carte utilise les frontières actuelles
-(l'Allemagne de 1985 est la RFA).
+(l'Allemagne de 1985 est la RFA). « Sans feu vert américain » vaut pour l'avion ; certaines armes ou
+sous-ensembles ont pu contenir des composants soumis aux règles américaines (ex. l'épisode SCALP/Égypte en 2018).
 
 ## Crédits et licences
 

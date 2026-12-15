@@ -1,21 +1,28 @@
 """Generate the voice-over, one WAV per line, with Piper TTS.
 
-usage: python tools/tts.py <voice.onnx> [length_scale] [speaker_id]
+usage: python tools/tts.py <voice.onnx> [length_scale] [speaker_id] [--only id1,id2]
+(Piper adds random variation: re-run --only on a line to get another take)
 writes audio/vo_<id>.wav and audio/vo.json (durations in seconds)
 """
 import json, subprocess, sys, wave
+ONLY = None
+if "--only" in sys.argv:
+    k = sys.argv.index("--only"); ONLY = set(sys.argv[k + 1].split(",")); del sys.argv[k:k + 2]
 from pathlib import Path
 from piper import PiperVoice, SynthesisConfig
 
 root = Path(__file__).resolve().parent.parent
 voice = PiperVoice.load(sys.argv[1])
 scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
-speaker = int(sys.argv[3]) if len(sys.argv) > 3 else None
+speaker = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None
 lines = json.loads((root / "narration.json").read_text())
 out = root / "audio"
 out.mkdir(exist_ok=True)
-durations = {}
+vo = out / "vo.json"
+durations = json.loads(vo.read_text()) if ONLY and vo.exists() else {}
 for line in lines:
+    if ONLY and line["id"] not in ONLY:
+        continue
     path = out / f"vo_{line['id']}.wav"
     with wave.open(str(path), "wb") as w:
         voice.synthesize_wav(line.get("say", line["text"]), w,

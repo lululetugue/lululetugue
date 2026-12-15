@@ -28,6 +28,8 @@ def load(path):
 
 for k, line in TL["lines"].items():
     x = load(root / "audio" / f"vo_{k}.wav")
+    act = x[np.abs(x) > 0.02]                       # same speech level for every line
+    x = x * (0.12 / max(1e-6, float(np.sqrt(np.mean(act ** 2)))))
     i = int(round(line["start"] * SR))
     n = min(len(x), len(buf) - i)
     buf[i:i + n] += x[:n]

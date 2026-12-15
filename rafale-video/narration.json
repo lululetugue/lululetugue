@@ -2,21 +2,25 @@
   {
     "id": "intro",
     "section": true,
-    "text": "Le Rafale. Pensé, motorisé et armé par un seul pays.",
+    "text": "Le Rafale. Pensé, motorisé et équipé par un seul pays.",
     "marks": {
       "rafale": 0.12,
-      "pense": 0.9,
-      "seul": 2.88
-    }
+      "pense": 0.88,
+      "motorise": 1.58,
+      "equipe": 2.42,
+      "seul": 3.04
+    },
+    "beat": 1
   },
   {
     "id": "moteur",
     "section": false,
     "text": "Le moteur ? Safran.",
     "marks": {
-      "moteur": 0.38,
-      "safran": 1.34
-    }
+      "moteur": 0.4,
+      "safran": 1.28
+    },
+    "beat": 10
   },
   {
     "id": "radar",
@@ -24,9 +28,10 @@
     "text": "Le radar ? Thales.",
     "say": "Le radar ? Talèss.",
     "marks": {
-      "radar": 0.34,
-      "thales": 1.14
-    }
+      "radar": 0.18,
+      "thales": 0.56
+    },
+    "beat": 15
   },
   {
     "id": "spectra",
@@ -34,103 +39,127 @@
     "text": "Le brouillage ? Thales et MBDA.",
     "say": "Le brouillage ? Talèss, et èm bé dé a.",
     "marks": {
-      "brouillage": 0.34,
-      "thales": 0.9,
-      "mbda": 1.86
-    }
+      "brouillage": 0.3,
+      "thales": 0.88,
+      "mbda": 1.8
+    },
+    "beat": 20
   },
   {
     "id": "france",
     "section": false,
-    "text": "Cent pour cent français.",
+    "text": "Fabriqué en France.",
     "marks": {
-      "cent": 0.0,
-      "francais": 0.6
-    }
+      "fabrique": 0.0,
+      "france": 0.66
+    },
+    "beat": 27
   },
   {
     "id": "sortie",
     "section": true,
-    "text": "1985 : la France claque la porte du programme européen.",
-    "say": "Mille neuf cent quatre-vingt-cinq : la France claque la porte du programme européen.",
+    "text": "1985 : la France quitte le projet européen.",
+    "say": "Mille neuf cent quatre-vingt-cinq : la France quitte le projet européen.",
     "marks": {
-      "y1985": 0.05,
-      "france": 1.94,
-      "porte": 2.7
-    }
+      "y1985": 0.0,
+      "france": 1.76,
+      "quitte": 1.96
+    },
+    "beat": 31
   },
   {
     "id": "euro",
     "section": false,
-    "text": "Ses partenaires font l'Eurofighter. Paris part en solo.",
-    "say": "Ses partenaires font l'Euro-faille-teur. Paris part en solo.",
+    "text": "Ses partenaires font l'Eurofighter. La France part en solo.",
+    "say": "Ses partenaires font l'Euro-faille-teur. La France part en solo.",
     "marks": {
-      "eurofighter": 1.02,
-      "paris": 1.96,
-      "solo": 2.64
-    }
+      "eurofighter": 0.92,
+      "france": 2.0,
+      "solo": 2.78
+    },
+    "beat": 42
   },
   {
     "id": "gripen",
     "section": true,
-    "text": "Le Gripen suédois ? Un moteur d'origine américaine.",
-    "say": "Le Gripène suédois ? Un moteur d'origine américaine.",
+    "text": "Et la Suède ? Son Gripen a un moteur américain.",
+    "say": "Et la Suède ? Son Gripène a un moteur américain.",
     "marks": {
-      "gripen": 0.24,
-      "moteur": 1.36,
-      "americaine": 2.26
-    }
+      "suede": 0.22,
+      "gripen": 1.06,
+      "moteur": 1.82,
+      "americain": 2.2
+    },
+    "beat": 51
   },
   {
     "id": "veto",
     "section": false,
-    "text": "Pour le vendre, il faut l'accord de Washington.",
+    "text": "L'exporter ? Il faut le feu vert de Washington.",
     "marks": {
-      "accord": 1.28,
-      "washington": 1.68
-    }
+      "exporter": 0.1,
+      "feu": 1.5,
+      "washington": 2.1
+    },
+    "beat": 58
   },
   {
     "id": "libre",
     "section": true,
-    "text": "Le Rafale, lui, s'exporte sans aucun veto étranger.",
+    "text": "Le Rafale, lui, s'exporte sans feu vert américain.",
     "marks": {
-      "rafale": 0.1,
-      "veto": 2.42
-    }
+      "rafale": 0.12,
+      "exporte": 1.46,
+      "feu": 2.1,
+      "americain": 2.54
+    },
+    "beat": 65
   },
   {
     "id": "export",
     "section": true,
     "text": "Résultat : huit pays clients, plus de trois cents avions commandés.",
     "marks": {
-      "huit": 0.88,
-      "trois_cents": 2.34
-    }
+      "huit": 0.9,
+      "trois_cents": 2.3
+    },
+    "beat": 75
   },
   {
     "id": "combat",
     "section": true,
-    "text": "Engagé au combat : Afghanistan, Libye, Mali, Irak, Syrie.",
-    "say": "Engagé au combat : Afganistan, Libie, Mali, Irak, Syrie.",
+    "text": "Et Paris l'envoie où il veut : Afghanistan, Libye, Mali, Irak, Syrie.",
+    "say": "Et Paris l'envoie où il veut : Afganistan, Libie, Mali, Irak, Syrie.",
     "marks": {
-      "combat": 0.6,
-      "af": 0.86,
-      "ly": 1.84,
-      "ml": 2.54,
-      "iq": 3.28,
-      "sy": 3.84
-    }
+      "veut": 1.14,
+      "af": 1.34,
+      "ly": 2.52,
+      "ml": 3.0,
+      "iq": 3.68,
+      "sy": 4.24
+    },
+    "beat": 85
   },
   {
     "id": "outro",
     "section": true,
-    "text": "Quarante ans plus tard, aucun autre pays de l'Union ne construit seul son chasseur.",
+    "text": "Quarante ans plus tard, aucun autre chasseur de l'Union n'est fait par un seul pays.",
     "marks": {
       "quarante": 0.0,
-      "union": 2.2,
-      "seul": 3.02,
-      "chasseur": 3.38
+      "aucun": 1.16,
+      "union": 2.22,
+      "seul": 3.0
+    },
+    "beat": 97
+  },
+  {
+    "id": "fin",
+    "section": false,
+    "beat": 108,
+    "text": "L'indépendance, ça se construit.",
+    "marks": {
+      "independance": 0.12,
+      "construit": 1.32
     }
   }
 ]

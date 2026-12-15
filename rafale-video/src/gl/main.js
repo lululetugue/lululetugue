@@ -56,7 +56,7 @@ const dpos = new Float32Array(DUST * 3);
 for (let i = 0; i < DUST; i++) { dpos[i * 3] = (Math.random() - 0.5) * 80; dpos[i * 3 + 1] = (Math.random() - 0.5) * 40; dpos[i * 3 + 2] = (Math.random() - 0.5) * 80; }
 dustGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
 const dotTex = radialTex('rgba(255,255,255,1)', 'rgba(255,255,255,0)');
-const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.12, map: dotTex, transparent: true, depthWrite: false, color: 0xff6050, blending: THREE.AdditiveBlending, opacity: 0.6 }));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.06, map: dotTex, transparent: true, depthWrite: false, color: 0xff6050, blending: THREE.AdditiveBlending, opacity: 0.35 }));
 scene.add(dust);
 
 // speed streaks + clouds for the flight shot
@@ -79,8 +79,10 @@ function cloudTex() {
 const ctex = cloudTex();
 const clouds = [];
 for (let i = 0; i < 26; i++) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctex, color: 0x6a5856, transparent: true, depthWrite: false, opacity: 0 }));
-  s.userData = { x: (Math.random() - 0.5) * 120, y: -12 - Math.random() * 16, z: Math.random(), s: 16 + Math.random() * 22 };
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctex, color: 0xc8a8a0, transparent: true, depthWrite: false, opacity: 0 }));
+  const near = i % 3 === 0; // a third of the clouds pass beside the camera for parallax
+  s.userData = near ? { x: (Math.random() < 0.5 ? -1 : 1) * (28 + Math.random() * 25), y: -3 + Math.random() * 6, z: Math.random(), s: 10 + Math.random() * 10, near }
+    : { x: (Math.random() - 0.5) * 120, y: -12 - Math.random() * 16, z: Math.random(), s: 16 + Math.random() * 22, near };
   scene.add(s); clouds.push(s);
 }
 
@@ -196,7 +198,7 @@ function render(st) {
     backdrop.visible = bd.opacity > 0;
     if (backdrop.visible) { backdrop.position.copy(v3(bd.pos)); backdrop.scale.setScalar(bd.scale); backdrop.lookAt(camera.position); backdrop.material.opacity = bd.opacity; }
     // dust drifts with time
-    dust.position.set(-t * 0.6, Math.sin(t * 0.2) * 0.5, 0); dust.material.opacity = h.dust ?? 0.5;
+    dust.position.set(-t * 0.6, Math.sin(t * 0.2) * 0.5, 0); dust.material.opacity = (h.dust ?? 0.5) * 0.6;
     // flight effects
     const fl = h.flight || 0;
     streaks.material.opacity = fl * 0.55;
@@ -214,7 +216,7 @@ function render(st) {
       const x = 70 - ((t * 55 + u.z * 140) % 140);
       c.position.set(hero.position.x + x, hero.position.y + u.y, hero.position.z + u.x * 0.6);
       c.scale.set(u.s * 1.8, u.s * 0.6, 1);
-      c.material.opacity = fl * 0.55;
+      c.material.opacity = fl * (u.near ? 0.3 : 0.6);
     });
     finalPass.uniforms.uTime.value = t;
     finalPass.uniforms.uChroma.value = h.chroma || 0;

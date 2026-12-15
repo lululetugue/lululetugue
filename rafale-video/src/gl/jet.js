@@ -103,11 +103,11 @@ export function buildJet() {
   });
   wingTex.wrapS = wingTex.wrapT = THREE.RepeatWrapping; wingTex.repeat.set(0.16, 0.16);
 
-  const skin = new THREE.MeshPhysicalMaterial({ map: skinTex, bumpMap: skinTex, bumpScale: 0.5, metalness: 0.65, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45 });
-  const wingMat = new THREE.MeshPhysicalMaterial({ map: wingTex, bumpMap: wingTex, bumpScale: 0.5, metalness: 0.6, roughness: 0.62, clearcoat: 0.08, clearcoatRoughness: 0.6 });
+  const skin = new THREE.MeshPhysicalMaterial({ map: skinTex, bumpMap: skinTex, bumpScale: 0.5, metalness: 0.38, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+  const wingMat = new THREE.MeshPhysicalMaterial({ map: wingTex, bumpMap: wingTex, bumpScale: 0.5, metalness: 0.35, roughness: 0.62, clearcoat: 0.05, clearcoatRoughness: 0.6 });
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.9, roughness: 0.35 });
   const black = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.2, roughness: 0.8 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x120607, metalness: 0.1, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.2 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x3a2808, metalness: 0.85, roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.8 }); // gold-tinted canopy
   const radomeMat = new THREE.MeshPhysicalMaterial({ color: 0x2e3135, metalness: 0.2, roughness: 0.5, clearcoat: 0.4, transparent: true });
   const mats = { skin, wingMat, darkMetal, black, glass, radomeMat };
 
@@ -121,19 +121,23 @@ export function buildJet() {
   skin.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 13.2)];
 
   // canopy + frame
-  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), glass);
-  canopy.scale.set(1.75, 0.46, 0.45); canopy.position.set(11.35, 0.42, 0); jet.add(canopy);
-  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.035, 8, 32, Math.PI), darkMetal);
-  frame.rotation.y = Math.PI / 2; frame.scale.set(1, 0.95, 1); frame.position.set(12.15, 0.45, 0); jet.add(frame);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), glass); // upper half: a bubble, not an egg
+  canopy.scale.set(2.3, 0.6, 0.48); canopy.position.set(10.9, 0.33, 0); jet.add(canopy);
+  for (const [fx, k] of [[11.9, 0.9], [10.0, 0.92]]) { // thin canopy arches
+    const frame = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 8, 40, Math.PI), darkMetal);
+    frame.rotation.y = Math.PI / 2; frame.scale.set(0.48 * k + 0.01, 0.6 * k + 0.01, 1); frame.position.set(fx, 0.33, 0); jet.add(frame);
+  }
 
   // intakes (dark mouths under the canards)
-  for (const s of [1, -1]) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 32, -Math.PI / 2, Math.PI), black);
-    m.scale.set(0.5, 0.42, 1); m.rotation.y = Math.PI / 2; m.position.set(9.55, -0.42, s * 0.92);
-    m.rotation.x = s > 0 ? 0 : Math.PI; jet.add(m);
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 24, Math.PI), darkMetal);
-    lip.rotation.y = Math.PI / 2; lip.rotation.z = s > 0 ? -Math.PI / 2 : Math.PI / 2; lip.scale.set(1.15, 1, 1);
-    lip.position.set(9.56, -0.42, s * 0.92); jet.add(lip);
+  for (const s of [1, -1]) { // real ducts along the lower fuselage sides, dark mouth + half-cone
+    const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 2.8, 32), skin);
+    duct.rotation.z = Math.PI / 2; duct.scale.set(1, 1, 0.85); duct.position.set(8.2, -0.45, s * 0.95); jet.add(duct);
+    const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.37, 32), black);
+    mouth.rotation.y = Math.PI / 2; mouth.scale.set(0.85, 1, 1); mouth.position.set(9.61, -0.45, s * 0.95); jet.add(mouth);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 8, 32), darkMetal);
+    lip.rotation.y = Math.PI / 2; lip.scale.set(0.85, 1, 1); lip.position.set(9.6, -0.45, s * 0.95); jet.add(lip);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 20), darkMetal);
+    cone.rotation.z = -Math.PI / 2; cone.position.set(9.72, -0.32, s * 0.82); jet.add(cone);
   }
 
   // wings (delta) with elevons
@@ -253,7 +257,7 @@ void main(){
 }`;
 function flameSet(z, parent) {
   const out = [];
-  for (const [r, len, a, b] of [[0.4, 5.0, [1, 0.35, 0.18], [0.9, 0.04, 0.01]], [0.3, 3.4, [1, 0.7, 0.5], [1, 0.15, 0.05]], [0.17, 1.8, [1, 0.97, 0.9], [1, 0.5, 0.25]]]) {
+  for (const [r, len, a, b] of [[0.42, 7.0, [1, 0.35, 0.18], [0.9, 0.04, 0.01]], [0.3, 4.5, [1, 0.7, 0.5], [1, 0.15, 0.05]], [0.18, 2.2, [0.85, 0.9, 1], [1, 0.55, 0.3]]]) {
     const m = new THREE.ShaderMaterial({
       vertexShader: flameVS, fragmentShader: flameFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       uniforms: { uLen: { value: len }, uTime: { value: 0 }, uPower: { value: 0 }, uColA: { value: new THREE.Color(...a) }, uColB: { value: new THREE.Color(...b) } },

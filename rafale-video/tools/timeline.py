@@ -35,7 +35,10 @@ def next_grid(t, step):
 out, t, cuts = {}, 0.0, []
 for line in lines:
     d = dur[line["id"]]
-    if line["id"] == "intro":
+    if "beat" in line:              # pinned to a beat of the music (the picture is cut around it)
+        i = line["beat"]
+        assert beat(i) + LEAD >= t, f"{line['id']} would overlap the previous line ({t:.2f}s)"
+    elif line["id"] == "intro":
         i = DOWN
     else:
         i = next_grid(t + GAP - LEAD, 2 if line["section"] else 1)
@@ -45,7 +48,7 @@ for line in lines:
     out[line["id"]] = {"start": round(start, 3), "dur": d, "end": round(start + d, 3), "beat": i, "cut": round(beat(i), 3),
                        "marks": {k: round(start + v, 3) for k, v in line["marks"].items()}}
     t = start + d
-assert t < FINAL_HIT - 0.2, f"voice ends at {t:.2f}s, after the final hit"
+assert t < FINAL_HIT - 0.12, f"voice ends at {t:.2f}s, after the final hit"
 tl = {"lines": out, "total": TOTAL, "voiceEnd": round(t, 3), "beat": BEAT, "phase": PHASE, "down": DOWN,
       "finalHit": FINAL_HIT, "cuts": cuts}
 (root / "audio" / "timeline.json").write_text(json.dumps(tl, indent=2))
