@@ -1,6 +1,6 @@
 # Le Dossier — N°01 : Rafale
 
-Vidéo explicative en motion design (16:9, 1920×1080, 30 i/s, 48 s) sur le Rafale :
+Vidéo explicative en motion design (**vertical 9:16, 1080×1920**, 30 i/s, 47,4 s) sur le Rafale :
 pourquoi la France est le seul pays de l'Union européenne à concevoir seule son avion de combat.
 
 **Résultat : [`out/rafale.mp4`](out/rafale.mp4)** — image + voix off uniquement, **sans musique**.
@@ -29,6 +29,27 @@ droite), HUD allégé, montée stroboscopique sur la fin de la musique (temps 10
 au-dessus de la caméra sur le coup final, flashs plafonnés, verrière dorée, entrées d'air et
 post-combustion retravaillées, niveaux de voix égalisés, mixage à −16 LUFS.
 
+## v4 : rendu Blender, format vertical, toutes les critiques appliquées
+
+- **Avion rendu dans Blender (Cycles)** : nouveau modèle procédural (`tools/blender/build_rafale.py`) avec
+  entrées d'air en D, verrière d'une pièce teintée or, siège et pilote, perche de ravitaillement, tuyères à
+  pétales, missiles et bidon, peinture à lignes de panneaux, rivets et salissures, et un **marquage
+  graphique original** : cocardes, code de dérive « LD-01 », drapeau de dérive, « DANGER », zone de marche,
+  numéro de série « LE DOSSIER N°01 ». Éclairage studio rouge et blanc avec bandes de reflets, flou de bougé réel,
+  débruitage. Les gouvernes (élevons, canards) bougent avec les virages.
+- **Compositage** : Blender rend l'avion seul (PNG transparents, `out/hero/`). La page pose par-dessus les effets
+  three.js calés sur le même modèle : post-combustion avec **diamants de choc**, anneaux et faisceau radar,
+  **bulle Spectra à effet Fresnel**, **traînées de condensation** en bout d'aile, nuages et vitesse.
+- **Format 9:16** pour TikTok : textes en haut à gauche, avion dans la moitié basse, étiquettes de carte qui ne
+  sortent jamais du cadre.
+- **Script** : la raison du départ de 1985 est expliquée (avion plus léger, capable d'apponter, maîtrise du
+  projet) ; surtitres « Le cœur / Les yeux / Le bouclier » ; silhouette du Gripen et drapeau américain ;
+  compteur « ≈ 300 avions commandés » ; avions en action sur la carte des opérations.
+- **Fin** : plus de carton final. Un appel à commenter (« N°02 : quel avion ? ») pendant la montée, puis la
+  marque claque sur le coup final et la vidéo boucle sur le gros plan du nez.
+- **Grain supprimé.**
+- Voix : toujours Piper (`fr_FR-tom-medium`), aucune vraie voix humaine n'étant disponible ici.
+
 ## Fabrication
 
 Tout est généré par du code :
@@ -36,7 +57,7 @@ Tout est généré par du code :
 | Élément | Comment |
 |---|---|
 | Image | une page HTML/SVG/WebGL (`src/`) dont chaque image est une fonction pure du temps (`seek(t)`), capturée image par image avec Playwright |
-| Avion 3D | modèle procédural three.js (`src/gl/jet.js`) : fuselage lissé, ailes delta, canards, réacteurs avec post-combustion animée (shader), vue « rayons X » des moteurs et du radar, bulle de brouillage ; rendu avec bloom et étalonnage (`src/gl/main.js`) |
+| Avion 3D | modèle procédural Blender (`tools/blender/build_rafale.py`, textures `tools/blender/textures.py`), rendu Cycles image par image (`tools/blender/render_hero.py`) ; le même modèle exporté en glTF (`src/rafale.glb`) sert de masque de profondeur aux effets three.js (`src/gl/main.js`) |
 | Cartes | Natural Earth 1:50m (paquet `world-atlas`), projetées en Mercator par `tools/build-map.mjs`, inclinées en 3D, avec avions 3D miniatures en survol |
 | Voix | synthèse vocale Piper, voix masculine `fr_FR-tom-medium`, une réplique par fichier (`audio/vo_*.wav`) |
 | Rythme | grille de temps de la musique : `tools/timeline.py` (place chaque réplique sur un temps) et `src/app.js` (coupes et animations) |
@@ -56,11 +77,20 @@ python tools/tts.py chemin/vers/fr_FR-tom-medium.onnx 0.85 - --only gripen   # r
 python tools/marks.py audio/vo_*.wav   # (facultatif) instants des mots, pour mettre à jour "marks"
 
 python tools/timeline.py         # cale les répliques sur la grille -> src/timeline.js, audio/timeline.json
-node tools/render.mjs 3 30       # -> out/video.mp4 (muet)   (Playwright + ffmpeg, ~0,6 s par image)
+
+# avion Blender (pip install bpy pillow, Python 3.13) :
+python tools/blender/build_rafale.py      # -> assets/rafale.blend + src/rafale.glb
+node tools/blender/states.mjs             # caméra / avion / lumières de chaque image -> out/hero_states.json
+python tools/blender/render_hero.py --samples 18   # -> out/hero/f_*.png (~13 s par image sur 4 cœurs CPU, reprend où il s'est arrêté)
+python tools/blender/still.py             # (facultatif) vues fixes de contrôle
+
+node tools/render.mjs 3 30       # -> out/video.mp4 (muet)   (Playwright + ffmpeg)
 tools/mux.sh                     # voix seule (tools/voice.py), −16 LUFS -> out/rafale.mp4
 ```
 
-Aperçu en direct : ouvrir `src/index.html` dans un navigateur, ou `src/index.html?t=12.5` pour figer une image.
+Aperçu en direct : ouvrir `src/index.html` dans un navigateur (Chrome lancé avec `--allow-file-access-from-files`
+pour charger le modèle et les images Blender), ou `src/index.html?t=12.5` pour figer une image ; `&noplates`
+affiche l'avion three.js à la place des images Blender.
 
 ## Modifier
 
@@ -75,7 +105,7 @@ Aperçu en direct : ouvrir `src/index.html` dans un navigateur, ou `src/index.ht
 ## Chiffres affichés
 
 Commandes à l'export annoncées (Émirats 80, Inde 62, Égypte 54, Indonésie 42, Qatar 36, Grèce 24,
-Croatie 12, Serbie 12 = 322, affiché « plus de 300 ») ; opérations : Afghanistan (2007), Libye (2011), Mali (2013), Irak (2014),
+Croatie 12, Serbie 12 = 322 dont quelques appareils d'occasion, affiché « ≈ 300 », dit « environ trois cents ») ; opérations : Afghanistan (2007), Libye (2011), Mali (2013), Irak (2014),
 Syrie (2015). Industriels : Dassault Aviation, Safran (M88), Thales (RBE2), Thales/MBDA (Spectra).
 **À revérifier avant publication** : ces chiffres évoluent, et la carte utilise les frontières actuelles
 (l'Allemagne de 1985 est la RFA). « Sans feu vert américain » vaut pour l'avion ; certaines armes ou
@@ -85,6 +115,6 @@ sous-ensembles ont pu contenir des composants soumis aux règles américaines (e
 
 - Voix : modèle Piper `fr_FR-tom-medium` (jeu de données sous licence AGPL-3.0 d'après la fiche du modèle).
 - Cartes : Natural Earth (domaine public), via `world-atlas` (ISC).
-- 3D : three.js (MIT).
+- 3D : Blender / bpy (GPL), three.js (MIT). Modèle et marquages : créations originales (insignes fictifs « LD-01 »).
 - Polices : Anton, Inter, JetBrains Mono — SIL Open Font License 1.1.
 - Musique : non incluse (ajoutée par l'auteur sur TikTok).

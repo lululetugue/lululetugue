@@ -61,14 +61,14 @@
     },
     "sortie": {
       "start": 13.099,
-      "dur": 3.289,
-      "end": 16.388,
+      "dur": 4.02,
+      "end": 17.119,
       "beat": 31,
       "cut": 13.039,
       "marks": {
         "y1985": 13.099,
-        "france": 14.859,
-        "quitte": 15.059
+        "france": 15.659,
+        "quitte": 15.839
       }
     },
     "euro": {
@@ -123,13 +123,13 @@
     },
     "export": {
       "start": 31.315,
-      "dur": 3.529,
-      "end": 34.844,
+      "dur": 3.617,
+      "end": 34.932,
       "beat": 75,
       "cut": 31.255,
       "marks": {
         "huit": 32.215,
-        "trois_cents": 33.615
+        "trois_cents": 33.695
       }
     },
     "combat": {

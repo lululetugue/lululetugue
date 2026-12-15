@@ -7,9 +7,10 @@
 (() => {
 'use strict';
 const BT = TL.beat, PH = TL.phase;
+const W = 1080, H = 1920;                    // vertical 9:16 stage
 const B = (i) => PH + BT * i;                 // time of beat i
 const FINAL = TL.finalHit;                    // = B(113)
-const TOTAL = FINAL + 1.25;
+const TOTAL = FINAL + 0.45;                  // ends on the final hit: the loop restarts on the nose close-up
 const $ = (s) => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -64,14 +65,18 @@ let ANCH = {};          // screen positions of 3D anchor points, filled by GL ea
 /* slam: appears exactly on its beat (scale-in punch), pulses on every beat, cuts out */
 function slam(html, o) {
   const e = el('t slam', html, $('#txt'), { fontSize: o.size + 'px', top: o.y + 'px' });
-  if (o.align === 'center') Object.assign(e.style, { left: 0, width: '1920px', textAlign: 'center' });
-  else if (o.align === 'right') Object.assign(e.style, { right: (1920 - o.x) + 'px', textAlign: 'right' });
+  if (o.align === 'center') Object.assign(e.style, { left: 0, width: W + 'px', textAlign: 'center' });
+  else if (o.align === 'right') Object.assign(e.style, { right: (W - o.x) + 'px', textAlign: 'right' });
   else e.style.left = o.x + 'px';
   e.style.transformOrigin = o.align === 'center' ? '50% 50%' : o.align === 'right' ? '100% 50%' : '0% 50%';
   add((t) => {
     const vis = t >= o.tin && t < o.tout;
     e.style.visibility = vis ? 'visible' : 'hidden';
     if (!vis) return;
+    if (!e._fit) { // shrink the font until the line fits the safe area (TikTok buttons on the right)
+      e._fit = true; let fs = o.size; const maxW = o.maxW ?? (W - (o.x || 0) - 150);
+      while (e.offsetWidth > maxW && fs > 40) { fs -= 4; e.style.fontSize = fs + 'px'; }
+    }
     const a = eOutCubic(P(t, o.tin, 0.14));
     const out = eInCubic(P(t, o.tout - 0.12, 0.12));
     const s = lerp(o.from ?? 1.45, 1, a) * (1 + 0.035 * beatPulse(t, 12) * (t > o.tin + 0.1 ? 1 : 0));
@@ -163,13 +168,15 @@ function backdropFor(h, op = 0.6, dist = 45, scale = 80) {
 }
 function rimBehind(h, up = 0.5) { up = Math.min(up, 0.25); const d = V.norm(V.sub(h.cam.target, h.cam.pos)); h.rimDir = V.norm([d[0], d[1] + up, d[2]]); }
 
-function heroState(t) {
+// shots were designed as 16:9 vertical fov; keep (slightly less) horizontal coverage in 9:16
+const portraitFov = (f) => { const hf = 2 * Math.atan(Math.tan(f * D2R / 2) * 16 / 9) * 0.92; return 2 * Math.atan(Math.tan(hf / 2) * H / W) / D2R; };
+function heroState(t, noTrail) {
   const h = baseHero();
   if (inS(t, 'A1')) {
     const u = uS(t, 'A1');
     h.cam.target = [5.2, 0.25, 0];
     h.cam.pos = orbit(lerp(8.5, 10.5, eInOut(u)), lerp(28, 52, u), lerp(4, 9, u), h.cam.target);
-    h.cam.shift = [300, 30];
+    h.cam.shift = [0, 330];
     h.jet.rot = [Math.sin(t * 0.9) * 0.05, 0, Math.sin(t * 0.7) * 0.02];
     const on = t >= B(1) ? 1 : 0.4;
     h.keyI = 5.5 * on; h.rimI = 1.3 * on;
@@ -181,7 +188,7 @@ function heroState(t) {
   } else if (inS(t, 'A2')) {
     const u = uS(t, 'A2');
     h.cam.pos = orbit(lerp(31, 27, u), lerp(62, 104, u), lerp(14, 6, u));
-    h.cam.shift = [330, 70];
+    h.cam.shift = [0, 330];
     h.jet.rot = [Math.sin(t * 1.3) * 0.12, 0, Math.sin(t * 0.9) * 0.04];
     rimBehind(h, 0.6); backdropFor(h, 0.35);
     h.burner = 0.35;
@@ -189,7 +196,7 @@ function heroState(t) {
     const u = uS(t, 'A3');
     h.cam.target = [-5.2, 0.25, 0];
     h.cam.pos = orbit(lerp(16, 13.5, eOutCubic(u)), lerp(203, 222, u), lerp(9, 4, u), h.cam.target);
-    h.cam.fov = 32; h.cam.shift = [330, 20];
+    h.cam.fov = 32; h.cam.shift = [0, 300];
     h.burner = t < B(11) ? 0.12 : 0.55 + 0.45 * Math.min(1, 0.5 + 0.5 * beatPulse(t, 5));
     h.xrayEngine = eOutCubic(P(t, B(12), 0.35));
     h.keyDir = [-0.2, 0.8, 0.7]; rimBehind(h, 0.5);
@@ -200,7 +207,7 @@ function heroState(t) {
     const u = uS(t, 'A4');
     h.cam.target = [6, 0, 0];
     h.cam.pos = orbit(lerp(17, 15, u), lerp(32, 52, u), lerp(10, 6, u), h.cam.target);
-    h.cam.fov = 34; h.cam.shift = [400, 120];
+    h.cam.fov = 34; h.cam.shift = [0, 330];
     h.xrayRadar = eOutCubic(P(t, B(16), 0.3));
     h.radarRings = P(t, B(16), 0.05);
     h.ringPhase = beatF(t) / 4;
@@ -210,22 +217,23 @@ function heroState(t) {
     if (inS(t, 'A5')) {
       const u = uS(t, 'A5');
       h.cam.pos = orbit(lerp(32, 29, u), lerp(70, 120, u), 58);
-      h.cam.shift = [320, 40];
+      h.cam.shift = [0, 330];
     } else {
       const u = uS(t, 'A5b');
       h.cam.target = [1, 0, 0];
       h.cam.pos = orbit(lerp(25, 22, u), lerp(-30, -10, u), lerp(16, 10, u), h.cam.target);
-      h.cam.shift = [330, 40];
+      h.cam.shift = [0, 330];
     }
     h.cam.fov = 32;
     h.jet.rot = [Math.sin(t * 1.1) * 0.08, 0, 0];
     h.shield = P(t, B(21), 0.12) * (0.55 + 0.9 * beatPulse(t, 7)) + (t >= B(26) ? 1.2 * Math.exp(-(t - B(26)) * 8) : 0);
+    h.shieldWave = (beatF(t) % 1 + 1) % 1;
     rimBehind(h, 0.6); backdropFor(h, 0.25);
   } else if (inS(t, 'A6')) {
     const u = uS(t, 'A6');
     h.cam.target = [0, 0.6, 0];
     h.cam.pos = [0, 1.2, 27];
-    h.cam.shift = [0, 190];
+    h.cam.shift = [0, 420];
     h.jet.pos = [lerp(-4.5, 4.5, u), 0, 0];
     h.jet.rot = [Math.sin(t * 2) * 0.05, 0, 0.03];
     h.burner = 0.85;
@@ -239,20 +247,20 @@ function heroState(t) {
       const u = uS(t, 'D1');
       h.cam.target = [2, 0.5, 0];
       h.cam.pos = orbit(lerp(26, 22, u), lerp(196, 205, u), lerp(12, 8, u));
-      h.cam.shift = [260, 60];
+      h.cam.shift = [0, 300];
       h.jet.rot = [Math.sin(t * 1.4) * 0.18, 0, 0.04];
     } else if (inS(t, 'D2')) {
       const u = uS(t, 'D2');
       h.cam.target = [0, 0, 0];
       h.cam.pos = orbit(lerp(24, 20, u), lerp(105, 80, u), 6);
-      h.cam.shift = [300, 140];
+      h.cam.shift = [0, 330];
       const roll = eInOut(P(t, B(69), BT * 2)) * Math.PI * 2;   // barrel roll from the downbeat
       h.jet.rot = [roll, 0, 0.05];
     } else {
       const u = uS(t, 'D3');
       h.cam.target = [0, 0, 0];
       h.cam.pos = orbit(lerp(24, 17, u), lerp(-24, -14, u), lerp(-4, -2, u));
-      h.cam.shift = [300, 60];
+      h.cam.shift = [0, 300];
       h.jet.rot = [Math.sin(t * 2) * 0.12, 0, 0];
     }
     h.cam.fov = 34;
@@ -267,19 +275,19 @@ function heroState(t) {
       h.jet.pos = [0, lerp(-2, 4, u), 0];
       h.cam.target = h.jet.pos;
       h.cam.pos = V.add(h.cam.target, orbit(26, lerp(110, 70, u), -38));
-      h.cam.shift = [360, 0];
+      h.cam.shift = [0, 300];
       h.cam.roll = lerp(0.3, 0.1, u);
     } else if (inS(t, 'G2')) {
       const u = uS(t, 'G2');
       h.jet.rot = [Math.sin(t * 1.3) * 0.2, 0, 0.15];
       h.cam.pos = orbit(lerp(30, 25, u), lerp(140, 175, u), lerp(20, 12, u));
-      h.cam.shift = [380, 60];
+      h.cam.shift = [0, 330];
     } else if (inS(t, 'G3')) {
       const u = uS(t, 'G3');
       h.jet.rot = [lerp(-0.4, 0.4, u), 0, 0.05];
       h.cam.target = [0, 0.5, 0];
       h.cam.pos = orbit(lerp(19, 23, u), lerp(250, 285, u), lerp(-6, 4, u), h.cam.target);
-      h.cam.shift = [380, 170];
+      h.cam.shift = [0, 380];
     } else {                  // G4: the jet charges the camera and passes it on the final hit
       const u = uS(t, 'G4');
       const k = Math.pow(u, 3);
@@ -289,7 +297,7 @@ function heroState(t) {
       h.cam.pos = [26 + Math.sin(t * 61) * sh, 1.4 + Math.cos(t * 53) * sh, 1.8];
       h.cam.target = [0, 0.6, 0];
       h.cam.fov = lerp(30, 55, k);
-      h.cam.shift = [260, 40];
+      h.cam.shift = [0, 250];
       h.chroma = k * 1.2;
     }
     rimBehind(h, 0.6); backdropFor(h, inS(t, 'G3') ? 0.8 : 0.3);
@@ -307,6 +315,15 @@ function heroState(t) {
     for (const c of CUTS) if (t >= c && t < c + 0.2) h.flash = Math.max(h.flash, (BIG_CUTS.includes(c) ? 0.35 : 0.1) * Math.exp(-(t - c) * 22));
     h.chroma += CUTS.reduce((m, c) => (t >= c ? Math.max(m, 1.4 * Math.exp(-(t - c) * 12)) : m), 0);
   }
+  // wingtip contrails during the flight and the climb: past poses of the jet in the current shot
+  const trailShot = ['D1', 'D2', 'D3', 'G1'].find((k) => inS(t, k));
+  if (!noTrail && h.visible && trailShot) {
+    const s0 = SC[trailShot][0];
+    h.trail = [];
+    for (let k = 0; k < 24; k++) { const tk = Math.max(s0, t - k * 0.03); const hk = heroState(tk, true); h.trail.push({ pos: hk.jet.pos, rot: hk.jet.rot, age: t - tk }); }
+    h.trailA = trailShot === 'D2' ? 0.9 : 0.5; h.trailSpeed = 70;
+  }
+  if (h.visible) h.cam.fov = portraitFov(h.cam.fov);
   return h;
 }
 
@@ -325,19 +342,22 @@ const hlEl = {};
 for (const k in ID) hlEl[k] = mk('path', { d: MAP.paths[ID[k]], opacity: 0 }, hlG);
 
 // map camera keys: each move starts on a beat
-const mapKeys = [
-  { t: -1, lon: 4, lat: 49.5, span: 40, tilt: 46, fx: 1330, fy: 620, d: 0.01 },
-  { t: B(31), lon: 4, lat: 49.5, span: 36, tilt: 40, fx: 1330, fy: 620, d: BT * 8 },
-  { t: B(42), lon: 8, lat: 47, span: 24, tilt: 50, fx: 1330, fy: 640, d: 0.01 },
-  { t: B(42) + 0.01, lon: 7, lat: 47.5, span: 28, tilt: 44, fx: 1330, fy: 640, d: BT * 5 },
-  { t: B(47), lon: 2, lat: 47, span: 34, tilt: 40, fx: 1250, fy: 650, d: BT * 4 },
-  { t: B(51) - 0.01, lon: 14, lat: 61, span: 46, tilt: 36, fx: 1300, fy: 660, d: 0.01 },
-  { t: B(51), lon: 15, lat: 61, span: 38, tilt: 34, fx: 1300, fy: 660, d: BT * 7 },
-  { t: B(58), lon: -20, lat: 54, span: 140, tilt: 30, fx: 1100, fy: 760, d: BT * 1.2 },
-  { t: B(75) - 0.01, lon: 58, lat: 26, span: 185, tilt: 40, fx: 1150, fy: 560, d: 0.01 },
-  { t: B(75), lon: 58, lat: 24, span: 172, tilt: 36, fx: 1150, fy: 560, d: BT * 9 },
-  { t: B(85) - 0.01, lon: 32, lat: 31, span: 110, tilt: 42, fx: 1180, fy: 560, d: 0.01 },
-  { t: B(85), lon: 34, lat: 30, span: 98, tilt: 38, fx: 1180, fy: 560, d: BT * 11 },
+const mapKeys = [  // span = landscape-equivalent width in degrees (the 9:16 frame shows 56 % of it)
+  { t: -1, lon: 4, lat: 48, span: 46, tilt: 46, fx: 540, fy: 1330, d: 0.01 },
+  { t: B(31), lon: 4, lat: 48, span: 40, tilt: 40, fx: 540, fy: 1330, d: BT * 8 },
+  { t: B(42), lon: 6, lat: 47, span: 30, tilt: 50, fx: 540, fy: 1330, d: 0.01 },
+  { t: B(42) + 0.01, lon: 5, lat: 47.5, span: 34, tilt: 44, fx: 540, fy: 1330, d: BT * 5 },
+  { t: B(47), lon: 0, lat: 46.5, span: 38, tilt: 40, fx: 560, fy: 1330, d: BT * 4 },
+  { t: B(51) - 0.01, lon: 16, lat: 61, span: 52, tilt: 36, fx: 540, fy: 1280, d: 0.01 },
+  { t: B(51), lon: 17, lat: 61, span: 44, tilt: 34, fx: 540, fy: 1280, d: BT * 7 },
+  { t: B(58), lon: -28, lat: 52, span: 215, tilt: 30, fx: 540, fy: 1280, d: BT * 1.2 },
+  { t: B(75) - 0.01, lon: 20, lat: 41, span: 72, tilt: 40, fx: 540, fy: 1250, d: 0.01 },
+  { t: B(75), lon: 22, lat: 40, span: 64, tilt: 38, fx: 540, fy: 1250, d: BT * 2 },
+  { t: B(77), lon: 46, lat: 30, span: 84, tilt: 38, fx: 540, fy: 1250, d: BT * 1.5 },
+  { t: B(78.5), lon: 85, lat: 14, span: 110, tilt: 38, fx: 540, fy: 1250, d: BT * 1.5 },
+  { t: B(80.5), lon: 70, lat: 20, span: 232, tilt: 36, fx: 540, fy: 1300, d: BT * 2 },
+  { t: B(85) - 0.01, lon: 30, lat: 30, span: 150, tilt: 42, fx: 540, fy: 1420, d: 0.01 },
+  { t: B(85), lon: 31, lat: 29, span: 138, tilt: 38, fx: 540, fy: 1420, d: BT * 11 },
 ];
 function mapCamAt(t) {
   let i = 0;
@@ -349,16 +369,16 @@ function mapCamAt(t) {
   r.span = Math.exp(lerp(Math.log(prev.span), Math.log(k.span), e));
   return r;
 }
-let MC = { z: 1, c: [0, 0], fx: 960, fy: 540, tilt: 0 };
+let MC = { z: 1, c: [0, 0], fx: W / 2, fy: H / 2, tilt: 0 };
 const PERSP = 1500;
 // map coords -> screen, optionally lifted h px above the tilted plane
 function mapToScreen([x, y], h = 0) {
-  const sx = MC.fx + (x - MC.c[0]) * MC.z - 960, sy = MC.fy + (y - MC.c[1]) * MC.z - 540;
+  const sx = MC.fx + (x - MC.c[0]) * MC.z - W / 2, sy = MC.fy + (y - MC.c[1]) * MC.z - H / 2;
   const th = MC.tilt * D2R;
   const yy = sy * Math.cos(th) - h * Math.sin(th);
   const zz = sy * Math.sin(th) + h * Math.cos(th);
   const s = PERSP / (PERSP - zz);
-  return [960 + sx * s, 540 + yy * s, s];
+  return [W / 2 + sx * s, H / 2 + yy * s, s];
 }
 const planeXY = ([x, y]) => [MC.fx + (x - MC.c[0]) * MC.z, MC.fy + (y - MC.c[1]) * MC.z];
 const MP = (k) => MAP.pts[k];
@@ -369,12 +389,12 @@ const mixC = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
 const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 const EU4 = ['uk', 'de', 'it', 'es'];
 const FR_RED = B(36);
-const EXPORTS = [
-  { k: 'ae', name: 'Émirats', n: 80 }, { k: 'in', name: 'Inde', n: 62 }, { k: 'eg', name: 'Égypte', n: 54 }, { k: 'gr', name: 'Grèce', n: 24 },
-  { k: 'qa', name: 'Qatar', n: 36 }, { k: 'hr', name: 'Croatie', n: 12 }, { k: 'rs', name: 'Serbie', n: 12 }, { k: 'id', name: 'Indonésie', n: 42 },
+const EXPORTS = [  // west -> east, so the camera can pan with them
+  { k: 'hr', name: 'Croatie', n: 12 }, { k: 'rs', name: 'Serbie', n: 12 }, { k: 'gr', name: 'Grèce', n: 24 }, { k: 'eg', name: 'Égypte', n: 54 },
+  { k: 'qa', name: 'Qatar', n: 36 }, { k: 'ae', name: 'Émirats', n: 80 }, { k: 'in', name: 'Inde', n: 62 }, { k: 'id', name: 'Indonésie', n: 42 },
 ];
 EXPORTS.forEach((e, i) => { e.t = B(75.5 + i * 0.5); });
-const EXP_OFF = { ae: [20, 40], in: [30, -10], eg: [-20, 44, 1], gr: [30, 40], qa: [-24, 40, 1], hr: [0, -74, 0, 1], rs: [40, -24], id: [-20, -50, 1] };
+const EXP_OFF = { hr: [24, -50], rs: [24, -10], gr: [24, 34], eg: [0, 66, 0, 1], qa: [24, 128], ae: [24, 44], in: [30, -60], id: [-20, -56, 1] };
 const COMBAT = [
   { k: 'af', name: 'Afghanistan', y: '2007', b: 88.5, off: [-30, -60, 1] }, { k: 'ly', name: 'Libye', y: '2011', b: 91, off: [-30, -60, 1] },
   { k: 'ml', name: 'Mali', y: '2013', b: 92.5, off: [-40, 50, 1] }, { k: 'iq', name: 'Irak', y: '2014', b: 94, off: [44, 50] },
@@ -451,10 +471,13 @@ function mapLabel(html, cls, at, o) {
     if (!vis) return;
     const [x, y] = mapToScreen(typeof at === 'function' ? at(t) : MP(at), o.h || 0);
     const a = eOutBack(P(t, o.tin, 0.22));
-    e.style.opacity = P(t, o.tin, 0.05) * (1 - P(t, o.tout - 0.1, 0.1));
+    // anchor panned out of the 9:16 frame: fade the label instead of clamping it over other text
+    const edge = Math.min(1, Math.max(0, Math.min(x, W - x) / 40));
+    e.style.opacity = P(t, o.tin, 0.05) * (1 - P(t, o.tout - 0.1, 0.1)) * edge;
     const dx = o.dx || 0, dy = o.dy || 0;
     const w = e.offsetWidth, hh = e.offsetHeight;
-    e.style.left = (o.left ? x + dx - w : o.center ? x - w / 2 : x + dx) + 'px';
+    const lx = o.left ? x + dx - w : o.center ? x - w / 2 : x + dx;
+    e.style.left = Math.max(36, Math.min(W - 36 - w, lx)) + 'px';   // never cut by the 9:16 frame
     e.style.top = (y + dy - hh / 2) + 'px';
     e.style.transformOrigin = o.left ? '100% 50%' : o.center ? '50% 50%' : '0 50%';
     e.style.transform = `scale(${a.toFixed(3)})`;
@@ -547,96 +570,124 @@ function miniState(t) {
 }
 
 // ======================================================================
-// SCENE CONTENT
+// SCENE CONTENT (9:16) — text lives in the top half (x 70..930, y 300..1000), the jet / map below,
+// nothing under the TikTok buttons (right edge) or the caption (bottom 22 %).
 // ======================================================================
-const LX = 120;
+const LX = 70;
+function kicker(html, x, y, tin, tout) {
+  const e = el('t kicker wrap', '<i></i>' + html, $('#txt'), { left: x + 'px', top: y + 'px' });
+  add((t) => { const vis = t >= tin && t < tout; e.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    e.style.opacity = P(t, tin, 0.08) * (1 - P(t, tout - 0.1, 0.1)); e.style.transform = `translateX(${((1 - eOutExpo(P(t, tin, 0.3))) * -40).toFixed(1)}px)`; });
+  return e;
+}
+function smallWrap(html, x, y, tin, tout) { const e = small(html, x, y, tin, tout); e.classList.add('wrap'); return e; }
 
 // --- A: the aircraft (3D) ----------------------------------------------
 // hook, readable from the very first frame (before the music's first downbeat)
-const hook = el('t kicker', '<i></i>Pourquoi la France fait son avion seule ?', $('#txt'), { left: LX + 'px', top: '150px' });
-add((t) => { const vis = t < B(8); hook.style.visibility = vis ? 'visible' : 'hidden'; hook.style.opacity = 1 - P(t, B(8) - 0.1, 0.1); });
-slam('RAFALE', { x: LX, y: 230, size: 270, tin: B(1), tout: B(8) });
-bar(LX + 6, 500, 300, B(1) + 0.05, B(8));
-slam('Pensé.', { x: LX, y: 550, size: 110, tin: B(3), tout: B(8) });
-slam('Motorisé.', { x: LX, y: 660, size: 110, tin: B(5), tout: B(8) });
-slam('Équipé.', { x: LX, y: 770, size: 110, tin: B(7), tout: B(8) });
-slam('Par <span class="box">un seul</span><br>pays', { x: LX, y: 540, size: 130, tin: B(8.5), tout: B(10) });
+kicker('Pourquoi la France fait<br>son avion seule ?', LX, 300, 0, B(8));
+slam('RAFALE', { x: LX, y: 440, size: 290, tin: B(1), tout: B(8) });
+bar(LX + 6, 720, 300, B(1) + 0.05, B(8));
+slam('Pensé.', { x: LX, y: 760, size: 120, tin: B(3), tout: B(8) });
+slam('Motorisé.', { x: LX, y: 870, size: 120, tin: B(5), tout: B(8) });
+slam('Équipé.', { x: LX, y: 980, size: 120, tin: B(7), tout: B(8) });
+slam('Par <span class="box">un seul</span><br>pays', { x: LX, y: 380, size: 190, tin: B(8.5), tout: B(10) });
 
-slam('Moteur ?', { x: LX, y: 220, size: 200, tin: B(11), tout: B(15) });
-slam('<span class="box">Safran</span>', { x: LX, y: 430, size: 190, tin: B(13), tout: B(15) });
-const cM = chip('M88 ×2 · post-combustion', 'M88 ×2 · POST-COMBUSTION', { x: LX + 8, y: 680, tin: B(13.5), tout: B(15), white: true });
+kicker('Le cœur', LX, 300, B(10), B(15));
+slam('Moteur ?', { x: LX, y: 370, size: 200, tin: B(11), tout: B(15) });
+slam('<span class="box">Safran</span>', { x: LX, y: 580, size: 200, tin: B(13), tout: B(15) });
+const cM = chip('M88 ×2 · post-combustion', 'M88 ×2 · POST-COMBUSTION', { x: LX + 8, y: 820, tin: B(13.5), tout: B(15), white: true });
 callout3d('nozzle', { toEl: cM, tin: B(13.5), tout: B(15) });
 
-slam('Radar ?', { x: LX, y: 220, size: 200, tin: B(16), tout: B(20) });
-slam('<span class="box">Thales</span>', { x: LX, y: 430, size: 190, tin: B(17), tout: B(20) });
-const cR = chip('RBE2 · antenne active', 'RBE2 · ANTENNE ACTIVE', { x: LX + 8, y: 680, tin: B(18), tout: B(20), white: true });
+kicker('Les yeux', LX, 300, B(15), B(20));
+slam('Radar ?', { x: LX, y: 370, size: 200, tin: B(16), tout: B(20) });
+slam('<span class="box">Thales</span>', { x: LX, y: 580, size: 200, tin: B(17), tout: B(20) });
+const cR = chip('RBE2 · antenne active', 'RBE2 · ANTENNE ACTIVE', { x: LX + 8, y: 820, tin: B(18), tout: B(20), white: true });
 callout3d('radar', { toEl: cR, tin: B(18), tout: B(20) });
 
-slam('Brouillage ?', { x: LX, y: 220, size: 170, tin: B(21), tout: B(27) });
-slam('<span class="box">Thales</span>', { x: LX, y: 410, size: 170, tin: B(22), tout: B(27) });
-chip('Système Spectra', 'SYSTÈME SPECTRA', { x: LX + 8, y: 610, tin: B(23), tout: B(27), white: true });
-slam('<span class="box">+ MBDA France</span>', { x: LX, y: 700, size: 100, tin: B(24), tout: B(27) });
+kicker('Le bouclier', LX, 300, B(20), B(27));
+slam('Brouillage ?', { x: LX, y: 370, size: 170, tin: B(21), tout: B(27) });
+slam('<span class="box">Thales</span>', { x: LX, y: 560, size: 180, tin: B(22), tout: B(27) });
+chip('Système Spectra', 'SYSTÈME SPECTRA', { x: LX + 8, y: 770, tin: B(23), tout: B(27), white: true });
+slam('<span class="box">+ MBDA France</span>', { x: LX, y: 870, size: 100, tin: B(24), tout: B(27) });
 
-slam('Fabriqué', { x: LX, y: 110, size: 190, tin: B(27), tout: B(31) });
-slam('<span class="box">en France</span>', { x: LX, y: 300, size: 190, tin: B(28.5), tout: B(31) });
+slam('Fabriqué', { x: LX, y: 360, size: 210, tin: B(27), tout: B(31) });
+slam('<span class="box">en France</span>', { x: LX, y: 570, size: 210, tin: B(28.5), tout: B(31) });
 
 // --- M1: the break -----------------------------------------------------
-slam('<span class="r">1985</span>', { x: LX, y: 200, size: 260, tin: B(31), tout: FR_RED });
-small('Projet de chasseur européen', LX + 8, 470, B(32), FR_RED);
+slam('<span class="r">1985</span>', { x: LX, y: 330, size: 280, tin: B(31), tout: FR_RED });
+smallWrap('Projet de chasseur européen à cinq pays', LX + 8, 620, B(32), FR_RED);
 net5.forEach((k, i) => pin(CAP[k], { tin: B(32 + i * 0.5), tout: SC.M1[1], red: k === 'fr' }));
 const EUN = { uk: 'Royaume-Uni', de: 'Allemagne', it: 'Italie', es: 'Espagne' };
-const EUO = { uk: [30, -40], de: [30, -30], it: [30, 40], es: [-20, 50, 1] };
+const EUO = { uk: [24, -40], de: [-24, -36, 1], it: [24, 50], es: [-20, 50, 1] };
 mapLabel('France', '', 'fr', { tin: B(32), tout: FR_RED, dx: -36, dy: 10, left: true });
-EU4.forEach((k, i) => mapLabel(EUN[k], '', k, { tin: B(32.5 + i * 0.5), tout: k === 'uk' ? B(42) : B(44), dx: EUO[k][0], dy: EUO[k][1], left: !!EUO[k][2] }));
-slam('La France<br><span class="box">quitte</span>', { x: LX, y: 200, size: 170, tin: FR_RED, tout: B(42) });
-small('le projet en 1985', LX + 8, 560, FR_RED + 0.1, B(42));
+EU4.forEach((k, i) => mapLabel(EUN[k], '', k, { tin: B(32.5 + i * 0.5), tout: k === 'uk' ? FR_RED : B(42), dx: EUO[k][0], dy: EUO[k][1], left: !!EUO[k][2] }));
+slam('La France<br><span class="box">quitte</span>', { x: LX, y: 330, size: 190, tin: FR_RED, tout: B(42) });
+smallWrap('Elle veut un avion plus léger, capable d’apponter, et garder la main sur le projet', LX + 8, 720, FR_RED + 0.15, B(42));
 mapLabel('Sortie', 'fill', 'fr', { tin: FR_RED, tout: B(47), dx: -36, dy: 10, left: true });
-slam('Ses partenaires', { x: LX, y: 200, size: 120, tin: B(42), tout: B(47) });
-slam('<span class="wbox">Eurofighter</span>', { x: LX, y: 330, size: 150, tin: B(44), tout: B(47) });
-small('Royaume-Uni · Allemagne · Italie · Espagne', LX + 8, 520, B(44) + 0.1, B(47));
+slam('Ses partenaires', { x: LX, y: 330, size: 130, tin: B(42), tout: B(47) });
+slam('<span class="wbox">Eurofighter</span>', { x: LX, y: 470, size: 170, tin: B(44), tout: B(47) });
+smallWrap('Royaume-Uni · Allemagne · Italie · Espagne', LX + 8, 680, B(44) + 0.1, B(47));
 mapLabel('Paris', 'red', 'paris', { tin: B(47), tout: SC.M1[1], dx: -24, dy: 34, left: true });
-const soloPath = arcPath(() => MP('paris'), () => [MP('paris')[0] - 130, MP('paris')[1] - 30], 30);
+const soloPath = arcPath(() => MP('paris'), () => [MP('paris')[0] - 90, MP('paris')[1] + 40], 30);
 const soloEase = (u) => eInCubic(u) * 0.6 + u * 0.4;
-miniJet({ tin: B(47), dur: BT * 4, tout: SC.M1[1], path: soloPath, scale: 10, ease: soloEase });
-arc(soloPath, { tin: B(47), tout: SC.M1[1], dur: BT * 4, color: '#ff1a12', w: 5, ease: soloEase });
-slam('La France', { x: LX, y: 200, size: 120, tin: B(47), tout: B(51) });
-slam('en <span class="box">solo</span>', { x: LX, y: 320, size: 210, tin: B(49), tout: B(51) });
+miniJet({ tin: B(47), dur: BT * 4, tout: SC.M1[1], path: soloPath, scale: 14, ease: soloEase });
+arc(soloPath, { tin: B(47), tout: SC.M1[1], dur: BT * 4, color: '#ff1a12', w: 6, ease: soloEase });
+slam('La France', { x: LX, y: 330, size: 140, tin: B(47), tout: B(51) });
+slam('en <span class="box">solo</span>', { x: LX, y: 470, size: 240, tin: B(49), tout: B(51) });
 
 // --- M2: the veto ------------------------------------------------------
-slam('Et la Suède ?', { x: LX, y: 200, size: 120, tin: B(51), tout: B(58) });
-slam('<span class="wbox">Gripen</span>', { x: LX, y: 330, size: 200, tin: B(54), tout: B(58) });
-slam('Moteur', { x: LX, y: 590, size: 110, tin: B(55.5), tout: B(58) });
-slam('<span class="box">américain</span>', { x: LX + 330, y: 590, size: 110, tin: B(56.5), tout: B(58) });
+slam('Et la Suède ?', { x: LX, y: 330, size: 140, tin: B(51), tout: B(58) });
+slam('<span class="wbox">Gripen</span>', { x: LX, y: 480, size: 210, tin: B(52), tout: B(58) });
+slam('Moteur', { x: LX, y: 730, size: 120, tin: B(55.5), tout: B(58) });
+slam('<span class="box">américain</span>', { x: LX, y: 850, size: 130, tin: B(56.5), tout: B(58) });
+// US flag (simplified, palette-friendly) next to "américain"
+const usFlag = el('t flag', '<svg width="150" height="96" viewBox="0 0 150 96">' + Array.from({ length: 7 }, (_, i) => `<rect y="${i * 13.7}" width="150" height="6.9" fill="#fff"/>`).join('') + '<rect width="64" height="48" fill="#ff1a12"/>' + Array.from({ length: 12 }, (_, i) => `<circle cx="${9 + (i % 4) * 15}" cy="${9 + Math.floor(i / 4) * 15}" r="3" fill="#fff"/>`).join('') + '</svg>', $('#txt'), { left: '760px', top: '870px' });
+add((t) => { const vis = t >= B(56.5) && t < B(58); usFlag.style.visibility = vis ? 'visible' : 'hidden'; if (vis) usFlag.style.transform = `scale(${eOutBack(P(t, B(56.5), 0.25)).toFixed(3)}) rotate(${(-6 + 3 * beatPulse(t, 10)).toFixed(2)}deg)`; });
+// Gripen silhouette (top view, single engine, delta + canards) flying over Sweden
+const grip = mk('g', {}, OV);
+mk('path', { d: 'M0,-80 L7,-52 L9,-30 L28,-30 L10,-20 L11,4 L62,40 L64,50 L12,44 L10,58 L26,70 L26,76 L4,72 L0,80 L-4,72 L-26,76 L-26,70 L-10,58 L-12,44 L-64,50 L-62,40 L-11,4 L-10,-20 L-28,-30 L-9,-30 L-7,-52 Z', fill: 'rgba(255,255,255,.08)', stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }, grip);
+const gripEng = mk('circle', { cx: 0, cy: 66, r: 9, fill: '#ff1a12' }, grip);
+add((t) => {
+  const vis = t >= B(52) && t < B(58) && mapOn(t);
+  grip.style.display = vis ? '' : 'none';
+  if (!vis) return;
+  const [x, y] = mapToScreen(MP('stockholm'), 0);
+  const a = eOutBack(P(t, B(52), 0.3));
+  const drift = (t - B(52)) * 14;
+  grip.setAttribute('transform', `translate(${(x - 230 + drift).toFixed(1)} ${(y - 90 - drift * 0.6).toFixed(1)}) rotate(38) scale(${(2.2 * a).toFixed(3)})`);
+  gripEng.setAttribute('r', (9 + (t >= B(55.5) ? 6 * beatPulse(t, 8) : 0)).toFixed(1));
+  gripEng.setAttribute('opacity', t >= B(55.5) ? 1 : 0);
+});
 mapLabel('Suède', '', 'stockholm', { tin: B(51), tout: SC.M2[1], dx: 30, dy: 0 });
 pin('stockholm', { tin: B(51), tout: SC.M2[1] });
-slam('L’exporter ?', { x: LX, y: 200, size: 150, tin: B(58), tout: B(62) });
+slam('L’exporter ?', { x: LX, y: 330, size: 170, tin: B(58), tout: B(62) });
 pin('washington', { tin: B(59), tout: SC.M2[1], red: true });
-mapLabel('Washington', 'red', 'washington', { tin: B(59), tout: SC.M2[1], dx: -24, dy: 34, left: true });
+mapLabel('Washington', 'red', 'washington', { tin: B(59), tout: SC.M2[1], dx: -24, dy: 40, left: true });
 const vetoArc = arcPath(() => MP('washington'), () => MP('stockholm'), 260);
-arc(vetoArc, { tin: B(60), tout: SC.M2[1], dur: BT * 2, color: '#ffffff', w: 4, dash: '12 9' });
-slam('Feu vert', { x: LX, y: 200, size: 150, tin: B(62), tout: SC.M2[1] });
-slam('de <span class="box">Washington</span>', { x: LX, y: 350, size: 150, tin: B(62.5), tout: SC.M2[1] });
+arc(vetoArc, { tin: B(60), tout: SC.M2[1], dur: BT * 2, color: '#ffffff', w: 5, dash: '14 10' });
+slam('Feu vert', { x: LX, y: 330, size: 170, tin: B(62), tout: SC.M2[1] });
+slam('de <span class="box">Washington</span>', { x: LX, y: 500, size: 150, tin: B(62.5), tout: SC.M2[1] });
 padlock('stockholm', { tin: B(63), tout: SC.M2[1] });
-mapLabel('Veto possible', 'fill', 'stockholm', { tin: B(63) + 0.05, tout: SC.M2[1], dx: -60, dy: -80, h: 60, left: true });
+mapLabel('Veto possible', 'fill', 'stockholm', { tin: B(63) + 0.05, tout: SC.M2[1], dx: -60, dy: -90, h: 60, left: true });
 
 // --- D: freedom (3D flight) ---------------------------------------------
-slam('Et le Rafale ?', { x: LX, y: 220, size: 120, tin: B(66), tout: B(69) });
-slam('Export', { x: LX, y: 220, size: 120, tin: B(69), tout: B(75) });
-slam('sans feu vert', { x: LX, y: 340, size: 150, tin: B(70), tout: B(75) });
-slam('<span class="box">américain</span>', { x: LX, y: 500, size: 170, tin: B(71), tout: B(75) });
+slam('Et le Rafale ?', { x: LX, y: 330, size: 140, tin: B(66), tout: B(69) });
+slam('Export', { x: LX, y: 330, size: 140, tin: B(69), tout: B(75) });
+slam('sans feu vert', { x: LX, y: 470, size: 160, tin: B(70), tout: B(75) });
+slam('<span class="box">américain</span>', { x: LX, y: 640, size: 190, tin: B(71), tout: B(75) });
 
 // --- M3: export --------------------------------------------------------
-const counter8 = el('t counter', '', $('#txt'), { left: LX + 'px', top: '520px' });
+const counter8 = el('t counter', '', $('#txt'), { left: LX + 'px', top: '330px' });
 add((t) => {
   const vis = inS(t, 'M3');
   counter8.style.visibility = vis ? 'visible' : 'hidden';
   if (!vis) return;
   const n = EXPORTS.filter((e) => t >= e.t).length;
   const big = t >= B(81);
-  const planes = big ? Math.round(322 * eOutCubic(P(t, B(81), BT * 3))) : 0;
+  const planes = big ? Math.round(300 * eOutCubic(P(t, B(81), BT * 3))) : 0;
   counter8.innerHTML = big
-    ? `<span style="font-size:250px">${planes}</span><span class="lab"><b>AVIONS COMMANDÉS</b></span><span class="lab">${n} PAYS CLIENTS</span>`
-    : `<span style="font-size:300px">${n}</span><span class="lab"><b>PAYS CLIENTS</b></span>`;
+    ? `<span style="font-size:300px">≈${planes}</span><span class="lab"><b>AVIONS COMMANDÉS</b></span><span class="lab">${n} PAYS CLIENTS</span>`
+    : `<span style="font-size:320px">${n}</span><span class="lab"><b>PAYS CLIENTS</b></span>`;
   const lastPop = big ? B(81) : (EXPORTS.filter((e) => t >= e.t).pop() || { t: -9 }).t;
   counter8.style.transformOrigin = '0 50%';
   counter8.style.transform = `scale(${(1 + 0.12 * Math.exp(-(t - lastPop) * 14)).toFixed(3)})`;
@@ -644,51 +695,56 @@ add((t) => {
 pin('paris', { tin: SC.M3[0], tout: SC.M3[1], red: true });
 EXPORTS.forEach((e) => {
   const path = arcPath(() => MP('paris'), () => MP(e.k), 110);
-  arc(path, { tin: e.t - BT, tout: SC.M3[1], dur: BT, color: '#ff1a12', w: 3, op: 0.8, ease: (u) => u });
-  miniJet({ tin: e.t - BT, dur: BT * 1.05, tout: e.t + 0.05, path, scale: 6, ease: (u) => u });
+  arc(path, { tin: e.t - BT, tout: SC.M3[1], dur: BT, color: '#ff1a12', w: 4, op: 0.85, ease: (u) => u });
+  miniJet({ tin: e.t - BT, dur: BT * 1.05, tout: e.t + 0.05, path, scale: 9, ease: (u) => u });
   const o = EXP_OFF[e.k];
   mapLabel(`${e.name}<span class="n">${e.n}</span>`, 'fill', e.k, { tin: e.t, tout: SC.M3[1], dx: o[0], dy: o[1], left: !!o[2], center: !!o[3] });
 });
 
 // --- M4: combat --------------------------------------------------------
-slam('Au <span class="box">combat</span>', { x: LX, y: 200, size: 170, tin: B(85), tout: SC.M4[1] });
-chip('Là où Paris décide', 'LÀ OÙ PARIS DÉCIDE', { x: LX + 8, y: 400, tin: B(87), tout: SC.M4[1], white: true });
+slam('Au <span class="box">combat</span>', { x: LX, y: 330, size: 190, tin: B(85), tout: SC.M4[1] });
+chip('Là où Paris décide', 'LÀ OÙ PARIS DÉCIDE', { x: LX + 8, y: 560, tin: B(86.5), tout: SC.M4[1], white: true });
 COMBAT.forEach((c) => {
   reticle(c.k, { tin: c.t, tout: SC.M4[1] });
-  mapLabel(`${c.name}<span class="n">${c.y}</span>`, '', c.k, { tin: c.t + 0.05, tout: SC.M4[1], dx: c.off[0], dy: c.off[1], left: !!c.off[2] });
+  // the jet in action: a sortie from France to each theatre, landing on its beat
+  const path = arcPath(() => MP('paris'), () => MP(c.k), 140);
+  miniJet({ tin: c.t - BT * 1.5, dur: BT * 1.5, tout: c.t + 0.08, path, scale: 11, ease: eInOut });
+  arc(path, { tin: c.t - BT * 1.5, tout: SC.M4[1], dur: BT * 1.5, color: '#ffffff', w: 3, op: 0.45, dash: '10 8', ease: eInOut });
 });
-const combatList = el('t', '', $('#txt'), { left: LX + 'px', top: '500px' });
+const combatList = el('t', '', $('#txt'), { left: LX + 'px', top: '680px' });
 add((t) => {
   const vis = inS(t, 'M4');
   combatList.style.visibility = vis ? 'visible' : 'hidden';
   if (!vis) return;
-  combatList.innerHTML = COMBAT.filter((c) => t >= c.t).map((c) => `<div class="small" style="color:#fff;margin-bottom:10px"><span style="color:#ff1a12">${c.y}</span>&nbsp;&nbsp;${c.name}</div>`).join('');
+  combatList.innerHTML = COMBAT.filter((c) => t >= c.t).map((c) => `<div class="small" style="color:#fff;margin-bottom:8px;font-size:46px"><span style="color:#ff1a12">${c.y}</span>&nbsp;&nbsp;${c.name}</div>`).join('');
 });
 
 // --- G: the verdict (3D) -----------------------------------------------
-slam('<span class="r">40</span> ans', { x: LX, y: 200, size: 250, tin: B(97), tout: B(100) });
-slam('plus tard', { x: LX, y: 470, size: 110, tin: B(98), tout: B(100) });
-slam('Aucun autre', { x: LX, y: 200, size: 140, tin: B(100), tout: B(105) });
-slam('chasseur', { x: LX, y: 340, size: 140, tin: B(101), tout: B(105) });
-slam('de l’<span class="box">UE</span>', { x: LX, y: 480, size: 140, tin: B(102), tout: B(105) });
-slam('fait par un…', { x: LX, y: 640, size: 100, tin: B(103.5), tout: B(105) });
-slam('<span class="box">Seul.</span>', { x: LX, y: 220, size: 330, tin: B(105), tout: B(108) });
-slam('pays.', { x: LX + 30, y: 560, size: 120, tin: B(105.5), tout: B(108) });
-slam('L’indépendance', { x: LX, y: 200, size: 140, tin: B(108), tout: FINAL });
-slam('ça se <span class="box">construit.</span>', { x: LX, y: 350, size: 140, tin: B(111), tout: FINAL });
+slam('<span class="r">40</span> ans', { x: LX, y: 330, size: 280, tin: B(96.75), tout: B(100) });
+slam('plus tard', { x: LX, y: 620, size: 130, tin: B(98), tout: B(100) });
+slam('Aucun autre', { x: LX, y: 330, size: 150, tin: B(100), tout: B(105) });
+slam('chasseur', { x: LX, y: 480, size: 150, tin: B(101), tout: B(105) });
+slam('de l’<span class="box">UE</span>', { x: LX, y: 630, size: 150, tin: B(102), tout: B(105) });
+slam('fait par un…', { x: LX, y: 800, size: 110, tin: B(103.5), tout: B(105) });
+slam('<span class="box">Seul.</span>', { x: LX, y: 330, size: 360, tin: B(105), tout: B(108) });
+slam('pays.', { x: LX + 30, y: 700, size: 150, tin: B(105.5), tout: B(108) });
+slam('L’indépendance', { x: LX, y: 330, size: 150, tin: B(108), tout: FINAL });
+slam('ça se <span class="box">construit.</span>', { x: LX, y: 490, size: 150, tin: B(111), tout: FINAL });
+const cta = el('t cta', '<b>N°02</b> : quel avion ?<br>Dis-le en commentaire ↓', $('#txt'), { left: LX + 'px', top: '700px' });
+add((t) => { const vis = t >= B(108.5) && t < FINAL; cta.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+  cta.style.opacity = P(t, B(108.5), 0.1); cta.style.transform = `translateY(${((1 - eOutExpo(P(t, B(108.5), 0.3))) * 30).toFixed(1)}px)`; });
 
-// end card on the final hit
+// brand stinger on the final hit (black ink on the white flash), then the loop restarts on the nose
 const end = $('#end');
-end.innerHTML = '<div class="card"><div class="brand"><i></i>LE DOSSIER</div><div class="sub">N°01 <span>/</span> RAFALE</div><div class="rule"></div><div class="next">Abonne-toi pour le N°02</div></div>';
+end.innerHTML = '<div class="card"><div class="brand"><i></i>LE DOSSIER</div><div class="sub">N°01 <span>/</span> RAFALE</div></div>';
 add((t) => {
   const vis = t >= FINAL;
   end.style.visibility = vis ? 'visible' : 'hidden';
   if (!vis) return;
-  const k = Math.exp(-(t - FINAL) * 10), k2 = t >= B(114) ? Math.exp(-(t - B(114)) * 12) : 0;
-  const s = lerp(1.3, 1, eOutExpo(P(t, FINAL, 0.3))) + 0.04 * k2;
-  end.firstChild.style.transform = `translate(${(Math.sin(t * 190) * 18 * k).toFixed(1)}px,${(Math.cos(t * 170) * 12 * k).toFixed(1)}px) scale(${s.toFixed(3)})`;
-  end.firstChild.style.textShadow = k > 0.02 ? `${(10 * k).toFixed(1)}px 0 rgba(255,0,0,.8), ${(-10 * k).toFixed(1)}px 0 rgba(0,200,255,.6)` : '';
-  end.querySelector('.next').style.opacity = P(t, B(114), 0.15);
+  const k = Math.exp(-(t - FINAL) * 10);
+  const s = lerp(1.35, 1, eOutExpo(P(t, FINAL, 0.25)));
+  end.firstChild.style.transform = `translate(${(Math.sin(t * 190) * 16 * k).toFixed(1)}px,${(Math.cos(t * 170) * 12 * k).toFixed(1)}px) scale(${s.toFixed(3)})`;
+  end.firstChild.style.opacity = 1 - P(t, TOTAL - 0.12, 0.12);
 });
 
 // ======================================================================
@@ -726,26 +782,35 @@ function updateFx(t) {
 // seek
 // ======================================================================
 const ANCHORS = { nozzle: [-0.3, 0.02, 0.5], radar: [13.75, -0.12, 0] };
-function seek(t) {
+// Blender plates: out/hero/f_<frame>.png, rendered from the states this page exports (tools/blender/states.mjs)
+const PLATES = '../out/hero', FPS = 30;
+const params0 = new URLSearchParams(location.search);
+const usePlates = !params0.has('noplates');
+async function seek(t) {
   updateMap(t);
   const hero = heroState(t);
-  ANCH = window.GL.render({ t, hero, minis: miniState(t), anchors: ANCHORS }) || {};
+  let usePlate = false;
+  if (hero.visible && usePlates) usePlate = await window.GL.prepare(Math.round(t * FPS), PLATES);
+  ANCH = window.GL.render({ t, hero, minis: miniState(t), anchors: ANCHORS, usePlate }) || {};
   for (const it of items) it.update(t);
   updateHud(t);
   updateFx(t);
 }
 window.seek = seek;
+// per-frame hero state for the Blender plate renderer (tools/blender/states.mjs)
+window.heroFor = (t) => { const h = heroState(t); delete h.trail; return h; };
+window.SHOT_AT = (t) => Object.keys(SC).find((k) => inS(t, k)) || '';
 window.CUES = [];
 window.DURATION = TOTAL;
 window.BEATS = { beat: BT, phase: PH, cuts: CUTS, final: FINAL };
-window.ready = document.fonts.ready.then(() => { seek(0); return true; });
+window.ready = Promise.all([document.fonts.ready, window.GL.ready]).then(() => { seek(0); return true; });
 
 // ---------- live playback (silent: the music is added on TikTok) ----------
 const params = new URLSearchParams(location.search);
 function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const s = Math.min(innerWidth / W, innerHeight / H);
   const st = $('#stage'); st.style.transform = `scale(${s})`;
-  st.style.marginRight = `${1920 * s - 1920}px`; st.style.marginBottom = `${1080 * s - 1080}px`;
+  st.style.marginRight = `${W * s - W}px`; st.style.marginBottom = `${H * s - H}px`;
 }
 if (!params.has('render')) {
   fit(); addEventListener('resize', fit);

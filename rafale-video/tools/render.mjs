@@ -17,9 +17,9 @@ const out = path.join(root, 'out');
 mkdirSync(out, { recursive: true });
 const url = 'file://' + path.join(root, 'src/index.html') + '?render';
 
-const browser = await pw.chromium.launch();
+const browser = await pw.chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 async function openPage() {
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => { console.error('PAGE ERROR', e.message); process.exitCode = 1; });
   await page.goto(url);
   await page.evaluate(() => window.ready);

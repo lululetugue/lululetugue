@@ -58,12 +58,12 @@
   {
     "id": "sortie",
     "section": true,
-    "text": "1985 : la France quitte le projet européen.",
-    "say": "Mille neuf cent quatre-vingt-cinq : la France quitte le projet européen.",
+    "text": "1985 : pour garder la main, la France quitte le projet européen.",
+    "say": "Mille neuf cent quatre-vingt-cinq : pour garder la main, la France quitte le projet européen.",
     "marks": {
       "y1985": 0.0,
-      "france": 1.76,
-      "quitte": 1.96
+      "france": 2.56,
+      "quitte": 2.74
     },
     "beat": 31
   },
@@ -118,10 +118,10 @@
   {
     "id": "export",
     "section": true,
-    "text": "Résultat : huit pays clients, plus de trois cents avions commandés.",
+    "text": "Résultat : huit pays clients, environ trois cents avions commandés.",
     "marks": {
       "huit": 0.9,
-      "trois_cents": 2.3
+      "trois_cents": 2.38
     },
     "beat": 75
   },

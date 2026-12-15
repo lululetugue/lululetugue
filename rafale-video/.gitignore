@@ -5,3 +5,7 @@ out/part*.mp4
 out/parts.txt
 out/voice.wav
 out/voice_raw.f32
+out/hero/
+out/hero_states.json
+assets/rafale.blend
+assets/rafale.blend1
