@@ -1,0 +1,145 @@
+[
+  {
+    "id": "intro",
+    "text": "Un avion de chasse conçu, motorisé et équipé par un seul pays.",
+    "say": "Un avion de chasse conçu, motorisé et équipé par un seul pays.",
+    "marks": {
+      "seul": 3.38
+    },
+    "pre": 1.0
+  },
+  {
+    "id": "moteur",
+    "text": "Le moteur M88 ? Safran.",
+    "say": "Le moteur, èm quatre-vingt-huit ? Safran.",
+    "marks": {
+      "m88": 0.9,
+      "safran": 1.78
+    },
+    "pre": 0.35
+  },
+  {
+    "id": "radar",
+    "text": "Le radar RBE2 ? Thales.",
+    "say": "Le radar, èr bé e deux ? Talesse.",
+    "marks": {
+      "rbe2": 0.74,
+      "thales": 2.2
+    },
+    "pre": 0.35
+  },
+  {
+    "id": "spectra",
+    "text": "La guerre électronique Spectra ? Thales et MBDA.",
+    "say": "La guerre électronique, Spectra ? Talesse, et èm bé dé a.",
+    "marks": {
+      "spectra": 1.22,
+      "thales": 2.14,
+      "mbda": 3.06
+    },
+    "pre": 0.6
+  },
+  {
+    "id": "france",
+    "text": "Que des industriels français.",
+    "marks": {
+      "francais": 1.0
+    },
+    "pre": 0.45
+  },
+  {
+    "id": "equipe",
+    "text": "Pourtant, au départ, Paris devait le construire avec ses voisins.",
+    "marks": {
+      "voisins": 2.84
+    },
+    "pre": 1.0
+  },
+  {
+    "id": "sortie",
+    "text": "En 1985, la France claque la porte du programme européen.",
+    "marks": {
+      "y1985": 0.26,
+      "france": 2.16,
+      "porte": 3.04
+    },
+    "pre": 0.3
+  },
+  {
+    "id": "euro",
+    "text": "Le Royaume-Uni, l'Allemagne, l'Italie et l'Espagne font l'Eurofighter. La France, elle, part en solo.",
+    "say": "Le Royaume-Uni, l'Allemagne, l'Italie et l'Espagne font l'Euro-faille-teur. La France, elle, part en solo.",
+    "marks": {
+      "uk": 0.3,
+      "de": 1.32,
+      "it": 2.24,
+      "es": 3.1,
+      "eurofighter": 3.8,
+      "france": 4.98,
+      "solo": 6.14
+    },
+    "pre": 0.35
+  },
+  {
+    "id": "gripen",
+    "text": "La Suède a bien son Gripen. Mais son moteur est d'origine américaine.",
+    "say": "La Suède a bien son Gripène. Mais son moteur est d'origine américaine.",
+    "marks": {
+      "gripen": 0.98,
+      "moteur": 2.22,
+      "americaine": 3.04
+    },
+    "pre": 0.7
+  },
+  {
+    "id": "veto",
+    "text": "Pour l'exporter, il faut donc le feu vert de Washington.",
+    "marks": {
+      "feu_vert": 1.72,
+      "washington": 2.2
+    },
+    "pre": 0.3
+  },
+  {
+    "id": "libre",
+    "text": "Le Rafale, lui, se vend sans demander la permission à personne.",
+    "marks": {
+      "rafale": 0.26,
+      "personne": 3.06
+    },
+    "pre": 1.0
+  },
+  {
+    "id": "export",
+    "text": "Résultat : huit pays clients, et plus de trois cents appareils commandés.",
+    "marks": {
+      "huit": 1.0,
+      "trois_cents": 2.44
+    },
+    "pre": 1.1
+  },
+  {
+    "id": "combat",
+    "text": "Et il a fait ses preuves au combat. Afghanistan. Libye. Mali. Irak. Syrie.",
+    "say": "Et il a fait ses preuves au combat. Afganistan, Libie, Mali, Irak, Syrie.",
+    "marks": {
+      "combat": 1.18,
+      "af": 1.88,
+      "ly": 2.78,
+      "ml": 3.36,
+      "iq": 3.88,
+      "sy": 4.42
+    },
+    "pre": 1.0
+  },
+  {
+    "id": "outro",
+    "text": "Plus de quarante ans après, dans l'Union européenne, aucun autre pays ne sait le faire seul.",
+    "marks": {
+      "quarante": 0.44,
+      "ue": 1.42,
+      "seul": 3.72
+    },
+    "pre": 1.0
+  }
+]

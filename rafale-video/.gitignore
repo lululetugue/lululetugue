@@ -1,0 +1,5 @@
+node_modules/
+out/video.mp4
+out/soundtrack.wav
+out/part*.mp4
+out/parts.txt
