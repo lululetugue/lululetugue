@@ -1,25 +1,19 @@
-/* LE DOSSIER — N°01 RAFALE
+/* LE DOSSIER — N°01 RAFALE (v2: black / red / white, cut to the music's beat grid)
  * Every frame is a pure function of time: seek(t) sets the whole stage for second t.
- * ?render  -> exposes window.seek / window.ready for the frame-by-frame renderer
- * (default) -> plays in real time, with the soundtrack if ../out/soundtrack.m4a exists
+ * The music itself is NOT in the video: TL.beat / TL.phase describe the beat grid of the track the
+ * video is meant to be posted with, and every cut, slam and punch below lands on that grid.
+ * ?render -> exposes window.seek / window.ready for the frame-by-frame renderer
  */
 (() => {
 'use strict';
-const L = TL.lines, TOTAL = TL.total, VEND = TL.voiceEnd;
+const BT = TL.beat, PH = TL.phase;
+const B = (i) => PH + BT * i;                 // time of beat i
+const FINAL = TL.finalHit;                    // = B(113)
+const TOTAL = FINAL + 1.25;
 const $ = (s) => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const mk = (tag, attrs = {}, parent) => {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-};
-const el = (cls, html = '', parent = $('#txt'), style = {}) => {
-  const e = document.createElement('div');
-  e.className = cls; e.innerHTML = html; Object.assign(e.style, style);
-  parent.appendChild(e);
-  return e;
-};
+const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const el = (cls, html = '', parent = $('#txt'), style = {}) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; Object.assign(e.style, style); parent.appendChild(e); return e; };
 
 // ---------- maths ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -30,91 +24,95 @@ const eOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const eInCubic = (t) => t * t * t;
 const eInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const eOutBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-const mixC = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
-const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-const C = { land: [19, 34, 61], blue: [61, 123, 255], red: [255, 59, 78], ink: [238, 242, 248], border: [42, 63, 104] };
+const V = { add: (a, b) => a.map((v, i) => v + b[i]), sub: (a, b) => a.map((v, i) => v - b[i]), mul: (a, s) => a.map((v) => v * s),
+  norm: (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); } };
+const D2R = Math.PI / 180;
+const orbit = (r, az, el, tg = [0, 0, 0]) => [tg[0] + r * Math.cos(el * D2R) * Math.cos(az * D2R), tg[1] + r * Math.sin(el * D2R), tg[2] + r * Math.cos(el * D2R) * Math.sin(az * D2R)];
 
-// ---------- sound cues (read by the renderer, mixed by tools/mix.py) ----------
-const CUES = [];
-const cue = (type, t, gain = 1) => CUES.push({ type, t: Math.round(t * 1000) / 1000, gain });
+// ---------- beat helpers ----------
+const beatF = (t) => (t - PH) / BT;                      // continuous beat index
+const sinceBeat = (t) => { const f = beatF(t); if (f < 0) return 99; return (f - Math.floor(f)) * BT; };
+const beatPulse = (t, k = 9) => Math.exp(-sinceBeat(t) * k);
+const downPulse = (t) => { const f = beatF(t) - 1; if (f < 0) return 0; return Math.exp(-((f % 4) * BT) * 7); };
+// beat punches only while the music plays (it kicks in on the first downbeat)
+const live = (t) => t >= B(1) - 0.02 && t < FINAL + 0.05;
 
-// ---------- scenes ----------
-const X = 0.4;
-const S = {
-  jet: [0, L.equipe.start - X],
-  eu: [L.equipe.start - X, L.gripen.start - X],
-  gr: [L.gripen.start - X, L.libre.start - X],
-  lib: [L.libre.start - X, L.export.start - X],
-  exp: [L.export.start - X, L.combat.start - X],
-  com: [L.combat.start - X, L.outro.start - X],
-  out: [L.outro.start - X, VEND + 1.3],
-  end: [VEND + 1.3, TOTAL],
+// ---------- cuts (all on the grid) ----------
+const SC = {
+  A1: [0, B(5)], A2: [B(5), B(10)], A3: [B(10), B(15)], A4: [B(15), B(20)], A5: [B(20), B(24)], A5b: [B(24), B(27)], A6: [B(27), B(31)],
+  M1: [B(31), B(51)], M2: [B(51), B(65)],
+  D1: [B(65), B(69)], D2: [B(69), B(73)], D3: [B(73), B(75)],
+  M3: [B(75), B(85)], M4: [B(85), B(97)],
+  G1: [B(97), B(101)], G2: [B(101), B(105)], G3: [B(105), B(109)], G4: [B(109), FINAL], END: [FINAL, TOTAL + 1],
 };
+const CUTS = Object.values(SC).map((s) => s[0]).filter((x) => x > 0);
+const BIG_CUTS = [SC.M1[0], SC.D1[0], SC.M3[0], SC.G1[0], FINAL];
+const inS = (t, k) => t >= SC[k][0] && t < SC[k][1];
+const uS = (t, k) => P(t, SC[k][0], SC[k][1] - SC[k][0]);
 const CHAPTERS = [
-  { t: 0, n: '01', name: "L’appareil" },
-  { t: S.eu[0], n: '02', name: 'La rupture' },
-  { t: S.gr[0], n: '03', name: "L’indépendance" },
-  { t: S.exp[0], n: '04', name: "L’export" },
-  { t: S.com[0], n: '05', name: 'Le combat' },
-  { t: S.out[0], n: '06', name: 'Le bilan' },
+  { t: 0, name: '01 · L’appareil' }, { t: SC.M1[0], name: '02 · La rupture' }, { t: SC.M2[0], name: '03 · Le veto' },
+  { t: SC.D1[0], name: '04 · La liberté' }, { t: SC.M3[0], name: '05 · L’export' }, { t: SC.M4[0], name: '06 · Le combat' }, { t: SC.G1[0], name: '07 · Le bilan' },
 ];
-const TRANSITIONS = [S.eu[0], S.gr[0], S.lib[0], S.exp[0], S.com[0], S.out[0], S.end[0]];
-TRANSITIONS.forEach((t) => cue('whoosh', t - 0.25));
 
-const items = []; // everything with an update(t)
+const items = [];
 const add = (update) => items.push({ update });
+let ANCH = {};          // screen positions of 3D anchor points, filled by GL each frame
 
-// ---------- text helpers ----------
-function title(lines, o) {
-  const e = el('txt title', '', $('#txt'), { fontSize: o.size + 'px', top: o.y + 'px' });
+// ======================================================================
+// TEXT
+// ======================================================================
+/* slam: appears exactly on its beat (scale-in punch), pulses on every beat, cuts out */
+function slam(html, o) {
+  const e = el('t slam', html, $('#txt'), { fontSize: o.size + 'px', top: o.y + 'px' });
   if (o.align === 'center') Object.assign(e.style, { left: 0, width: '1920px', textAlign: 'center' });
+  else if (o.align === 'right') Object.assign(e.style, { right: (1920 - o.x) + 'px', textAlign: 'right' });
   else e.style.left = o.x + 'px';
-  if (o.lh) e.style.lineHeight = o.lh;
-  const lns = lines.map((l) => el('ln', l, el('mask', '', e)));
-  if (o.hit) cue('hit', o.tin + 0.05, o.hit);
+  e.style.transformOrigin = o.align === 'center' ? '50% 50%' : o.align === 'right' ? '100% 50%' : '0% 50%';
   add((t) => {
-    const vis = t >= o.tin && t < o.tout + 0.5;
+    const vis = t >= o.tin && t < o.tout;
     e.style.visibility = vis ? 'visible' : 'hidden';
     if (!vis) return;
-    lns.forEach((s, i) => {
-      const a = eOutExpo(P(t, o.tin + i * 0.07, 0.8));
-      const b = eInCubic(P(t, o.tout + i * 0.04, 0.32));
-      s.style.transform = `translate3d(0,${((1 - a) - b) * 130}%,0)`;
-    });
+    const a = eOutCubic(P(t, o.tin, 0.14));
+    const out = eInCubic(P(t, o.tout - 0.12, 0.12));
+    const s = lerp(o.from ?? 1.45, 1, a) * (1 + 0.035 * beatPulse(t, 12) * (t > o.tin + 0.1 ? 1 : 0));
+    const sk = (1 - a) * (o.skew ?? -8);
+    e.style.opacity = P(t, o.tin, 0.05) * (1 - out);
+    e.style.transform = `translate3d(0,${-out * 40}px,0) scale(${s.toFixed(4)}) skewX(${sk.toFixed(2)}deg)`;
+    e.style.filter = a < 0.6 ? `blur(${((1 - a) * 6).toFixed(1)}px)` : '';
   });
   return e;
 }
-function fade(e, tin, tout, dy = 22, dur = 0.5) {
+/* chip: mono label in a red (or white) box, typed in fast */
+function chip(html, plain, o) {
+  const e = el('t chip' + (o.white ? ' w' : ''), '', $('#txt'), { top: o.y + 'px', left: o.x + 'px' });
+  e.style.transformOrigin = '0 50%';
   add((t) => {
-    const a = eOutCubic(P(t, tin, dur)), b = eInCubic(P(t, tout, 0.3));
-    const o = a * (1 - b);
-    e.style.opacity = o;
-    e.style.visibility = o > 0.001 ? 'visible' : 'hidden';
-    e.style.transform = `translate3d(0,${(1 - a) * dy}px,0)`;
-  });
-  return e;
-}
-function sub(html, x, y, tin, tout, extra = {}) {
-  return fade(el('txt sub', html, $('#txt'), { left: x + 'px', top: y + 'px', ...extra }), tin, tout);
-}
-function typed(e, text, tin, tout, cps = 38) {
-  add((t) => {
-    const n = Math.floor(clamp((t - tin) * cps, 0, text.length));
-    const vis = t >= tin && t < tout;
+    const vis = t >= o.tin && t < o.tout;
     e.style.visibility = vis ? 'visible' : 'hidden';
-    const cur = n < text.length || Math.floor(t * 2.5) % 2 === 0 ? '<i class="cur"></i>' : '';
-    e.innerHTML = text.slice(0, n) + (vis && t - tin < text.length / cps + 1.2 ? cur : '');
+    if (!vis) return;
+    const n = Math.floor(clamp((t - o.tin) * 60, 0, plain.length));
+    e.innerHTML = n >= plain.length ? html : plain.slice(0, n) + '<span style="opacity:.5">_</span>';
+    const a = eOutExpo(P(t, o.tin, 0.2));
+    e.style.transform = `scaleX(${lerp(0.2, 1, a).toFixed(3)})`;
+    e.style.opacity = 1 - P(t, o.tout - 0.1, 0.1);
   });
   return e;
 }
-function tag(text, x, y, tin, tout) {
-  const e = el('txt tag', '', $('#txt'), { left: x + 'px', top: y + 'px' });
-  return typed(e, text, tin, tout, 30);
+function small(html, x, y, tin, tout) {
+  const e = el('t small', html, $('#txt'), { left: x + 'px', top: y + 'px' });
+  add((t) => { const vis = t >= tin && t < tout; e.style.visibility = vis ? 'visible' : 'hidden'; e.style.opacity = P(t, tin, 0.15) * (1 - P(t, tout - 0.1, 0.1)); });
+  return e;
+}
+function bar(x, y, w, tin, tout) {
+  const e = el('bar', '', $('#txt'), { left: x + 'px', top: y + 'px', width: w + 'px' });
+  add((t) => { const vis = t >= tin && t < tout; e.style.visibility = vis ? 'visible' : 'hidden'; e.style.transform = `scaleX(${eOutExpo(P(t, tin, 0.3)) * (1 - eInCubic(P(t, tout - 0.12, 0.12)))})`; });
 }
 
-// ---------- overlay (screen-space svg) ----------
+// ======================================================================
+// OVERLAY (screen-space svg): callout lines from 3D anchors, arcs, reticles
+// ======================================================================
 const OV = $('#ov');
-function partial(pts, f) { // polyline points truncated at fraction f of its length
+function partial(pts, f) {
   const segs = []; let total = 0;
   for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); total += d; }
   let left = total * f; const out = [pts[0]];
@@ -126,259 +124,191 @@ function partial(pts, f) { // polyline points truncated at fraction f of its len
   }
   return out;
 }
-const ptsAttr = (pts) => pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-function quadPartial(a, c, b, f) { // de Casteljau split of a quadratic bezier at f
-  const p01 = [lerp(a[0], c[0], f), lerp(a[1], c[1], f)];
-  const p12 = [lerp(c[0], b[0], f), lerp(c[1], b[1], f)];
-  const p = [lerp(p01[0], p12[0], f), lerp(p01[1], p12[1], f)];
-  return { d: `M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${p01[0].toFixed(1)},${p01[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`, head: p };
-}
-
-/* callout: ring on an anchor + elbow leader + mono label box */
-function callout(o) {
+function callout3d(anchor, o) {
   const g = mk('g', {}, OV);
-  const ring = mk('circle', { r: 14, fill: 'none', stroke: o.red ? '#ff3b4e' : '#dfe8ff', 'stroke-width': 2 }, g);
-  const dot = mk('circle', { r: 4, fill: o.red ? '#ff3b4e' : '#dfe8ff' }, g);
-  const pulse = mk('circle', { r: 14, fill: 'none', stroke: o.red ? '#ff3b4e' : '#8fb2ff', 'stroke-width': 1.5 }, g);
-  const line = mk('polyline', { fill: 'none', stroke: '#dfe8ff', 'stroke-width': 1.6 }, g);
-  const box = el('txt callout' + (o.red ? ' red' : ''), '', $('#txt'));
-  const k = el('k', '', box);
-  const rows = o.lines.map(() => el('', '', box));
-  cue('blip', o.tin + 0.1, 0.7);
-  o.lines.forEach((l) => cue('blip', l.t, 0.5));
+  const line = mk('polyline', { fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
+  const ring = mk('circle', { r: 16, fill: 'none', stroke: '#ff1a12', 'stroke-width': 3 }, g);
+  const dot = mk('circle', { r: 5, fill: '#fff' }, g);
+  const pulse = mk('circle', { r: 16, fill: 'none', stroke: '#ff1a12', 'stroke-width': 2 }, g);
   add((t) => {
-    const vis = t >= o.tin && t < o.tout + 0.3;
+    const p = ANCH[anchor];
+    const vis = t >= o.tin && t < o.tout && p;
     g.style.display = vis ? '' : 'none';
-    box.style.visibility = vis ? 'visible' : 'hidden';
     if (!vis) return;
-    const out = 1 - eInCubic(P(t, o.tout, 0.3));
-    const [ax, ay] = o.anchor(t);
-    const a = eOutBack(P(t, o.tin, 0.45));
-    ring.setAttribute('cx', ax); ring.setAttribute('cy', ay); ring.setAttribute('r', 14 * a);
+    const [ax, ay] = p;
+    const a = eOutBack(P(t, o.tin, 0.25));
+    ring.setAttribute('cx', ax); ring.setAttribute('cy', ay); ring.setAttribute('r', (16 * a).toFixed(1));
     dot.setAttribute('cx', ax); dot.setAttribute('cy', ay);
-    const pp = ((t - o.tin) % 1.2) / 1.2;
-    pulse.setAttribute('cx', ax); pulse.setAttribute('cy', ay);
-    pulse.setAttribute('r', 14 + pp * 34); pulse.setAttribute('opacity', (1 - pp) * 0.8);
-    const ex = ax + o.dx, ey = ay + o.dy;
-    const pts = [[ax, ay], [ax + o.dx * 0.35, ey], [ex, ey]];
-    line.setAttribute('points', ptsAttr(partial(pts, eOutCubic(P(t, o.tin + 0.1, 0.45)))));
-    g.setAttribute('opacity', out);
-    const bo = P(t, o.tin + 0.4, 0.2) * out;
-    box.style.opacity = bo;
-    box.style.top = (ey - 14 - (o.lines.length * 32 + 24) / 2) + 'px';
-    if (o.dx >= 0) { box.style.left = ex + 'px'; box.style.right = ''; }
-    else { box.style.left = ''; box.style.right = (1920 - ex) + 'px'; }
-    const kn = Math.floor(clamp((t - o.tin - 0.45) * 45, 0, o.key.length));
-    k.textContent = o.key.slice(0, kn);
-    o.lines.forEach((l, i) => {
-      const n = Math.floor(clamp((t - l.t) * 40, 0, l.text.length));
-      rows[i].textContent = l.text.slice(0, n) || ' ';
-    });
+    const sb = sinceBeat(t) / BT;
+    pulse.setAttribute('cx', ax); pulse.setAttribute('cy', ay); pulse.setAttribute('r', (16 + sb * 40).toFixed(1)); pulse.setAttribute('opacity', ((1 - sb) * 0.9).toFixed(2));
+    const [ex, ey] = o.to;
+    const f = eOutExpo(P(t, o.tin, 0.3));
+    const pts = [[ax, ay], [lerp(ax, ex, 0.55), ey], [ex, ey]];
+    line.setAttribute('points', partial(pts, f).map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
+    g.setAttribute('opacity', (1 - P(t, o.tout - 0.1, 0.1)).toFixed(2));
   });
 }
 
 // ======================================================================
-// JET — planform blueprint, drawn in metres (x: tail 0 → nose 15.3, y: lateral)
+// 3D HERO SHOTS — GL hero state for time t
 // ======================================================================
-const JG = $('#jetcam');
-const jetEls = [];
-function catmull(pts, closed = false) {
-  const p = closed ? [pts[pts.length - 1], ...pts, pts[0], pts[1]] : [pts[0], ...pts, pts[pts.length - 1]];
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 1; i < p.length - 2; i++) {
-    const [p0, p1, p2, p3] = [p[i - 1], p[i], p[i + 1], p[i + 2]];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(3)},${c1[1].toFixed(3)} ${c2[0].toFixed(3)},${c2[1].toFixed(3)} ${p2[0]},${p2[1]}`;
+function baseHero() {
+  return { visible: true, cam: { pos: [20, 3, 20], target: [0, 0, 0], fov: 30, roll: 0, shift: [0, 0] }, jet: { pos: [0, 0, 0], rot: [0, 0, 0] },
+    burner: 0.25, xrayEngine: 0, xrayRadar: 0, radarRings: 0, ringPhase: 0, shield: 0, sweep: { pos: [0, 0, 0], intensity: 0 },
+    keyDir: [0.5, 0.8, 0.6], rimDir: [-0.7, 0.45, -0.6], keyI: 5.5, rimI: 1.3, flight: 0, chroma: 0, flash: 0, bloom: 0.7, dust: 0.5, backdrop: { opacity: 0 } };
+}
+function backdropFor(h, op = 0.6, dist = 45, scale = 80) {
+  const d = V.norm(V.sub(h.cam.target, h.cam.pos));
+  h.backdrop = { pos: V.add(h.cam.target, V.mul(d, dist)), scale, opacity: op };
+}
+function rimBehind(h, up = 0.5) { up = Math.min(up, 0.25); const d = V.norm(V.sub(h.cam.target, h.cam.pos)); h.rimDir = V.norm([d[0], d[1] + up, d[2]]); }
+
+function heroState(t) {
+  const h = baseHero();
+  if (inS(t, 'A1')) {
+    const u = uS(t, 'A1');
+    h.cam.target = [5.2, 0.25, 0];
+    h.cam.pos = orbit(lerp(8.5, 10.5, eInOut(u)), lerp(28, 52, u), lerp(4, 9, u), h.cam.target);
+    h.cam.shift = [300, 30];
+    h.jet.rot = [Math.sin(t * 0.9) * 0.05, 0, Math.sin(t * 0.7) * 0.02];
+    const on = t >= B(1) ? 1 : 0;
+    h.keyI = 5.5 * on; h.rimI = 1.3 * on;
+    h.sweep = { pos: [lerp(13, -6, P(t, 0, B(1) + 0.3)), 2.2, 3.2], intensity: 16 * (1 - P(t, B(1), 0.6)) };
+    rimBehind(h, 0.7);
+    backdropFor(h, 0.55 * on);
+    h.burner = 0.15;
+  } else if (inS(t, 'A2')) {
+    const u = uS(t, 'A2');
+    h.cam.pos = orbit(lerp(31, 27, u), lerp(62, 104, u), lerp(14, 6, u));
+    h.cam.shift = [330, 70];
+    h.jet.rot = [Math.sin(t * 1.3) * 0.12, 0, Math.sin(t * 0.9) * 0.04];
+    rimBehind(h, 0.6); backdropFor(h, 0.6);
+    h.burner = 0.35;
+  } else if (inS(t, 'A3')) {
+    const u = uS(t, 'A3');
+    h.cam.target = [-5.2, 0.25, 0];
+    h.cam.pos = orbit(lerp(16, 13.5, eOutCubic(u)), lerp(203, 222, u), lerp(9, 4, u), h.cam.target);
+    h.cam.fov = 32; h.cam.shift = [330, 20];
+    h.burner = t < B(11) ? 0.12 : 0.55 + 0.45 * Math.min(1, 0.5 + 0.5 * beatPulse(t, 5));
+    h.xrayEngine = eOutCubic(P(t, B(12), 0.35));
+    h.keyDir = [-0.2, 0.8, 0.7]; rimBehind(h, 0.5);
+    h.flash = t >= B(11) ? 0.5 * Math.exp(-(t - B(11)) * 14) : 0;
+    h.chroma = t >= B(11) ? 1.2 * Math.exp(-(t - B(11)) * 6) : 0;
+    backdropFor(h, 0.35);
+  } else if (inS(t, 'A4')) {
+    const u = uS(t, 'A4');
+    h.cam.target = [6, 0, 0];
+    h.cam.pos = orbit(lerp(17, 15, u), lerp(32, 52, u), lerp(10, 6, u), h.cam.target);
+    h.cam.fov = 34; h.cam.shift = [400, 120];
+    h.xrayRadar = eOutCubic(P(t, B(16), 0.3));
+    h.radarRings = P(t, B(16), 0.05);
+    h.ringPhase = beatF(t) / 4;
+    h.keyDir = [0.6, 0.6, -0.6]; rimBehind(h, 0.5);
+    backdropFor(h, 0.3);
+  } else if (inS(t, 'A5') || inS(t, 'A5b')) {
+    if (inS(t, 'A5')) {
+      const u = uS(t, 'A5');
+      h.cam.pos = orbit(lerp(32, 29, u), lerp(70, 120, u), 58);
+      h.cam.shift = [320, 40];
+    } else {
+      const u = uS(t, 'A5b');
+      h.cam.target = [1, 0, 0];
+      h.cam.pos = orbit(lerp(25, 22, u), lerp(-30, -10, u), lerp(16, 10, u), h.cam.target);
+      h.cam.shift = [330, 40];
+    }
+    h.cam.fov = 32;
+    h.jet.rot = [Math.sin(t * 1.1) * 0.08, 0, 0];
+    h.shield = P(t, B(21), 0.12) * (0.55 + 0.9 * beatPulse(t, 7));
+    rimBehind(h, 0.6); backdropFor(h, 0.4);
+  } else if (inS(t, 'A6')) {
+    const u = uS(t, 'A6');
+    h.cam.target = [0, 0.6, 0];
+    h.cam.pos = [0, 1.2, 27];
+    h.cam.shift = [0, 190];
+    h.jet.pos = [lerp(-4.5, 4.5, u), 0, 0];
+    h.jet.rot = [Math.sin(t * 2) * 0.05, 0, 0.03];
+    h.burner = 0.85;
+    h.keyDir = [0.3, 0.9, 0.5]; h.rimDir = [-0.2, 0.6, -1];
+    backdropFor(h, 0.4, 40, 70);
+  } else if (t >= SC.D1[0] && t < SC.D3[1]) {
+    h.flight = 1; h.burner = 0.8; h.dust = 0;
+    const sway = [Math.sin(t * 1.7) * 0.6, Math.sin(t * 1.1) * 0.5, Math.sin(t * 0.8) * 0.8];
+    h.jet.pos = sway;
+    if (inS(t, 'D1')) {
+      const u = uS(t, 'D1');
+      h.cam.target = V.add(sway, [2, 0.5, 0]);
+      h.cam.pos = V.add(sway, orbit(lerp(26, 22, u), lerp(196, 205, u), lerp(12, 8, u)));
+      h.cam.shift = [260, 60];
+      h.jet.rot = [Math.sin(t * 1.4) * 0.18, 0, 0.04];
+    } else if (inS(t, 'D2')) {
+      const u = uS(t, 'D2');
+      h.cam.target = sway;
+      h.cam.pos = V.add(sway, orbit(lerp(24, 20, u), lerp(105, 80, u), 6));
+      h.cam.shift = [300, 140];
+      const roll = eInOut(P(t, B(69), BT * 2)) * Math.PI * 2;   // barrel roll from the downbeat
+      h.jet.rot = [roll, 0, 0.05];
+    } else {
+      const u = uS(t, 'D3');
+      h.cam.target = sway;
+      h.cam.pos = V.add(sway, orbit(lerp(24, 17, u), lerp(-24, -14, u), lerp(-4, -2, u)));
+      h.cam.shift = [300, 60];
+      h.jet.rot = [Math.sin(t * 2) * 0.12, 0, 0];
+    }
+    h.cam.fov = 34;
+    h.cam.roll = Math.sin(t * 0.9) * 0.05;
+    rimBehind(h, 0.6); backdropFor(h, 0.25);
+  } else if (t >= SC.G1[0] && t < FINAL) {
+    h.burner = 1;
+    h.cam.fov = 32;
+    if (inS(t, 'G1')) {       // vertical climb seen from below
+      const u = uS(t, 'G1');
+      h.jet.rot = [0, 0, lerp(0.9, 1.25, u)];
+      h.jet.pos = [0, lerp(-2, 4, u), 0];
+      h.cam.target = h.jet.pos;
+      h.cam.pos = V.add(h.cam.target, orbit(26, lerp(110, 70, u), -38));
+      h.cam.shift = [-300, 0];
+      h.cam.roll = lerp(0.3, 0.1, u);
+    } else if (inS(t, 'G2')) {
+      const u = uS(t, 'G2');
+      h.jet.rot = [Math.sin(t * 1.3) * 0.2, 0, 0.15];
+      h.cam.pos = orbit(lerp(30, 25, u), lerp(140, 175, u), lerp(20, 12, u));
+      h.cam.shift = [-320, 40];
+    } else if (inS(t, 'G3')) {
+      const u = uS(t, 'G3');
+      h.jet.rot = [lerp(-0.4, 0.4, u), 0, 0.05];
+      h.cam.target = [0, 0.5, 0];
+      h.cam.pos = orbit(lerp(19, 23, u), lerp(250, 285, u), lerp(-6, 4, u), h.cam.target);
+      h.cam.shift = [-200, -200];
+    } else {                  // G4: the jet charges the camera and passes it on the final hit
+      const u = uS(t, 'G4');
+      h.jet.pos = [lerp(-38, 21, Math.pow(u, 2.4)), 0, 0];
+      h.jet.rot = [Math.sin(t * 2.5) * 0.15, 0, 0];
+      h.cam.pos = [26, 1.4, 1.8];
+      h.cam.target = [0, 0.4, 0];
+      h.cam.fov = lerp(32, 40, u);
+      h.chroma = u * u * 1.2;
+    }
+    rimBehind(h, 0.6); backdropFor(h, 0.55);
+  } else {
+    h.visible = false;
   }
-  return d;
-}
-const poly = (pts, close = true) => 'M' + pts.map((p) => p.join(',')).join(' L') + (close ? ' Z' : '');
-const mirror = (pts) => pts.map(([x, y]) => [x, -y]);
-function jpath(d, cls, order, extra = {}) {
-  const p = mk('path', { d, class: 'ln ' + cls, pathLength: 1, ...extra }, JG);
-  jetEls.push({ p, order, cls });
-  return p;
-}
-(function buildJet() {
-  const fus = [[15.3, 0], [14.85, 0.16], [14.1, 0.33], [13.1, 0.46], [12.1, 0.55], [10.9, 0.61], [10.1, 0.66], [9.6, 0.95], [9.25, 1.12], [8.0, 1.17], [6.0, 1.17], [3.0, 1.13], [1.6, 1.08], [0.9, 1.02], [0.55, 0.98]];
-  const fusAll = [...fus, ...mirror(fus).reverse().slice(0)];
-  const wing = [[7.4, 1.12], [2.75, 5.3], [1.65, 5.3], [1.0, 1.1]];
-  const canard = [[9.35, 1.1], [8.3, 2.5], [7.8, 2.5], [7.95, 1.12]];
-  // x-ray engines (drawn first, under everything, dashed)
-  const eng = (s) => poly([[6.3, s * 0.2], [6.3, s * 0.86], [0.7, s * 0.86], [0.7, s * 0.2]]);
-  const e1 = jpath(eng(1), 'dash engine', 9); const e2 = jpath(eng(-1), 'dash engine', 9);
-  // wings, missiles, canards
-  [1, -1].forEach((s) => {
-    jpath(poly(wing.map(([x, y]) => [x, s * y])), 'solid', 0);
-    jpath(poly([[3.75, s * 5.45], [3.45, s * 5.37], [1.25, s * 5.37], [1.25, s * 5.53], [3.45, s * 5.53]]), 'solid', 3);
-    [[2.65, 4.6, 2.2], [3.9, 4.75, 1.9]].forEach(([yy, x0, x1]) =>
-      jpath(poly([[x0 + 0.3, s * yy], [x0, s * (yy - 0.09)], [x1, s * (yy - 0.09)], [x1, s * (yy + 0.09)], [x0, s * (yy + 0.09)]]), 'solid', 4));
-    jpath(poly(canard.map(([x, y]) => [x, s * y])), 'solid', 2);
-    // elevon hinge + wing panel lines
-    jpath(`M1.55,${s * 1.25} L2.0,${s * 3.1} M2.05,${s * 3.3} L2.5,${s * 5.15}`, 'dash', 6);
-    jpath(`M6.4,${s * 1.2} L2.2,${s * 4.9}`, 'dash', 6);
-  });
-  jpath(catmull(fusAll, true), 'solid', 1);
-  // canopy
-  jpath('M13.05,0 C12.6,0.36 10.8,0.4 10.15,0.3 C9.9,0.2 9.9,-0.2 10.15,-0.3 C10.8,-0.4 12.6,-0.36 13.05,0 Z', 'solid canopy', 5);
-  jpath('M12.25,-0.37 L12.25,0.37', '', 6);
-  // fin (seen from above) + spine
-  jpath('M5.8,0 C5.0,0.12 2.0,0.13 0.5,0.08 L0.5,-0.08 C2.0,-0.13 5.0,-0.12 5.8,0 Z', 'solid', 5);
-  jpath('M10.0,0 L5.9,0', 'dash', 7);
-  // intakes
-  [1, -1].forEach((s) => jpath(`M10.0,${s * 0.68} Q9.7,${s * 0.86} 9.45,${s * 1.12}`, '', 6));
-  // nozzles
-  [0.52, -0.52].forEach((c) => {
-    jpath(poly([[0.62, c - 0.42], [-0.25, c - 0.38], [-0.25, c + 0.38], [0.62, c + 0.42]]), 'solid nozzle', 4);
-    jpath(`M0.35,${c - 0.4} L0.35,${c + 0.4} M0.05,${c - 0.39} L0.05,${c + 0.39}`, 'nozzle', 7);
-  });
-  // radar antenna (x-ray) + refuelling probe
-  jpath('M14.35,-0.3 Q14.1,0 14.35,0.3', 'dash radar', 9);
-  jpath('M12.6,0.42 L13.9,0.3', '', 7);
-})();
-const JET = { radar: [14.3, 0], nozzle: [0.0, -0.52], canardRoot: [9.7, -0.75], fin: [0.9, 0], spectra: [[9.7, -0.75], [9.7, 0.75], [0.9, 0], [3.6, -5.45], [3.6, 5.45]] };
-
-// exhaust glow + radar beam + spectra bubble (behind / over the jet, in jet units)
-const defs = mk('defs', {}, $('#jet'));
-defs.innerHTML = `
-  <radialGradient id="glow" cx="1" cy=".5" r="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity=".85"/><stop offset=".4" stop-color="#ff3b4e" stop-opacity=".25"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></radialGradient>
-  <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></linearGradient>`;
-const exhaust = mk('ellipse', { cx: -1.4, cy: 0, rx: 1.6, ry: 1.4, fill: 'url(#glow)', opacity: 0 }, JG);
-JG.insertBefore(exhaust, JG.firstChild);
-const beam = mk('path', { d: 'M14.5,0 L22,-3.2 L22,3.2 Z', fill: 'url(#beam)', opacity: 0 }, JG);
-const bubble = mk('ellipse', { cx: 7.4, cy: 0, rx: 9.6, ry: 7.1, fill: 'none', stroke: '#ff3b4e', 'stroke-dasharray': '0.35 0.25', opacity: 0 }, JG);
-// dimension lines
-const dims = mk('g', { opacity: 0 }, JG);
-dims.innerHTML = `<path d="M-0.25,6.6 L15.3,6.6 M-0.25,6.3 L-0.25,6.9 M15.3,6.3 L15.3,6.9 M16.4,-5.53 L16.4,5.53 M16.1,-5.53 L16.7,-5.53 M16.1,5.53 L16.7,5.53" fill="none" stroke="#8fb2ff"/>`;
-const dimTxt = [el('txt mono', 'env. 15 m', $('#txt'), { fontSize: '18px', color: '#8fb2ff' }), el('txt mono', 'env. 11 m', $('#txt'), { fontSize: '18px', color: '#8fb2ff' })];
-
-// jet camera keyframes: c = jet point placed at screen f, s = px per metre, r = rotation (deg)
-const jetKeys = [
-  { t: -1, c: [7.6, 0], s: 58, f: [1270, 560], r: 0, d: 0.1 },
-  { t: L.moteur.start - 0.3, c: [1.0, 0], s: 150, f: [1330, 560], r: 0, d: 0.9 },
-  { t: L.radar.start - 0.3, c: [13.5, 0], s: 165, f: [1270, 600], r: 0, d: 0.9 },
-  { t: L.spectra.start - 0.3, c: [7.0, 0], s: 66, f: [1330, 560], r: 0, d: 0.9 },
-  { t: L.france.start - 0.3, c: [7.6, 0], s: 52, f: [1330, 560], r: 0, d: 0.8 },
-  { t: S.lib[0], c: [7.6, 0], s: 40, f: [1360, 520], r: -14, d: 0.01 },
-  { t: S.out[0], c: [7.6, 0], s: 70, f: [960, 640], r: 0, d: 0.01 },
-];
-[L.moteur, L.radar, L.spectra, L.france].forEach((l) => cue('whoosh', l.start - 0.3, 0.55));
-function camAt(keys, t, lerpFn) {
-  let i = 0;
-  while (i < keys.length - 1 && keys[i + 1].t <= t) i++;
-  const k = keys[i], prev = keys[Math.max(0, i - 1)];
-  return lerpFn(prev, k, eInOut(P(t, k.t, k.d)));
-}
-const jetLerp = (a, b, e) => ({
-  c: [lerp(a.c[0], b.c[0], e), lerp(a.c[1], b.c[1], e)],
-  s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), e)),
-  f: [lerp(a.f[0], b.f[0], e), lerp(a.f[1], b.f[1], e)],
-  r: lerp(a.r, b.r, e),
-});
-let jetCam = jetKeys[0];
-const jetToScreen = ([x, y]) => {
-  const { c, s, f, r } = jetCam;
-  const a = (r * Math.PI) / 180, dx = (x - c[0]) * s, dy = (y - c[1]) * s;
-  return [f[0] + dx * Math.cos(a) - dy * Math.sin(a), f[1] + dx * Math.sin(a) + dy * Math.cos(a)];
-};
-
-function updateJet(t) {
-  let cam = camAt(jetKeys, t, jetLerp);
-  // gentle life: slow push-in, and the flight drift in the "libre" scene
-  const drift = t < S.eu[0] ? 1 + 0.012 * (t % 4) : 1;
-  cam = { ...cam, s: cam.s * drift };
-  if (t >= S.lib[0] && t < S.exp[0]) cam.f = [cam.f[0] + (t - S.lib[0]) * 22, cam.f[1] - (t - S.lib[0]) * 6];
-  if (t >= S.out[0]) cam.s *= 1 + 0.02 * (t - S.out[0]);
-  jetCam = cam;
-  const { c, s, f, r } = cam;
-  JG.setAttribute('transform', `translate(${f[0]} ${f[1]}) rotate(${r}) scale(${s}) translate(${-c[0]} ${-c[1]})`);
-  JG.style.strokeWidth = (1.7 / s).toFixed(4);
-
-  // visibility per scene
-  let op = 0, t0 = 0.1, stagger = 0.12, dur = 0.9;
-  if (t < S.eu[0]) { op = 1 - P(t, S.eu[0] - 0.35, 0.35); }
-  else if (t >= S.lib[0] && t < S.exp[0]) { op = P(t, S.lib[0], 0.3) * (1 - P(t, S.exp[0] - 0.3, 0.3)); t0 = S.lib[0]; stagger = 0.04; dur = 0.5; }
-  else if (t >= S.out[0] && t < S.end[0] + 0.5) { op = P(t, S.out[0], 0.4) * (1 - P(t, S.end[0] - 0.2, 0.5)) * (t > L.outro.marks.seul - 0.1 ? 0.55 : 0.4); t0 = S.out[0]; stagger = 0.05; dur = 0.8; }
-  // exit of first scene: jet flies through camera
-  if (t < S.eu[0] && t > S.eu[0] - 0.5) JG.setAttribute('transform', JG.getAttribute('transform').replace(/scale\(([\d.]+)\)/, (m, v) => `scale(${v * (1 + 1.6 * eInCubic(P(t, S.eu[0] - 0.5, 0.5)))})`));
-  [...radarArcs, ...spectraPings, ...spectraDots, ...trails].forEach((e) => e.setAttribute('opacity', 0));
-  $('#jet').style.opacity = op;
-  $('#jet').style.visibility = op > 0.001 ? 'visible' : 'hidden';
-  if (op <= 0.001) return;
-
-  for (const j of jetEls) {
-    const pr = eOutCubic(P(t, t0 + j.order * stagger, dur));
-    j.p.style.strokeDasharray = j.cls.includes('dash') ? '' : '1 1';
-    j.p.style.strokeDashoffset = j.cls.includes('dash') ? '' : (1 - pr).toFixed(4);
-    if (j.cls.includes('dash')) j.p.style.opacity = 0.5 * pr;
-    if (j.cls.includes('solid')) j.p.style.fillOpacity = P(t, t0 + 0.6 + j.order * stagger, 0.6);
+  if (h.visible) {
+    if (live(t)) {           // beat punch: tiny zoom on every beat, chroma kick on downbeats
+      h.cam.fov -= 1.6 * beatPulse(t, 10);
+      h.chroma += 0.55 * downPulse(t);
+      h.bloom += 0.35 * beatPulse(t, 8);
+    }
+    for (const c of CUTS) if (t >= c && t < c + 0.2) h.flash = Math.max(h.flash, (BIG_CUTS.includes(c) ? 0.7 : 0.28) * Math.exp(-(t - c) * 22));
+    h.chroma += CUTS.reduce((m, c) => (t >= c ? Math.max(m, 1.4 * Math.exp(-(t - c) * 12)) : m), 0);
   }
-  // part highlights
-  const hl = (cls, on) => jetEls.filter((j) => j.cls.includes(cls)).forEach((j) => {
-    j.p.style.stroke = on > 0.01 ? rgb(mixC([169, 196, 255], C.red, on)) : '';
-    if (cls === 'engine' || cls === 'radar') { j.p.style.opacity = 0.5 + 0.5 * on; j.p.style.fill = on > 0.01 ? rgb(C.red, 0.28 * on) : 'none'; j.p.style.strokeDasharray = on > 0.01 ? 'none' : ''; }
-  });
-  const inWin = (a, b) => P(t, a, 0.4) * (1 - P(t, b, 0.3));
-  const engOn = inWin(L.moteur.marks.m88 - 0.2, L.radar.start - 0.35);
-  const radOn = inWin(L.radar.marks.rbe2 - 0.2, L.spectra.start - 0.35);
-  const spOn = inWin(L.spectra.marks.spectra - 0.2, L.france.start - 0.35);
-  hl('engine', engOn); hl('nozzle', engOn); hl('radar', radOn);
-  exhaust.setAttribute('opacity', (engOn * (0.75 + 0.25 * Math.sin(t * 31) * Math.sin(t * 17))).toFixed(3));
-  const bp = (t * 1.4) % 1;
-  beam.setAttribute('opacity', (radOn * (0.55 + 0.25 * Math.sin(t * 9))).toFixed(3));
-  bubble.setAttribute('opacity', (spOn * 0.9).toFixed(3));
-  bubble.setAttribute('stroke-dashoffset', (t * 0.8).toFixed(3));
-  bubble.setAttribute('rx', 9.6 + spOn * 0.4 * Math.sin(t * 3));
-  // dimension lines: intro + "100 %" moments
-  const dimOp = inWin(1.6, L.moteur.start - 0.4) + inWin(L.france.start, S.eu[0] - 0.4);
-  dims.setAttribute('opacity', dimOp * 0.8);
-  const p1 = jetToScreen([7.5, 6.6]), p2 = jetToScreen([16.4, 0]);
-  Object.assign(dimTxt[0].style, { left: p1[0] - 40 + 'px', top: p1[1] + 10 + 'px', opacity: dimOp * op, visibility: dimOp > 0.01 ? 'visible' : 'hidden' });
-  Object.assign(dimTxt[1].style, { left: p2[0] + 16 + 'px', top: p2[1] - 12 + 'px', opacity: dimOp * op, visibility: dimOp > 0.01 ? 'visible' : 'hidden' });
-  // radar pulses + spectra sensor pings are drawn on the overlay
-  radarArcs.forEach((a, i) => {
-    const ph = ((t * 1.3 + i / radarArcs.length) % 1);
-    const [nx, ny] = jetToScreen([14.6 + ph * 7, 0]);
-    const h = (0.6 + ph * 2.8) * jetCam.s;
-    a.setAttribute('d', `M${nx},${ny - h} Q${nx + h * 0.35},${ny} ${nx},${ny + h}`);
-    a.setAttribute('opacity', (radOn * (1 - ph) * op).toFixed(3));
-  });
-  spectraPings.forEach((c, i) => {
-    const [x, y] = jetToScreen(JET.spectra[i]);
-    const ph = ((t * 0.9 + i * 0.23) % 1);
-    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 6 + ph * 40);
-    c.setAttribute('opacity', (spOn * (1 - ph) * op).toFixed(3));
-    spectraDots[i].setAttribute('cx', x); spectraDots[i].setAttribute('cy', y);
-    spectraDots[i].setAttribute('opacity', (spOn * op).toFixed(3));
-  });
-  // contrails in the flight scene
-  const trailOp = t >= S.lib[0] && t < S.exp[0] ? op * P(t, S.lib[0] + 0.3, 0.6) : 0;
-  trails.forEach((tr, i) => {
-    const y = i ? 5.45 : -5.45;
-    const a = jetToScreen([1.2, y]), b = jetToScreen([-11, y]);
-    tr.setAttribute('x1', a[0]); tr.setAttribute('y1', a[1]); tr.setAttribute('x2', b[0]); tr.setAttribute('y2', b[1]);
-    const g = trailGrads[i];
-    g.setAttribute('x1', a[0]); g.setAttribute('y1', a[1]); g.setAttribute('x2', b[0]); g.setAttribute('y2', b[1]);
-    tr.setAttribute('opacity', trailOp);
-  });
+  return h;
 }
-const radarArcs = [0, 1, 2, 3].map(() => mk('path', { fill: 'none', stroke: '#ff3b4e', 'stroke-width': 2.5 }, OV));
-const spectraPings = JET.spectra.map(() => mk('circle', { fill: 'none', stroke: '#ff3b4e', 'stroke-width': 2 }, OV));
-const spectraDots = JET.spectra.map(() => mk('circle', { r: 6, fill: '#ff3b4e' }, OV));
-const trailGrads = [0, 1].map((i) => {
-  const g = mk('linearGradient', { id: 'tg' + i, gradientUnits: 'userSpaceOnUse' }, defs);
-  g.innerHTML = '<stop offset="0" stop-color="#dfe8ff" stop-opacity=".9"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/>';
-  return g;
-});
-const trails = [0, 1].map((i) => mk('line', { stroke: `url(#tg${i})`, 'stroke-width': 3, 'stroke-linecap': 'round' }, OV));
 
 // ======================================================================
-// MAP
+// MAP — tilted Mercator plane, black / grey / red / white
 // ======================================================================
 const K0 = MAP.w / (2 * Math.PI);
 const proj = (lon, lat) => [MAP.w / 2 + (K0 * lon * Math.PI) / 180, MAP.ty - K0 * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
-const unproj = (x, y) => [((x - MAP.w / 2) / K0) * (180 / Math.PI), (2 * Math.atan(Math.exp((MAP.ty - y) / K0)) - Math.PI / 2) * (180 / Math.PI)];
 const landG = $('#land'), hlG = $('#hl');
 const countryEl = {};
 for (const id in MAP.paths) countryEl[id] = mk('path', { d: MAP.paths[id] }, landG);
@@ -387,415 +317,402 @@ const ID = { fr: '250', uk: '826', de: '276', it: '380', es: '724', se: '752', u
   af: '004', ly: '434', ml: '466', iq: '368', sy: '760' };
 const hlEl = {};
 for (const k in ID) hlEl[k] = mk('path', { d: MAP.paths[ID[k]], opacity: 0 }, hlG);
-hlG.style.filter = 'drop-shadow(0 0 6px rgba(255,255,255,.35))';
 
+// map camera keys: each move starts on a beat
 const mapKeys = [
-  { t: -1, lon: 2, lat: 47, span: 70, fx: 1150, fy: 560, d: 0.1 },
-  { t: S.eu[0] - 0.2, lon: 5, lat: 48, span: 62, fx: 1240, fy: 560, d: 1.8 },
-  { t: S.gr[0] - 0.1, lon: 14, lat: 60, span: 60, fx: 1300, fy: 560, d: 1.2 },
-  { t: L.veto.start - 0.4, lon: -30, lat: 46, span: 170, fx: 1150, fy: 520, d: 1.5 },
-  { t: S.lib[0] + 0.5, lon: 2.35, lat: 47.5, span: 30, fx: 960, fy: 560, d: 0.01 },
-  { t: S.exp[0] + 0.1, lon: 56, lat: 21.5, span: 185, fx: 1100, fy: 540, d: 1.9 },
-  { t: S.com[0] - 0.1, lon: 31, lat: 26, span: 125, fx: 1230, fy: 540, d: 1.3 },
-  { t: S.out[0], lon: 10, lat: 40, span: 200, fx: 960, fy: 540, d: 2.0 },
+  { t: -1, lon: 4, lat: 49.5, span: 40, tilt: 46, fx: 1330, fy: 620, d: 0.01 },
+  { t: B(31), lon: 4, lat: 49.5, span: 36, tilt: 40, fx: 1330, fy: 620, d: BT * 8 },
+  { t: B(42), lon: 6, lat: 47, span: 30, tilt: 38, fx: 1300, fy: 650, d: BT * 2 },
+  { t: B(47), lon: 2, lat: 47, span: 34, tilt: 40, fx: 1250, fy: 650, d: BT * 4 },
+  { t: B(51) - 0.01, lon: 16, lat: 61, span: 30, tilt: 36, fx: 1200, fy: 640, d: 0.01 },
+  { t: B(51), lon: 16, lat: 61, span: 26, tilt: 34, fx: 1200, fy: 640, d: BT * 7 },
+  { t: B(59), lon: -20, lat: 54, span: 140, tilt: 30, fx: 1100, fy: 760, d: BT * 2.5 },
+  { t: B(75) - 0.01, lon: 60, lat: 26, span: 175, tilt: 40, fx: 1200, fy: 600, d: 0.01 },
+  { t: B(75), lon: 60, lat: 24, span: 160, tilt: 36, fx: 1200, fy: 600, d: BT * 9 },
+  { t: B(85) - 0.01, lon: 32, lat: 31, span: 110, tilt: 42, fx: 1180, fy: 560, d: 0.01 },
+  { t: B(85), lon: 34, lat: 30, span: 98, tilt: 38, fx: 1180, fy: 560, d: BT * 11 },
 ];
-const mapLerp = (a, b, e) => ({
-  lon: lerp(a.lon, b.lon, e), lat: lerp(a.lat, b.lat, e),
-  span: Math.exp(lerp(Math.log(a.span), Math.log(b.span), e)),
-  fx: lerp(a.fx, b.fx, e), fy: lerp(a.fy, b.fy, e),
-});
-let mapCam = { z: 1, c: [0, 0], fx: 960, fy: 540 };
-const toScreen = ([x, y]) => [mapCam.fx + (x - mapCam.c[0]) * mapCam.z, mapCam.fy + (y - mapCam.c[1]) * mapCam.z];
-const ptS = (k) => toScreen(MAP.pts[k]);
-
-function mapOpacity(t) {
-  if (t < S.eu[0]) return 0;
-  if (t < S.lib[0]) return P(t, S.eu[0] - 0.1, 0.7);
-  if (t < S.exp[0]) return 1 - P(t, S.lib[0], 0.4);
-  if (t < S.out[0]) return P(t, S.exp[0] - 0.1, 0.5);
-  return 1 - P(t, S.out[0], 0.6);
+function mapCamAt(t) {
+  let i = 0;
+  while (i + 1 < mapKeys.length && mapKeys[i + 1].t <= t) i++;
+  const k = mapKeys[i], prev = mapKeys[Math.max(0, i - 1)];
+  const e = i === 0 ? 1 : (k.d > 1 ? eInOut : eOutExpo)(P(t, k.t, k.d));
+  const r = {};
+  for (const f of ['lon', 'lat', 'fx', 'fy', 'tilt']) r[f] = lerp(prev[f], k[f], e);
+  r.span = Math.exp(lerp(Math.log(prev.span), Math.log(k.span), e));
+  return r;
 }
+let MC = { z: 1, c: [0, 0], fx: 960, fy: 540, tilt: 0 };
+const PERSP = 1500;
+// map coords -> screen, optionally lifted h px above the tilted plane
+function mapToScreen([x, y], h = 0) {
+  const sx = MC.fx + (x - MC.c[0]) * MC.z - 960, sy = MC.fy + (y - MC.c[1]) * MC.z - 540;
+  const th = MC.tilt * D2R;
+  const yy = sy * Math.cos(th) - h * Math.sin(th);
+  const zz = sy * Math.sin(th) + h * Math.cos(th);
+  const s = PERSP / (PERSP - zz);
+  return [960 + sx * s, 540 + yy * s, s];
+}
+const planeXY = ([x, y]) => [MC.fx + (x - MC.c[0]) * MC.z, MC.fy + (y - MC.c[1]) * MC.z];
+const MP = (k) => MAP.pts[k];
+const mapOn = (t) => inS(t, 'M1') || inS(t, 'M2') || inS(t, 'M3') || inS(t, 'M4');
 
-// per-country colour: returns [fillRGB, fillMix, strokeRGB, strokeOpacity]
-const win = (t, a, b, fi = 0.4, fo = 0.5) => P(t, a, fi) * (1 - P(t, b, fo));
-const EXPORTS = [
-  { k: 'ae', name: 'Émirats', n: 80, dx: 22, dy: 34 },
-  { k: 'in', name: 'Inde', n: 62, dx: 34, dy: -6 },
-  { k: 'eg', name: 'Égypte', n: 54, dx: -30, dy: 46, left: true },
-  { k: 'id', name: 'Indonésie', n: 42, dx: 10, dy: 52 },
-  { k: 'qa', name: 'Qatar', n: 36, dx: -26, dy: 40, left: true },
-  { k: 'gr', name: 'Grèce', n: 24, dx: 30, dy: 20 },
-  { k: 'hr', name: 'Croatie', n: 12, dx: -56, dy: 66, left: true },
-  { k: 'rs', name: 'Serbie', n: 12, dx: 34, dy: -40 },
-];
-EXPORTS.forEach((e, i) => { e.t = L.export.start + 0.05 + i * 0.27; cue('blip', e.t + 0.4, 0.55); });
-const COMBAT = [
-  { k: 'af', name: 'Afghanistan', y: 2007, dx: -30, dy: -46, left: true },
-  { k: 'ly', name: 'Libye', y: 2011, dx: 30, dy: -40 },
-  { k: 'ml', name: 'Mali', y: 2013, dx: 30, dy: 40 },
-  { k: 'iq', name: 'Irak', y: 2014, dx: 34, dy: 36 },
-  { k: 'sy', name: 'Syrie', y: 2015, dx: -30, dy: -40, left: true },
-];
-COMBAT.forEach((c) => { c.t = L.combat.marks[c.k] - 0.05; cue('lock', c.t, 0.7); });
+const C = { land: [20, 20, 20], red: [235, 20, 12], white: [255, 255, 255], dark: [90, 6, 4] };
+const mixC = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
+const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 const EU4 = ['uk', 'de', 'it', 'es'];
+const FR_RED = B(36);
+const EXPORTS = [
+  { k: 'ae', name: 'Émirats', n: 80 }, { k: 'in', name: 'Inde', n: 62 }, { k: 'eg', name: 'Égypte', n: 54 }, { k: 'gr', name: 'Grèce', n: 24 },
+  { k: 'qa', name: 'Qatar', n: 36 }, { k: 'hr', name: 'Croatie', n: 12 }, { k: 'rs', name: 'Serbie', n: 12 }, { k: 'id', name: 'Indonésie', n: 42 },
+];
+EXPORTS.forEach((e, i) => { e.t = B(75.5 + i * 0.5); });
+const EXP_OFF = { ae: [20, 30], in: [30, -10], eg: [-20, 40, 1], gr: [-24, -40, 1], qa: [-24, 36, 1], hr: [-40, -40, 1], rs: [30, -44], id: [-20, 40, 1] };
+const COMBAT = [
+  { k: 'af', name: 'Afghanistan', y: '2007', b: 87, off: [-30, -60, 1] }, { k: 'ly', name: 'Libye', y: '2011', b: 90, off: [-30, -60, 1] },
+  { k: 'ml', name: 'Mali', y: '2013', b: 91, off: [-40, 50, 1] }, { k: 'iq', name: 'Irak', y: '2014', b: 93, off: [40, 40] },
+  { k: 'sy', name: 'Syrie', y: '2015', b: 94, off: [-36, -64, 1] },
+];
+COMBAT.forEach((c) => { c.t = B(c.b); });
 
-function countryStyle(k, t) {
-  const frBlue = win(t, L.equipe.start + 0.1, 1e9, 0.5, 1);
-  const frRed = P(t, L.sortie.marks.france, 0.35);
-  const sceneGate = (a, b) => win(t, a, b, 0.01, 0.6);
-  switch (k) {
-    case 'fr': {
-      const col = mixC(C.blue, C.red, frRed);
-      const dim = t >= S.gr[0] && t < S.exp[0] ? 0.55 : 1;
-      return [col, frBlue * 0.85 * dim, frRed > 0.5 ? C.red : C.blue, frBlue * dim];
-    }
-    case 'uk': case 'de': case 'it': case 'es': {
-      const i = EU4.indexOf(k);
-      const on = win(t, L.equipe.start + 0.35 + i * 0.3, S.gr[0], 0.4, 0.6);
-      const lit = 0.55 + 0.3 * P(t, L.euro.marks[k], 0.3);
-      return [C.blue, on * lit, C.blue, on];
-    }
-    case 'se': { const on = sceneGate(L.gripen.marks.gripen - 0.4, S.lib[0]); return [C.blue, on * 0.8, C.blue, on]; }
-    case 'us': { const on = sceneGate(L.gripen.marks.moteur, S.lib[0]); return [C.ink, on * 0.3, C.ink, on]; }
-    default: {
-      const ex = EXPORTS.find((e) => e.k === k);
-      if (ex) { const on = win(t, ex.t + 0.3, S.com[0] + 0.3, 0.35, 0.6); return [C.red, on * 0.78, C.red, on]; }
-      const cb = COMBAT.find((e) => e.k === k);
-      if (cb) { const on = win(t, cb.t, S.out[0], 0.3, 0.6); return [C.red, on * 0.35, C.ink, on]; }
-    }
+function countryStyle(k, t) { // -> [fill rgb, fill amount, stroke rgb, stroke opacity]
+  const m1 = inS(t, 'M1'), m2 = inS(t, 'M2'), m3 = inS(t, 'M3'), m4 = inS(t, 'M4');
+  if (k === 'fr') {
+    if (m1) { const r = P(t, FR_RED, 0.08); return [mixC(C.white, C.red, r), lerp(0.25, 1, r), r > 0.5 ? C.red : C.white, 1]; }
+    if (m3 || m4) return [C.red, 1, C.red, 1];
+    if (m2) return [C.red, 0.7, C.red, 0.6];
   }
+  if (EU4.includes(k) && m1) {
+    const on = P(t, B(32 + EU4.indexOf(k) * 0.5), 0.1);
+    return [C.white, on * lerp(0.2, 0.6, P(t, B(45), 0.1)), C.white, on];
+  }
+  if (k === 'se' && m2) return [C.white, 0.75 * P(t, B(52), 0.1), C.white, P(t, B(52), 0.1)];
+  if (k === 'us' && m2) { const on = P(t, B(59) + 0.2, 0.2); return [C.white, on * 0.28, C.white, on * 0.8]; }
+  if (m3) { const ex = EXPORTS.find((e) => e.k === k); if (ex) { const on = P(t, ex.t, 0.08); return [mixC(C.white, C.red, P(t, ex.t + 0.1, 0.15)), on, C.white, on]; } }
+  if (m4) { const cb = COMBAT.find((e) => e.k === k); if (cb) { const on = P(t, cb.t, 0.06); return [C.dark, on, C.red, on]; } }
   return [C.land, 0, C.land, 0];
 }
 
-// network lines between the five partner countries
 const NET = [];
 const net5 = ['fr', 'uk', 'de', 'it', 'es'];
-for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) NET.push({ a: net5[i], b: net5[j], fr: i === 0, el: mk('line', { 'stroke-width': 2, 'stroke-linecap': 'round' }, OV), n: NET.length });
-cue('crack', L.sortie.marks.france, 0.9);
-
-// arcs (Paris → clients, Washington → Stockholm)
-function arc(o) {
-  const p = mk('path', { fill: 'none', stroke: o.color, 'stroke-width': o.w || 2.2, 'stroke-linecap': 'round' }, OV);
-  const head = mk('circle', { r: 4.5, fill: o.color }, OV);
-  add((t) => {
-    const vis = t >= o.tin && t < o.tout + 0.4 && mapOpacity(t) > 0.01;
-    p.style.display = head.style.display = vis ? '' : 'none';
-    if (!vis) return;
-    const a = toScreen(o.from()), b = toScreen(o.to());
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const c = [mx, my - dist * (o.bend || 0.28)];
-    const f = eInOut(P(t, o.tin, o.dur || 0.6));
-    const { d, head: h } = quadPartial(a, c, b, Math.max(f, 0.001));
-    const op = (1 - P(t, o.tout, 0.4)) * mapOpacity(t);
-    p.setAttribute('d', d); p.setAttribute('opacity', op * (o.op || 0.9));
-    head.setAttribute('cx', h[0]); head.setAttribute('cy', h[1]); head.setAttribute('opacity', f < 1 ? op : 0);
-  });
-}
-const DC = proj(-77.04, 38.9), STO = proj(18.07, 59.33), PARIS = proj(2.35, 48.86);
-arc({ from: () => DC, to: () => STO, tin: L.gripen.marks.moteur, tout: S.lib[0], color: '#eef2f8', dur: 1.1, bend: 0.32, w: 2.5 });
-EXPORTS.forEach((e) => arc({ from: () => PARIS, to: () => MAP.pts[e.k], tin: e.t, tout: S.com[0], color: '#ff3b4e', dur: 0.55, bend: 0.22, op: 0.85 }));
-cue('whoosh', L.gripen.marks.moteur, 0.4);
-
-// map labels (HTML), positioned each frame from map coordinates
-function mapLabel(html, cls, at, o) {
-  const e = el('txt maplabel ' + cls, html);
-  const ln = mk('polyline', { fill: 'none', stroke: o.red ? '#ff3b4e' : '#8fb2ff', 'stroke-width': 1.4 }, OV);
-  add((t) => {
-    const a = eOutCubic(P(t, o.tin, 0.35)), b = P(t, o.tout, 0.3);
-    const op = a * (1 - b) * (o.noMap ? 1 : mapOpacity(t));
-    e.style.visibility = ln.style.visibility = op > 0.01 ? 'visible' : 'hidden';
-    if (op <= 0.01) return;
-    const [x, y] = toScreen(typeof at === 'function' ? at() : MAP.pts[at]);
-    const ex = x + (o.dx || 0), ey = y + (o.dy || 0);
-    e.style.opacity = op; ln.setAttribute('opacity', op * 0.9);
-    if (o.left) { e.style.left = ''; e.style.right = (1920 - ex) + 'px'; } else { e.style.right = ''; e.style.left = ex + 'px'; }
-    e.style.top = (ey - e.offsetHeight / 2) + 'px';
-    e.style.transform = `translate3d(${(1 - a) * (o.left ? 14 : -14)}px,0,0)`;
-    if (o.dx || o.dy) ln.setAttribute('points', ptsAttr([[x, y], [ex, ey]])); else ln.setAttribute('points', '');
-  });
-  return e;
-}
-
-// reticle (combat) / pin
-function reticle(at, tin, tout, color = '#eef2f8') {
-  const g = mk('g', {}, OV);
-  const corners = [0, 1, 2, 3].map(() => mk('path', { fill: 'none', stroke: color, 'stroke-width': 2.5 }, g));
-  const dot = mk('circle', { r: 4, fill: '#ff3b4e' }, g);
-  const ring = mk('circle', { fill: 'none', stroke: '#ff3b4e', 'stroke-width': 2 }, g);
-  add((t) => {
-    const op = P(t, tin, 0.15) * (1 - P(t, tout, 0.4)) * mapOpacity(t);
-    g.style.display = op > 0.01 ? '' : 'none';
-    if (op <= 0.01) return;
-    const [x, y] = toScreen(typeof at === 'function' ? at() : MAP.pts[at]);
-    const a = eOutCubic(P(t, tin, 0.45));
-    const r = lerp(90, 26, a), l = 12;
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], i) => {
-      const cx = x + sx * r, cy = y + sy * r;
-      corners[i].setAttribute('d', `M${cx},${cy - sy * l} L${cx},${cy} L${cx - sx * l},${cy}`);
-    });
-    dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-    const ph = ((t - tin) % 1.1) / 1.1;
-    ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 6 + ph * 30); ring.setAttribute('opacity', 1 - ph);
-    g.setAttribute('opacity', op);
-  });
-}
-
-// padlock (veto)
-function padlock(at, tin, tout) {
-  const g = mk('g', {}, OV);
-  g.innerHTML = `<rect x="-26" y="-6" width="52" height="40" rx="5" fill="#ff3b4e"/><path class="shackle" d="M-15,-6 L-15,-20 A15,15 0 0 1 15,-20 L15,-6" fill="none" stroke="#ff3b4e" stroke-width="7"/><circle cx="0" cy="12" r="5" fill="#060c18"/><rect x="-2.5" y="12" width="5" height="11" fill="#060c18"/>`;
-  const shackle = g.querySelector('.shackle');
-  cue('lock', tin + 0.32, 1);
-  add((t) => {
-    const op = P(t, tin, 0.2) * (1 - P(t, tout, 0.3)) * mapOpacity(t);
-    g.style.display = op > 0.01 ? '' : 'none';
-    if (op <= 0.01) return;
-    const [x, y] = toScreen(typeof at === 'function' ? at() : MAP.pts[at]);
-    const s = eOutBack(P(t, tin, 0.35));
-    const close = eOutCubic(P(t, tin + 0.25, 0.15));
-    shackle.setAttribute('transform', `translate(0 ${-10 * (1 - close)})`);
-    g.setAttribute('transform', `translate(${x} ${y - 70}) scale(${s})`);
-    g.setAttribute('opacity', op);
-  });
-}
+const CAP = { fr: 'paris', uk: 'london', de: 'berlin', it: 'rome', es: 'madrid' };
+for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) NET.push({ a: CAP[net5[i]], b: CAP[net5[j]], fr: i === 0, el: mk('line', { 'stroke-width': 2.5, 'stroke-linecap': 'round' }, OV), n: NET.length });
 
 function updateMap(t) {
-  const m = camAt(mapKeys, t, mapLerp);
-  const z = 1920 / ((m.span * K0 * Math.PI) / 180);
+  const m = mapCamAt(t);
+  const z = 1920 / ((m.span * K0 * Math.PI) / 180) * (live(t) ? 1 + 0.018 * beatPulse(t, 9) : 1);
   const c = proj(m.lon, m.lat);
-  mapCam = { z, c, fx: m.fx, fy: m.fy, lon: m.lon, lat: m.lat };
-  const op = mapOpacity(t);
-  $('#map').style.opacity = op;
-  $('#map').style.visibility = op > 0.001 ? 'visible' : 'hidden';
+  MC = { z, c, fx: m.fx, fy: m.fy, tilt: m.tilt };
+  const on = mapOn(t);
+  $('#mapwrap').style.visibility = on ? 'visible' : 'hidden';
+  $('#mapfade').style.visibility = on ? 'visible' : 'hidden';
+  if (!on) return;
+  $('#plane').style.transform = `rotateX(${m.tilt.toFixed(3)}deg)`;
   $('#mapcam').setAttribute('transform', `translate(${m.fx} ${m.fy}) scale(${z}) translate(${-c[0]} ${-c[1]})`);
-  landG.style.strokeWidth = (0.9 / z).toFixed(4);
-  hlG.style.strokeWidth = (2.2 / z).toFixed(4);
-  $('#grid').style.transform = `translate3d(${((-c[0] * z * 0.06) % 240).toFixed(1)}px, ${((-c[1] * z * 0.06) % 240).toFixed(1)}px, 0)`;
-  if (op > 0.001) {
-    for (const k in ID) {
-      const [fc, fm, sc, so] = countryStyle(k, t);
-      countryEl[ID[k]].style.fill = fm > 0.001 ? rgb(mixC(C.land, fc, fm)) : '';
-      hlEl[k].setAttribute('stroke', rgb(sc));
-      hlEl[k].setAttribute('opacity', so.toFixed(3));
-    }
+  landG.style.strokeWidth = (1.1 / z).toFixed(4);
+  hlG.style.strokeWidth = (2.6 / z).toFixed(4);
+  $('#mgrid').style.transform = `translate3d(${((m.fx - c[0] * z) % 48).toFixed(1)}px, ${((m.fy - c[1] * z) % 48).toFixed(1)}px, 0)`;
+  for (const k in ID) {
+    const [fc, fm, sc, so] = countryStyle(k, t);
+    countryEl[ID[k]].style.fill = fm > 0.001 ? rgb(mixC(C.land, fc, fm)) : '';
+    hlEl[k].setAttribute('stroke', rgb(sc));
+    hlEl[k].setAttribute('opacity', so.toFixed(3));
   }
-  // partner network
+}
+add((t) => { // partner network: drawn on the beat, France's links snap at FR_RED
+  const vis = inS(t, 'M1');
   NET.forEach((n) => {
-    const a = ptS(n.a), b = ptS(n.b);
-    const tin = L.equipe.start + 1.0 + n.n * 0.09;
-    let f = eOutCubic(P(t, tin, 0.5));
-    let o = f * (1 - P(t, S.gr[0] - 0.3, 0.4)) * op;
-    if (n.fr) { // links to Paris snap at "la France claque la porte"
-      const brk = P(t, L.sortie.marks.france, 0.25);
-      o *= 1 - brk; if (brk > 0 && brk < 1) o *= Math.sin(t * 90) > 0 ? 1 : 0.2;
-    }
+    if (!vis) { n.el.setAttribute('opacity', 0); return; }
+    const a = mapToScreen(MP(n.a)), b = mapToScreen(MP(n.b));
+    const f = eOutExpo(P(t, B(33) + n.n * BT / 4, 0.3));
+    let o = f * (1 - P(t, B(45), 0.15) * (n.fr ? 1 : 0.5));
+    if (n.fr) { const brk = P(t, FR_RED, 0.12); o *= 1 - brk; if (brk > 0 && brk < 1) o *= Math.sin(t * 120) > 0 ? 1 : 0.1; }
     const pts = partial([a, b], f);
     n.el.setAttribute('x1', pts[0][0]); n.el.setAttribute('y1', pts[0][1]);
     n.el.setAttribute('x2', pts[1][0]); n.el.setAttribute('y2', pts[1][1]);
-    n.el.setAttribute('stroke', n.fr ? '#dfe8ff' : '#8fb2ff');
-    n.el.setAttribute('stroke-dasharray', n.fr ? '' : '7 6');
-    n.el.setAttribute('opacity', (o * 0.8).toFixed(3));
+    n.el.setAttribute('stroke', n.fr && t >= FR_RED ? '#ff1a12' : '#ffffff');
+    n.el.setAttribute('stroke-dasharray', n.fr ? '' : '8 7');
+    n.el.setAttribute('opacity', (o * 0.85).toFixed(3));
+  });
+});
+
+function mapLabel(html, cls, at, o) {
+  const e = el('t maplabel ' + cls, html, $('#txt'));
+  add((t) => {
+    const vis = t >= o.tin && t < o.tout && mapOn(t);
+    e.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) return;
+    const [x, y] = mapToScreen(typeof at === 'function' ? at(t) : MP(at), o.h || 0);
+    const a = eOutBack(P(t, o.tin, 0.22));
+    e.style.opacity = P(t, o.tin, 0.05) * (1 - P(t, o.tout - 0.1, 0.1));
+    const dx = o.dx || 0, dy = o.dy || 0;
+    const w = e.offsetWidth, hh = e.offsetHeight;
+    e.style.left = (o.left ? x + dx - w : o.center ? x - w / 2 : x + dx) + 'px';
+    e.style.top = (y + dy - hh / 2) + 'px';
+    e.style.transformOrigin = o.left ? '100% 50%' : o.center ? '50% 50%' : '0 50%';
+    e.style.transform = `scale(${a.toFixed(3)})`;
+  });
+  return e;
+}
+function pin(at, o) {
+  const g = mk('g', {}, OV);
+  const d = mk('circle', { r: 7, fill: o.red ? '#ff1a12' : '#fff' }, g);
+  const p = mk('circle', { r: 7, fill: 'none', stroke: o.red ? '#ff1a12' : '#fff', 'stroke-width': 2 }, g);
+  add((t) => {
+    const vis = t >= o.tin && t < o.tout && mapOn(t);
+    g.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    const [x, y] = mapToScreen(MP(at));
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('r', (7 * eOutBack(P(t, o.tin, 0.2))).toFixed(1));
+    const sb = sinceBeat(t) / BT;
+    p.setAttribute('cx', x); p.setAttribute('cy', y); p.setAttribute('r', (8 + sb * 30).toFixed(1)); p.setAttribute('opacity', ((1 - sb) * 0.9).toFixed(2));
+  });
+}
+function reticle(at, o) {
+  const g = mk('g', {}, OV);
+  const sq = mk('rect', { fill: 'none', stroke: '#ff1a12', 'stroke-width': 3 }, g);
+  const cross = mk('path', { fill: 'none', stroke: '#fff', 'stroke-width': 2 }, g);
+  add((t) => {
+    const vis = t >= o.tin - 0.12 && t < o.tout && mapOn(t);
+    g.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    const [x, y] = mapToScreen(MP(at));
+    const a = eOutCubic(P(t, o.tin - 0.12, 0.12));
+    const r = lerp(140, 30, a) + 5 * beatPulse(t, 10);
+    sq.setAttribute('x', x - r); sq.setAttribute('y', y - r); sq.setAttribute('width', 2 * r); sq.setAttribute('height', 2 * r);
+    sq.setAttribute('transform', `rotate(${((1 - a) * 90).toFixed(1)} ${x} ${y})`);
+    sq.setAttribute('opacity', a);
+    const q = r + 16;
+    cross.setAttribute('d', `M${x - q},${y} h20 M${x + q},${y} h-20 M${x},${y - q} v20 M${x},${y + q} v-20`);
+    cross.setAttribute('opacity', a);
+  });
+}
+/* path between two map points, lifted above the tilted plane */
+function arcPath(from, to, lift) {
+  return (u) => {
+    const a = from(), b = to();
+    return { p: [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], h: lift * 4 * u * (1 - u) * MC.z };
+  };
+}
+function arc(sample, o) {
+  const pth = mk('path', { fill: 'none', stroke: o.color || '#ff1a12', 'stroke-width': o.w || 3, 'stroke-linecap': 'round' }, OV);
+  if (o.dash) pth.setAttribute('stroke-dasharray', o.dash);
+  add((t) => {
+    const vis = t >= o.tin && t < o.tout && mapOn(t);
+    pth.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    const f = (o.ease || eOutCubic)(P(t, o.tin, o.dur));
+    const N = 40, pts = [];
+    for (let i = 0; i <= N; i++) { const s = sample((i / N) * f); pts.push(mapToScreen(s.p, s.h)); }
+    pth.setAttribute('d', 'M' + pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L'));
+    pth.setAttribute('opacity', ((o.op ?? 0.9) * (1 - P(t, o.tout - 0.15, 0.15))).toFixed(2));
+  });
+}
+function padlock(at, o) {
+  const g = mk('g', {}, OV);
+  mk('rect', { x: -26, y: -8, width: 52, height: 40, rx: 4, fill: '#ff1a12' }, g);
+  mk('path', { d: 'M-15,-8 v-12 a15,15 0 0 1 30,0 v12', fill: 'none', stroke: '#ff1a12', 'stroke-width': 7 }, g);
+  mk('circle', { cx: 0, cy: 10, r: 5, fill: '#000' }, g);
+  add((t) => {
+    const vis = t >= o.tin && t < o.tout && mapOn(t);
+    g.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    const [x, y] = mapToScreen(MP(at), 60);
+    const a = eOutBack(P(t, o.tin, 0.25));
+    g.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 40).toFixed(1)}) scale(${(a * 1.4 * (1 + 0.06 * beatPulse(t, 10))).toFixed(3)})`);
+  });
+}
+
+// ---------- mini 3D jets over the map ----------
+const MINIS = [];
+const miniJet = (o) => MINIS.push(o);
+function miniState(t) {
+  return MINIS.map((o) => {
+    if (!(t >= o.tin && t < o.tout) || !mapOn(t)) return { opacity: 0 };
+    const u = (o.ease || eInOut)(P(t, o.tin, o.dur));
+    const s = o.path(u), s2 = o.path(Math.min(1, u + 0.01)), s0 = o.path(Math.max(0, u - 0.01));
+    const [x, y, k] = mapToScreen(s.p, s.h);
+    const a = planeXY(s0.p), b = planeXY(s2.p);
+    const heading = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const fade = P(t, o.tin, 0.1) * (1 - P(t, o.tout - 0.15, 0.15));
+    return { x, y, heading, scale: (o.scale || 7) * k * (0.3 + 0.7 * fade), tilt: MC.tilt * D2R, bank: Math.sin(t * 2 + o.tin) * 0.25, opacity: fade, burner: 0.8 };
   });
 }
 
 // ======================================================================
 // SCENE CONTENT
 // ======================================================================
-const LX = 120; // text column
+const LX = 120;
 
-// --- 01 L'APPAREIL ---
-title(['RAFALE'], { x: LX, y: 330, size: 230, tin: L.intro.start + 0.1, tout: L.moteur.start - 0.4, hit: 1 });
-sub('Conçu, motorisé et équipé par <b>un seul pays</b>', LX, 590, L.intro.start + 0.6, L.moteur.start - 0.4);
-fade(el('txt mono', 'Dassault Aviation · vue de dessus', $('#txt'), { left: LX + 'px', top: '640px', fontSize: '20px', color: '#8fb2ff' }), L.intro.start + 1.0, L.moteur.start - 0.4);
+// --- A: the aircraft (3D) ----------------------------------------------
+slam('RAFALE', { x: LX, y: 250, size: 270, tin: B(1), tout: B(8) });
+bar(LX + 6, 520, 300, B(1) + 0.05, B(8));
+slam('Pensé.', { x: LX, y: 570, size: 96, tin: B(3), tout: B(8) });
+slam('Motorisé.', { x: LX, y: 670, size: 96, tin: B(4), tout: B(8) });
+slam('Armé.', { x: LX, y: 770, size: 96, tin: B(6), tout: B(8) });
+slam('Par <span class="box">un seul</span><br>pays', { x: LX, y: 560, size: 120, tin: B(8), tout: B(10) });
 
-title(['MOTEUR'], { x: LX, y: 360, size: 190, tin: L.moteur.start - 0.2, tout: L.radar.start - 0.4 });
-sub('La poussée : deux réacteurs', LX, 580, L.moteur.start + 0.1, L.radar.start - 0.4);
-callout({ anchor: () => jetToScreen([-0.1, -0.52]), dx: 250, dy: -250, key: 'Propulsion', lines: [{ text: 'M88 × 2', t: L.moteur.marks.m88 }, { text: 'Safran · France', t: L.moteur.marks.safran }], tin: L.moteur.start + 0.25, tout: L.radar.start - 0.4 });
+slam('Moteur', { x: LX, y: 300, size: 220, tin: B(11), tout: B(15) });
+chip('<span class="k">M88 ×2</span>SAFRAN', 'M88 ×2 SAFRAN', { x: LX + 8, y: 560, tin: B(13), tout: B(15) });
+small('Turbofan · post-combustion', LX + 8, 640, B(13) + 0.1, B(15));
+callout3d('nozzle', { to: [1020, 820], tin: B(13), tout: B(15) });
 
-title(['RADAR'], { x: LX, y: 360, size: 190, tin: L.radar.start - 0.2, tout: L.spectra.start - 0.4 });
-sub('Les yeux de l’avion, dans le nez', LX, 580, L.radar.start + 0.1, L.spectra.start - 0.4);
-callout({ anchor: () => jetToScreen(JET.radar), dx: -330, dy: -260, key: 'Détection', lines: [{ text: 'RBE2', t: L.radar.marks.rbe2 }, { text: 'Thales · France', t: L.radar.marks.thales }], tin: L.radar.start + 0.2, tout: L.spectra.start - 0.4 });
+slam('Radar', { x: LX, y: 300, size: 220, tin: B(16), tout: B(20) });
+chip('<span class="k">RBE2</span>THALES', 'RBE2 THALES', { x: LX + 8, y: 560, tin: B(18), tout: B(20) });
+small('Antenne active · dans le nez', LX + 8, 640, B(18) + 0.1, B(20));
+callout3d('radar', { to: [900, 840], tin: B(18), tout: B(20) });
 
-title(['GUERRE', 'ÉLECTRONIQUE'], { x: LX, y: 285, size: 130, lh: 1.08, tin: L.spectra.start - 0.2, tout: L.france.start - 0.4 });
-sub('Détecter, brouiller, leurrer', LX, 580, L.spectra.start + 0.2, L.france.start - 0.4);
-callout({ anchor: () => jetToScreen(JET.canardRoot), dx: -230, dy: -300, key: 'Autoprotection', lines: [{ text: 'Spectra', t: L.spectra.marks.spectra }, { text: 'Thales · MBDA', t: L.spectra.marks.thales }], tin: L.spectra.start + 0.3, tout: L.france.start - 0.4 });
+slam('Brouillage', { x: LX, y: 330, size: 170, tin: B(21), tout: B(27) });
+chip('<span class="k">SPECTRA</span>THALES', 'SPECTRA THALES', { x: LX + 8, y: 640, tin: B(22), tout: B(27) });
+chip('+ MBDA', '+ MBDA', { x: LX + 8, y: 720, tin: B(25), tout: B(27), white: true });
+small('Détecter · leurrer · brouiller', LX + 8, 800, B(22) + 0.1, B(27));
 
-title(['<span class="red">100 %</span>', 'FRANÇAIS'], { x: LX, y: 230, size: 160, tin: L.france.start - 0.2, tout: S.eu[0] - 0.45, hit: 0.8 });
-[['Cellule', 'Dassault Aviation'], ['Moteur M88', 'Safran'], ['Radar RBE2', 'Thales'], ['Spectra', 'Thales · MBDA']].forEach(([a, b], i) => {
-  const tin = L.france.start + 0.05 + i * 0.16;
-  fade(el('txt check', `<span class="box"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M4 10.5 L8.5 15 L16 5" fill="none" stroke="#ff3b4e" stroke-width="3"/></svg></span><span>${a}</span><span class="who">— ${b}</span>`, $('#txt'), { left: LX + 'px', top: 600 + i * 52 + 'px' }), tin, S.eu[0] - 0.45, 0, 0.25);
-  cue('tick', tin + 0.05, 0.8);
-});
-tag("01 — L’appareil", LX, 250, 0.4, L.france.start - 0.4);
+slam('<span class="wbox">100 %</span>', { x: 960, y: 130, size: 250, tin: B(27), tout: B(31), align: 'right' });
+slam('&nbsp;Français', { x: 960, y: 130, size: 250, tin: B(29), tout: B(31) });
 
-// --- 02 LA RUPTURE ---
-tag('02 — La rupture', LX, 300, S.eu[0] + 0.4, S.gr[0] - 0.3);
-title(['À CINQ'], { x: LX, y: 350, size: 210, tin: L.equipe.start + 0.1, tout: L.sortie.start - 0.25 });
-sub('Au départ, un chasseur européen commun', LX, 590, L.equipe.start + 0.5, L.sortie.start - 0.25);
-const y85 = title(['1985'], { x: LX, y: 340, size: 250, tin: L.sortie.marks.y1985 - 0.05, tout: L.euro.marks.eurofighter - 0.35, hit: 1 });
-y85.querySelector('.ln').classList.add('red');
-sub('La France <b>quitte</b> le programme', LX, 620, L.sortie.marks.france - 0.1, L.euro.marks.eurofighter - 0.35);
-title(['<span class="blue">EUROFIGHTER</span>'], { x: LX, y: 360, size: 150, tin: L.euro.marks.eurofighter - 0.15, tout: L.euro.marks.france - 0.3 });
-sub('Royaume-Uni · Allemagne · Italie · Espagne', LX, 560, L.euro.marks.eurofighter + 0.1, L.euro.marks.france - 0.3, { fontSize: '27px' });
-title(['EN SOLO'], { x: LX, y: 350, size: 210, tin: L.euro.marks.france - 0.1, tout: S.gr[0] - 0.45, hit: 0.9 });
-sub('La France lance le <b>Rafale</b>', LX, 590, L.euro.marks.france + 0.3, S.gr[0] - 0.45);
-const euLabel = { uk: 'Royaume-Uni', de: 'Allemagne', it: 'Italie', es: 'Espagne' };
-const euOff = { uk: [-10, -40, true], de: [40, -30], it: [40, 30], es: [-20, 50, true] };
-EU4.forEach((k) => { mapLabel(euLabel[k], '', k, { tin: L.euro.marks[k], tout: S.gr[0] - 0.4, dx: euOff[k][0], dy: euOff[k][1], left: euOff[k][2] }); cue('blip', L.euro.marks[k], 0.45); });
-mapLabel('France', 'red', 'fr', { tin: L.equipe.start + 0.2, tout: L.sortie.marks.france - 0.05, dx: -60, dy: -20, left: true, red: true });
-mapLabel('Sortie · 1985', 'red', 'fr', { tin: L.sortie.marks.france + 0.1, tout: L.euro.marks.france - 0.2, dx: -60, dy: -20, left: true, red: true });
-mapLabel('Rafale', 'red big', 'fr', { tin: L.euro.marks.france, tout: S.gr[0] - 0.4, dx: -70, dy: 10, left: true, red: true });
-mapLabel('Eurofighter', 'big', () => { const p = EU4.map((k) => MAP.pts[k]); return [p.reduce((s, q) => s + q[0], 0) / 4 + 30, p.reduce((s, q) => s + q[1], 0) / 4 - 40]; }, { tin: L.euro.marks.eurofighter, tout: S.gr[0] - 0.4 });
+// --- M1: the break -----------------------------------------------------
+slam('<span class="r">1985</span>', { x: LX, y: 200, size: 260, tin: B(31), tout: FR_RED });
+small('Programme de chasseur européen', LX + 8, 460, B(32), FR_RED);
+net5.forEach((k, i) => pin(CAP[k], { tin: B(32 + i * 0.5), tout: SC.M1[1], red: k === 'fr' }));
+const EUN = { uk: 'Royaume-Uni', de: 'Allemagne', it: 'Italie', es: 'Espagne' };
+const EUO = { uk: [-20, -36, 1], de: [26, -30], it: [26, 34], es: [-20, 40, 1] };
+mapLabel('France', '', 'fr', { tin: B(32), tout: FR_RED, dx: -36, dy: 10, left: true });
+EU4.forEach((k, i) => mapLabel(EUN[k], '', k, { tin: B(32.5 + i * 0.5), tout: B(45), dx: EUO[k][0], dy: EUO[k][1], left: !!EUO[k][2] }));
+slam('La France<br><span class="box">sort</span>', { x: LX, y: 200, size: 170, tin: FR_RED, tout: B(45) });
+mapLabel('Sortie', 'fill', 'fr', { tin: FR_RED, tout: B(47), dx: -36, dy: 10, left: true });
+slam('Eurofighter', { x: LX, y: 220, size: 160, tin: B(45), tout: B(49) });
+small('Royaume-Uni · Allemagne · Italie · Espagne', LX + 8, 400, B(45) + 0.1, B(49));
+mapLabel('Eurofighter', 'big', () => { const p = EU4.map((k) => MP(k)); return [p.reduce((s, q) => s + q[0], 0) / 4 + 30, p.reduce((s, q) => s + q[1], 0) / 4 - 30]; }, { tin: B(45), tout: SC.M1[1], h: 60, center: true });
+mapLabel('Paris', 'red', 'paris', { tin: B(47), tout: SC.M1[1], dx: -24, dy: 30, left: true });
+const soloPath = arcPath(() => MP('paris'), () => [MP('paris')[0] - 130, MP('paris')[1] - 30], 30);
+const soloEase = (u) => eInCubic(u) * 0.6 + u * 0.4;
+miniJet({ tin: B(47), dur: BT * 4, tout: SC.M1[1], path: soloPath, scale: 9, ease: soloEase });
+arc(soloPath, { tin: B(47), tout: SC.M1[1], dur: BT * 4, color: '#ff1a12', w: 4, ease: soloEase });
+slam('En <span class="box">solo</span>', { x: LX, y: 230, size: 210, tin: B(49), tout: B(51) });
 
-// --- 03 L'INDÉPENDANCE ---
-tag("03 — L’indépendance", LX, 300, S.gr[0] + 0.4, L.veto.start - 0.3);
-title(['GRIPEN'], { x: LX, y: 350, size: 210, tin: L.gripen.marks.gripen - 0.25, tout: L.veto.start - 0.35 });
-sub('Suède · Saab', LX, 590, L.gripen.marks.gripen + 0.1, L.veto.start - 0.35);
-mapLabel('Suède', '', 'se', { tin: L.gripen.marks.gripen, tout: L.veto.start - 0.3, dx: 70, dy: 40 });
-mapLabel('<span style="color:#8a9abb">Moteur :</span> GE F404 / F414<br><span style="color:#ff3b4e">Origine : États-Unis</span>', 'red', 'se', { tin: L.gripen.marks.americaine - 0.3, tout: L.veto.start - 0.3, dx: 110, dy: 150, red: true });
-// veto: text sits over the Atlantic
-tag("03 — L’indépendance", 900, 560, L.veto.start + 0.2, S.lib[0] - 0.3);
-title(['FEU VERT', 'REQUIS'], { x: 900, y: 610, size: 130, tin: L.veto.marks.feu_vert - 0.25, tout: S.lib[0] - 0.45 });
-sub('Chaque export du Gripen dépend<br>de l’accord des <b>États-Unis</b>', 900, 890, L.veto.marks.feu_vert + 0.1, S.lib[0] - 0.45, { fontSize: '25px', whiteSpace: 'normal', lineHeight: '1.35' });
-padlock(() => STO, L.veto.marks.feu_vert - 0.1, S.lib[0] - 0.3);
-reticle(() => DC, L.veto.marks.washington - 0.1, S.lib[0] - 0.3);
-mapLabel('Washington', '', () => DC, { tin: L.veto.marks.washington, tout: S.lib[0] - 0.3, dx: -40, dy: -50, left: true });
+// --- M2: the veto ------------------------------------------------------
+slam('Gripen', { x: LX, y: 210, size: 220, tin: B(52), tout: B(59) });
+small('Suède', LX + 8, 440, B(52) + 0.05, B(59));
+chip('MOTEUR', 'MOTEUR', { x: LX + 8, y: 500, tin: B(54), tout: B(59), white: true });
+chip('<span class="k">ORIGINE</span>USA', 'ORIGINE USA', { x: LX + 8, y: 580, tin: B(57), tout: B(59) });
+mapLabel('Suède', '', 'stockholm', { tin: B(52), tout: SC.M2[1], dx: 26, dy: 0 });
+pin('stockholm', { tin: B(52), tout: SC.M2[1] });
+pin('washington', { tin: B(60), tout: SC.M2[1], red: true });
+mapLabel('Washington', 'red', 'washington', { tin: B(60), tout: SC.M2[1], dx: -24, dy: 30, left: true });
+const vetoArc = arcPath(() => MP('washington'), () => MP('stockholm'), 260);
+arc(vetoArc, { tin: B(61), tout: SC.M2[1], dur: BT * 1.5, color: '#ffffff', w: 3, dash: '10 8' });
+slam('Accord<br>de <span class="box">Washington</span>', { x: LX, y: 200, size: 140, tin: B(62), tout: SC.M2[1] });
+padlock('stockholm', { tin: B(63), tout: SC.M2[1] });
+mapLabel('Veto possible', 'fill', 'stockholm', { tin: B(63) + 0.05, tout: SC.M2[1], dx: -60, dy: -80, h: 60, left: true });
 
-// --- 03b AUCUNE PERMISSION (flight) ---
-title(['<span class="red">AUCUNE</span>', 'PERMISSION'], { x: LX, y: 250, size: 150, tin: L.libre.marks.rafale - 0.15, tout: S.exp[0] - 0.45, hit: 0.9 });
-sub('Le Rafale s’exporte sans veto étranger', LX, 570, L.libre.marks.rafale + 0.3, S.exp[0] - 0.45);
-const rows = [
-  ['Pays concepteur', 'France', L.libre.start + 0.45],
-  ['Moteur et radar', 'Français', L.libre.start + 1.15],
-  ['Feu vert étranger requis', 'Non', L.libre.marks.personne - 38 / 70 - 0.05],
-];
-rows.forEach(([k, v, tin], i) => {
-  const e = el('txt readout', '', $('#txt'), { left: LX + 'px', top: 660 + i * 50 + 'px' });
-  const dots = '.'.repeat(34 - k.length);
-  add((t) => {
-    const vis = t >= tin && t < S.exp[0] - 0.25;
-    e.style.visibility = vis ? 'visible' : 'hidden';
-    if (!vis) return;
-    const full = `> ${k} ${dots} `;
-    const n = Math.floor((t - tin) * 70);
-    const a = full.slice(0, n), b = v.slice(0, Math.max(0, n - full.length));
-    const last = i === rows.length - 1;
-    e.innerHTML = a.replace(/(\.+)/, '<span class="dots">$1</span>') + `<span class="${last ? 'ok' : ''}" style="${last ? '' : 'color:#eef2f8;font-weight:700'}">${b}</span>`;
-    e.style.opacity = 1 - P(t, S.exp[0] - 0.5, 0.25);
-  });
-  cue(i === rows.length - 1 ? 'hit2' : 'tick', tin + 38 / 70, i === rows.length - 1 ? 0.8 : 0.6);
-});
+// --- D: freedom (3D flight) ---------------------------------------------
+slam('Aucun', { x: LX, y: 260, size: 150, tin: B(67), tout: B(73) });
+slam('<span class="box">veto</span>', { x: LX, y: 400, size: 250, tin: B(71), tout: B(75) });
+small('Exportable sans autorisation étrangère', LX + 8, 700, B(71) + 0.1, B(75));
 
-// --- 04 L'EXPORT ---
-tag("04 — L’export", LX, 560, S.exp[0] + 0.3, S.com[0] - 0.3);
-title(['8 PAYS'], { x: LX, y: 610, size: 200, tin: L.export.marks.huit - 0.1, tout: S.com[0] - 0.45, hit: 1 });
-const counter = el('txt sub', '', $('#txt'), { left: LX + 'px', top: '840px', fontSize: '34px' });
-fade(counter, L.export.start + 0.2, S.com[0] - 0.45);
+// --- M3: export --------------------------------------------------------
+const counter8 = el('t counter', '', $('#txt'), { left: LX + 'px', top: '560px' });
 add((t) => {
-  const f = eOutCubic(P(t, L.export.start + 0.2, L.export.marks.trois_cents + 0.4 - L.export.start - 0.2));
-  counter.innerHTML = `<b style="color:#ff3b4e;font-family:'JetBrains Mono';font-size:40px">${Math.round(322 * f)}</b> avions commandés à l’export`;
+  const vis = inS(t, 'M3');
+  counter8.style.visibility = vis ? 'visible' : 'hidden';
+  if (!vis) return;
+  const n = EXPORTS.filter((e) => t >= e.t).length;
+  const big = t >= B(81);
+  const planes = big ? Math.round(300 * eOutCubic(P(t, B(81), BT * 3))) : 0;
+  counter8.innerHTML = big
+    ? `<span style="font-size:250px">+${planes}</span><span class="lab"><b>AVIONS COMMANDÉS</b></span><span class="lab" style="color:#9a9a9a">${n} PAYS CLIENTS</span>`
+    : `<span style="font-size:300px">${n}</span><span class="lab"><b>PAYS CLIENTS</b></span>`;
+  const lastPop = big ? B(81) : (EXPORTS.filter((e) => t >= e.t).pop() || { t: -9 }).t;
+  counter8.style.transformOrigin = '0 50%';
+  counter8.style.transform = `scale(${(1 + 0.12 * Math.exp(-(t - lastPop) * 14)).toFixed(3)})`;
 });
-for (let i = 0; i < 14; i++) cue('tick', L.export.start + 0.25 + i * ((L.export.marks.trois_cents + 0.3 - L.export.start - 0.25) / 14), 0.25);
-mapLabel('Paris', 'red', () => PARIS, { tin: S.exp[0] + 0.4, tout: S.com[0] + 0.5, dx: -30, dy: -36, left: true, red: true });
-EXPORTS.forEach((e) => mapLabel(`${e.name}<span class="n">${e.n}</span>`, 'red', e.k, { tin: e.t + 0.45, tout: S.com[0] - 0.3, dx: e.dx, dy: e.dy, left: e.left, red: true }));
-fade(el('txt mono', 'Commandes fermes annoncées, 2026', $('#txt'), { left: LX + 'px', top: '905px', fontSize: '16px', color: '#6f7fa1' }), L.export.start + 1, S.com[0] - 0.45, 0);
+pin('paris', { tin: SC.M3[0], tout: SC.M3[1], red: true });
+EXPORTS.forEach((e) => {
+  const path = arcPath(() => MP('paris'), () => MP(e.k), 110);
+  arc(path, { tin: e.t - BT, tout: SC.M3[1], dur: BT, color: '#ff1a12', w: 3, op: 0.8, ease: (u) => u });
+  miniJet({ tin: e.t - BT, dur: BT * 1.05, tout: e.t + 0.05, path, scale: 5.5, ease: (u) => u });
+  const o = EXP_OFF[e.k];
+  mapLabel(`${e.name}<span class="n">${e.n}</span>`, 'fill', e.k, { tin: e.t, tout: SC.M3[1], dx: o[0], dy: o[1], left: !!o[2] });
+});
 
-// --- 05 LE COMBAT ---
-tag('05 — Le combat', LX, 300, S.com[0] + 0.3, S.out[0] - 0.3);
-title(['ÉPROUVÉ', 'AU FEU'], { x: LX, y: 350, size: 150, tin: L.combat.start + 0.1, tout: S.out[0] - 0.45 });
-sub('5 théâtres depuis <b>2007</b>', LX, 680, L.combat.marks.combat, S.out[0] - 0.45);
+// --- M4: combat --------------------------------------------------------
+slam('Au <span class="box">combat</span>', { x: LX, y: 200, size: 170, tin: B(85), tout: SC.M4[1] });
 COMBAT.forEach((c) => {
-  reticle(c.k, c.t, S.out[0] - 0.3);
-  mapLabel(`${c.name}<span class="n">${c.y}</span>`, 'red', c.k, { tin: c.t + 0.15, tout: S.out[0] - 0.3, dx: c.dx, dy: c.dy, left: c.left, red: true });
+  reticle(c.k, { tin: c.t, tout: SC.M4[1] });
+  mapLabel(`${c.name}<span class="n">${c.y}</span>`, '', c.k, { tin: c.t + 0.05, tout: SC.M4[1], dx: c.off[0], dy: c.off[1], left: !!c.off[2] });
+});
+const combatList = el('t', '', $('#txt'), { left: LX + 'px', top: '420px' });
+add((t) => {
+  const vis = inS(t, 'M4');
+  combatList.style.visibility = vis ? 'visible' : 'hidden';
+  if (!vis) return;
+  combatList.innerHTML = COMBAT.filter((c) => t >= c.t).map((c) => `<div class="small" style="color:#fff;margin-bottom:12px;font-size:26px"><span style="color:#ff1a12">${c.y}</span>&nbsp;&nbsp;${c.name}</div>`).join('');
 });
 
-// --- 06 LE BILAN ---
-const ARROW = '<svg width="150" height="90" viewBox="0 0 150 90" style="vertical-align:.02em;margin:0 .12em"><path d="M6 45 H128 M96 14 L136 45 L96 76" fill="none" stroke="#ff3b4e" stroke-width="14"/></svg>';
-const yr = el('txt title', '', $('#txt'), { left: 0, width: '1920px', textAlign: 'center', top: '160px', fontSize: '200px' });
-const yrIn = L.outro.start - 0.1, yrOut = L.outro.marks.seul - 0.35;
-fade(yr, yrIn, yrOut, 30);
-add((t) => {
-  const f = eInOut(P(t, L.outro.marks.quarante - 0.1, 1.1));
-  yr.innerHTML = `<span style="color:#8a9abb">1985</span> ${ARROW} ${Math.round(1985 + 41 * f)}`;
-});
-for (let i = 0; i < 10; i++) cue('tick', L.outro.marks.quarante + i * 0.11, 0.3);
-sub('Dans l’<b>Union européenne</b>, aucun autre pays ne sait le faire seul', 0, 420, L.outro.marks.ue - 0.1, yrOut, { width: '1920px', textAlign: 'center', fontSize: '34px' });
-title(["L’EXCEPTION <span class=\"red\">FRANÇAISE</span>"], { align: 'center', y: 330, size: 150, tin: L.outro.marks.seul - 0.12, tout: S.end[0] - 0.3, hit: 1.2 });
-const tri = el('txt tricolor', '<span></span><span></span><span></span>', $('#txt'), { left: '660px', top: '540px', width: '600px' });
-add((t) => {
-  const f = eOutExpo(P(t, L.outro.marks.seul + 0.15, 0.7)), o = 1 - P(t, S.end[0] - 0.3, 0.3);
-  tri.style.clipPath = `inset(0 ${(1 - f) * 100}% 0 0)`; tri.style.opacity = o;
-  tri.style.visibility = f > 0 && o > 0 ? 'visible' : 'hidden';
-});
-cue('boom', L.outro.marks.seul - 0.1, 1);
+// --- G: the verdict (3D) -----------------------------------------------
+slam('<span class="r">40</span> ans', { x: 1800, y: 210, size: 250, tin: B(97), tout: B(101), align: 'right' });
+slam('plus tard', { x: 1800, y: 470, size: 90, tin: B(99), tout: B(101), align: 'right' });
+slam('Aucun autre', { x: 1800, y: 230, size: 150, tin: B(101), tout: B(105), align: 'right' });
+slam('pays de l’<span class="box">UE</span>', { x: 1800, y: 380, size: 150, tin: B(102), tout: B(105), align: 'right' });
+slam('ne fait son chasseur', { x: 1800, y: 540, size: 90, tin: B(103), tout: B(105), align: 'right' });
+slam('<span class="box">Seul.</span>', { x: 1780, y: 240, size: 330, tin: B(105), tout: B(109), align: 'right' });
 
-// --- END CARD ---
+// end card on the final hit
 const end = $('#end');
-end.innerHTML = `
-  <div style="position:absolute;left:0;right:0;top:330px;text-align:center">
-    <div class="brand"><i></i>LE DOSSIER</div>
-    <div class="mono" style="font-size:30px;letter-spacing:.3em;color:#8a9abb;margin-top:10px">N°01 — Rafale</div>
-    <div class="tricolor" style="width:420px;margin:44px auto 0"><span></span><span></span><span></span></div>
-    <div style="font-size:20px;color:#6f7fa1;margin-top:80px;font-weight:400;letter-spacing:.02em;line-height:1.7">Sources : Dassault Aviation · Safran · Thales · MBDA · ministère des Armées · commandes fermes annoncées<br>Voix de synthèse : Piper, base SIWIS (CC BY 4.0) · Cartes : Natural Earth</div>
-  </div>`;
+end.innerHTML = '<div><div class="brand"><i></i>LE DOSSIER</div><div class="sub">N°01 <span>/</span> RAFALE</div></div>';
 add((t) => {
-  const a = eOutCubic(P(t, S.end[0], 0.7));
-  end.style.opacity = a; end.style.visibility = a > 0 ? 'visible' : 'hidden';
-  end.style.transform = `scale(${1.04 - 0.04 * a})`;
+  const vis = t >= FINAL;
+  end.style.visibility = vis ? 'visible' : 'hidden';
+  if (!vis) return;
+  end.firstChild.style.transform = `scale(${lerp(1.25, 1, eOutExpo(P(t, FINAL, 0.35))).toFixed(3)})`;
 });
-cue('hit', S.end[0] + 0.05, 0.6);
 
-// ---------- HUD ----------
-const hudCh = $('#hudChapter'), hudTime = $('#hudTime'), hudCoord = $('#hudCoord'), fill = $('#progress .fill');
-CHAPTERS.forEach((c) => { const k = document.createElement('div'); k.className = 'tick'; k.style.left = (c.t / TOTAL) * 100 + '%'; $('#progress').appendChild(k); });
+// ======================================================================
+// HUD + FX
+// ======================================================================
+const progress = $('#progress');
+CHAPTERS.slice(1).forEach((c) => el('tick', '', progress, { left: (c.t / FINAL) * 100 + '%' }));
 function updateHud(t) {
-  const ch = [...CHAPTERS].reverse().find((c) => t >= c.t) || CHAPTERS[0];
-  const label = `<span class="r">${ch.n}</span> / 06 &nbsp;${ch.name}`;
-  if (hudCh.dataset.l !== label) { hudCh.innerHTML = label; hudCh.dataset.l = label; }
-  hudCh.style.opacity = 0.35 + 0.65 * P(t, ch.t + 0.2, 0.4);
-  const s = Math.max(0, t);
-  hudTime.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}:${String(Math.floor((s % 1) * 30)).padStart(2, '0')}`;
-  fill.style.width = (clamp(t / TOTAL) * 100).toFixed(2) + '%';
-  if (mapOpacity(t) > 0.5) {
-    const [lon, lat] = unproj(mapCam.c[0], mapCam.c[1]);
-    hudCoord.textContent = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'O'}`;
-  } else {
-    hudCoord.textContent = `Vue de dessus · éch. ×${(jetCam.s / 58).toFixed(2)}`;
-  }
-  const intro = eOutCubic(P(t, 0, 0.8)), outro = 1 - P(t, S.end[0], 0.5);
-  $('#hud').style.opacity = intro * outro;
-  // scrims behind left-column text
-  const leftText = (t >= S.eu[0] && t < L.veto.start - 0.2) || (t >= S.exp[0] && t < S.out[0]);
-  const closeUp = win(t, L.moteur.start - 0.5, L.france.start - 0.4, 0.5, 0.5);
-  $('#scrim').style.opacity = Math.max((leftText ? 1 : 0) * mapOpacity(t), closeUp * 0.9);
-  $('#scrimB').style.opacity = (t >= S.exp[0] && t < S.com[0] ? 1 : 0) * mapOpacity(t);
+  $('#hud').style.visibility = t >= B(1) && t < FINAL ? 'visible' : 'hidden';
+  const ch = [...CHAPTERS].reverse().find((c) => t >= c.t);
+  $('#hudChapter').textContent = ch ? ch.name : '';
+  progress.querySelector('.fill').style.width = (clamp(t / FINAL) * 100).toFixed(2) + '%';
+  const s = Math.floor(t), f = Math.floor((t - s) * 30);
+  $('#hudTime').textContent = `00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+  const pos = Math.max(0, Math.floor(beatF(t)) - 1) % 4;
+  $('#hudBpm').innerHTML = `<b>145</b> BPM &nbsp;<span class="r">${'■'.repeat(pos + 1)}</span>${'□'.repeat(3 - pos)}`;
+  $('#beatdot').style.opacity = live(t) ? (0.25 + 0.75 * beatPulse(t, 8)).toFixed(2) : 0.3;
 }
-
-// ---------- transitions: scan sweep + flash on hits ----------
-const sweep = $('#sweep'), flash = $('#flash');
 function updateFx(t) {
-  let x = -100;
-  for (const tb of TRANSITIONS) { const p = P(t, tb - 0.25, 0.5); if (p > 0 && p < 1) x = lerp(-60, 1980, eInOut(p)); }
-  sweep.style.transform = `translate3d(${x}px,0,0)`;
-  let f = 0;
-  for (const c of CUES) if (c.type === 'hit' || c.type === 'boom') f = Math.max(f, (1 - P(t, c.t, 0.28)) * (t >= c.t ? 0.16 * c.gain : 0));
-  flash.style.opacity = f;
+  let s = 1, sx = 0, sy = 0;
+  if (live(t)) s += 0.012 * beatPulse(t, 10) + 0.02 * downPulse(t);
+  for (const c of [...BIG_CUTS, FR_RED]) if (t >= c && t < c + 0.3) { const k = Math.exp(-(t - c) * 14); s += 0.05 * k; sx += Math.sin(t * 190) * 14 * k; sy += Math.cos(t * 170) * 10 * k; }
+  $('#world').style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+  let f = 0;   // white flash on cuts into the maps / end card (3D shots flash inside GL)
+  if (mapOn(t) || t >= FINAL) for (const c of CUTS) if (t >= c && t < c + 0.25) f = Math.max(f, (BIG_CUTS.includes(c) ? 0.85 : 0.3) * Math.exp(-(t - c) * 16));
+  if (inS(t, 'M1') && t >= FR_RED) f = Math.max(f, 0.5 * Math.exp(-(t - FR_RED) * 18));
+  $('#flash').style.opacity = f.toFixed(3);
 }
 
-// ---------- seek ----------
+// ======================================================================
+// seek
+// ======================================================================
+const ANCHORS = { nozzle: [-0.3, 0.02, 0.5], radar: [13.75, -0.12, 0] };
 function seek(t) {
-  updateJet(t);
   updateMap(t);
+  const hero = heroState(t);
+  ANCH = window.GL.render({ t, hero, minis: miniState(t), anchors: ANCHORS }) || {};
   for (const it of items) it.update(t);
   updateHud(t);
   updateFx(t);
 }
 window.seek = seek;
-window.CUES = CUES.sort((a, b) => a.t - b.t);
+window.CUES = [];
 window.DURATION = TOTAL;
+window.BEATS = { beat: BT, phase: PH, cuts: CUTS, final: FINAL };
 window.ready = document.fonts.ready.then(() => { seek(0); return true; });
 
-// ---------- live playback ----------
+// ---------- live playback (silent: the music is added on TikTok) ----------
 const params = new URLSearchParams(location.search);
 function fit() {
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
@@ -805,17 +722,8 @@ function fit() {
 if (!params.has('render')) {
   fit(); addEventListener('resize', fit);
   if (params.has('t')) { window.ready.then(() => seek(+params.get('t'))); return; }
-  const audio = new Audio('../out/soundtrack.m4a');
   let t0 = null;
-  const loop = (now) => {
-    if (t0 === null) t0 = now;
-    const t = !audio.paused && audio.currentTime > 0 ? audio.currentTime : (now - t0) / 1000;
-    seek(t % TOTAL);
-    requestAnimationFrame(loop);
-  };
-  window.ready.then(() => {
-    document.body.addEventListener('click', () => { audio.currentTime = 0; t0 = null; audio.play().catch(() => {}); });
-    requestAnimationFrame(loop);
-  });
+  const loop = (now) => { if (t0 === null) t0 = now; seek(((now - t0) / 1000) % TOTAL); requestAnimationFrame(loop); };
+  window.ready.then(() => requestAnimationFrame(loop));
 }
 })();

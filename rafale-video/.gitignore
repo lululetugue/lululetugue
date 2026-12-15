@@ -3,3 +3,5 @@ out/video.mp4
 out/soundtrack.wav
 out/part*.mp4
 out/parts.txt
+out/voice.wav
+out/voice_raw.f32

@@ -1,4 +1,4 @@
-// Frame-by-frame render of src/index.html to out/video.mp4 (silent) + audio/cues.json.
+// Frame-by-frame render of src/index.html to out/video.mp4 (silent).
 // usage: node tools/render.mjs [workers=3] [fps=30]
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
@@ -27,8 +27,8 @@ async function openPage() {
 }
 
 const first = await openPage();
-const { duration, cues } = await first.evaluate(() => ({ duration: window.DURATION, cues: window.CUES }));
-writeFileSync(path.join(root, 'audio', 'cues.json'), JSON.stringify(cues, null, 1));
+const duration = await first.evaluate(() => window.DURATION);
+// (v2: no sound effects, so no audio cues to write)
 const frames = Math.ceil(duration * FPS);
 console.log(`duration ${duration}s, ${frames} frames, ${WORKERS} workers`);
 

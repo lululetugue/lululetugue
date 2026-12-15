@@ -1,142 +1,173 @@
 {
   "lines": {
     "intro": {
-      "start": 1.0,
-      "dur": 4.098,
-      "end": 5.098,
+      "start": 0.679,
+      "dur": 3.427,
+      "end": 4.106,
+      "beat": 1,
+      "cut": 0.619,
       "marks": {
-        "seul": 4.38
+        "rafale": 0.799,
+        "pense": 1.579,
+        "seul": 3.559
       }
     },
     "moteur": {
-      "start": 5.448,
-      "dur": 3.019,
-      "end": 8.467,
+      "start": 4.405,
+      "dur": 1.671,
+      "end": 6.076,
+      "beat": 10,
+      "cut": 4.345,
       "marks": {
-        "m88": 6.348,
-        "safran": 7.228
+        "moteur": 4.785,
+        "safran": 5.745
       }
     },
     "radar": {
-      "start": 8.817,
-      "dur": 3.007,
-      "end": 11.824,
+      "start": 6.475,
+      "dur": 1.564,
+      "end": 8.039,
+      "beat": 15,
+      "cut": 6.415,
       "marks": {
-        "rbe2": 9.557,
-        "thales": 11.017
+        "radar": 6.815,
+        "thales": 7.615
       }
     },
     "spectra": {
-      "start": 12.424,
-      "dur": 3.982,
-      "end": 16.406,
+      "start": 8.545,
+      "dur": 2.759,
+      "end": 11.304,
+      "beat": 20,
+      "cut": 8.485,
       "marks": {
-        "spectra": 13.644,
-        "thales": 14.564,
-        "mbda": 15.484
+        "brouillage": 8.885,
+        "thales": 9.445,
+        "mbda": 10.405
       }
     },
     "france": {
-      "start": 16.856,
-      "dur": 1.637,
-      "end": 18.493,
+      "start": 11.443,
+      "dur": 1.126,
+      "end": 12.569,
+      "beat": 27,
+      "cut": 11.383,
       "marks": {
-        "francais": 17.856
-      }
-    },
-    "equipe": {
-      "start": 19.493,
-      "dur": 3.437,
-      "end": 22.93,
-      "marks": {
-        "voisins": 22.333
+        "cent": 11.443,
+        "francais": 12.043
       }
     },
     "sortie": {
-      "start": 23.23,
-      "dur": 4.47,
-      "end": 27.7,
+      "start": 13.099,
+      "dur": 4.173,
+      "end": 17.272,
+      "beat": 31,
+      "cut": 13.039,
       "marks": {
-        "y1985": 23.49,
-        "france": 25.39,
-        "porte": 26.27
+        "y1985": 13.149,
+        "france": 15.039,
+        "porte": 15.799
       }
     },
     "euro": {
-      "start": 28.05,
-      "dur": 6.978,
-      "end": 35.028,
+      "start": 17.653,
+      "dur": 2.938,
+      "end": 20.591,
+      "beat": 42,
+      "cut": 17.593,
       "marks": {
-        "uk": 28.35,
-        "de": 29.37,
-        "it": 30.29,
-        "es": 31.15,
-        "eurofighter": 31.85,
-        "france": 33.03,
-        "solo": 34.19
+        "eurofighter": 18.673,
+        "paris": 19.613,
+        "solo": 20.293
       }
     },
     "gripen": {
-      "start": 35.728,
-      "dur": 3.971,
-      "end": 39.699,
+      "start": 21.379,
+      "dur": 3.132,
+      "end": 24.511,
+      "beat": 51,
+      "cut": 21.319,
       "marks": {
-        "gripen": 36.708,
-        "moteur": 37.948,
-        "americaine": 38.768
+        "gripen": 21.619,
+        "moteur": 22.739,
+        "americaine": 23.639
       }
     },
     "veto": {
-      "start": 39.999,
-      "dur": 3.03,
-      "end": 43.029,
+      "start": 24.691,
+      "dur": 2.352,
+      "end": 27.043,
+      "beat": 59,
+      "cut": 24.631,
       "marks": {
-        "feu_vert": 41.719,
-        "washington": 42.199
+        "accord": 25.971,
+        "washington": 26.371
       }
     },
     "libre": {
-      "start": 44.029,
-      "dur": 3.762,
-      "end": 47.791,
+      "start": 27.175,
+      "dur": 3.352,
+      "end": 30.527,
+      "beat": 65,
+      "cut": 27.115,
       "marks": {
-        "rafale": 44.289,
-        "personne": 47.089
+        "rafale": 27.275,
+        "veto": 29.595
       }
     },
     "export": {
-      "start": 48.891,
-      "dur": 3.901,
-      "end": 52.792,
+      "start": 31.315,
+      "dur": 3.555,
+      "end": 34.87,
+      "beat": 75,
+      "cut": 31.255,
       "marks": {
-        "huit": 49.891,
-        "trois_cents": 51.331
+        "huit": 32.195,
+        "trois_cents": 33.655
       }
     },
     "combat": {
-      "start": 53.792,
-      "dur": 4.992,
-      "end": 58.784,
+      "start": 35.455,
+      "dur": 4.216,
+      "end": 39.671,
+      "beat": 85,
+      "cut": 35.395,
       "marks": {
-        "combat": 54.972,
-        "af": 55.672,
-        "ly": 56.572,
-        "ml": 57.152,
-        "iq": 57.672,
-        "sy": 58.212
+        "combat": 36.055,
+        "af": 36.315,
+        "ly": 37.295,
+        "ml": 37.995,
+        "iq": 38.735,
+        "sy": 39.295
       }
     },
     "outro": {
-      "start": 59.784,
-      "dur": 4.319,
-      "end": 64.103,
+      "start": 40.423,
+      "dur": 4.045,
+      "end": 44.468,
+      "beat": 97,
+      "cut": 40.363,
       "marks": {
-        "quarante": 60.224,
-        "ue": 61.204,
-        "seul": 63.504
+        "quarante": 40.423,
+        "union": 42.623,
+        "seul": 43.443,
+        "chasseur": 43.803
       }
     }
   },
-  "total": 68.003,
-  "voiceEnd": 64.103
+  "total": 47.45,
+  "voiceEnd": 44.468,
+  "beat": 0.414,
+  "phase": 0.205,
+  "down": 1,
+  "finalHit": 46.987,
+  "cuts": [
+    0.619,
+    13.039,
+    21.319,
+    27.115,
+    31.255,
+    35.395,
+    40.363
+  ]
 }

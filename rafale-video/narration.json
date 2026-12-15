@@ -1,145 +1,136 @@
 [
   {
     "id": "intro",
-    "text": "Un avion de chasse conçu, motorisé et équipé par un seul pays.",
-    "say": "Un avion de chasse conçu, motorisé et équipé par un seul pays.",
+    "section": true,
+    "text": "Le Rafale. Pensé, motorisé et armé par un seul pays.",
     "marks": {
-      "seul": 3.38
-    },
-    "pre": 1.0
+      "rafale": 0.12,
+      "pense": 0.9,
+      "seul": 2.88
+    }
   },
   {
     "id": "moteur",
-    "text": "Le moteur M88 ? Safran.",
-    "say": "Le moteur, èm quatre-vingt-huit ? Safran.",
+    "section": false,
+    "text": "Le moteur ? Safran.",
     "marks": {
-      "m88": 0.9,
-      "safran": 1.78
-    },
-    "pre": 0.35
+      "moteur": 0.38,
+      "safran": 1.34
+    }
   },
   {
     "id": "radar",
-    "text": "Le radar RBE2 ? Thales.",
-    "say": "Le radar, èr bé e deux ? Talesse.",
+    "section": false,
+    "text": "Le radar ? Thales.",
+    "say": "Le radar ? Talèss.",
     "marks": {
-      "rbe2": 0.74,
-      "thales": 2.2
-    },
-    "pre": 0.35
+      "radar": 0.34,
+      "thales": 1.14
+    }
   },
   {
     "id": "spectra",
-    "text": "La guerre électronique Spectra ? Thales et MBDA.",
-    "say": "La guerre électronique, Spectra ? Talesse, et èm bé dé a.",
+    "section": false,
+    "text": "Le brouillage ? Thales et MBDA.",
+    "say": "Le brouillage ? Talèss, et èm bé dé a.",
     "marks": {
-      "spectra": 1.22,
-      "thales": 2.14,
-      "mbda": 3.06
-    },
-    "pre": 0.6
+      "brouillage": 0.34,
+      "thales": 0.9,
+      "mbda": 1.86
+    }
   },
   {
     "id": "france",
-    "text": "Que des industriels français.",
+    "section": false,
+    "text": "Cent pour cent français.",
     "marks": {
-      "francais": 1.0
-    },
-    "pre": 0.45
-  },
-  {
-    "id": "equipe",
-    "text": "Pourtant, au départ, Paris devait le construire avec ses voisins.",
-    "marks": {
-      "voisins": 2.84
-    },
-    "pre": 1.0
+      "cent": 0.0,
+      "francais": 0.6
+    }
   },
   {
     "id": "sortie",
-    "text": "En 1985, la France claque la porte du programme européen.",
+    "section": true,
+    "text": "1985 : la France claque la porte du programme européen.",
+    "say": "Mille neuf cent quatre-vingt-cinq : la France claque la porte du programme européen.",
     "marks": {
-      "y1985": 0.26,
-      "france": 2.16,
-      "porte": 3.04
-    },
-    "pre": 0.3
+      "y1985": 0.05,
+      "france": 1.94,
+      "porte": 2.7
+    }
   },
   {
     "id": "euro",
-    "text": "Le Royaume-Uni, l'Allemagne, l'Italie et l'Espagne font l'Eurofighter. La France, elle, part en solo.",
-    "say": "Le Royaume-Uni, l'Allemagne, l'Italie et l'Espagne font l'Euro-faille-teur. La France, elle, part en solo.",
+    "section": false,
+    "text": "Ses partenaires font l'Eurofighter. Paris part en solo.",
+    "say": "Ses partenaires font l'Euro-faille-teur. Paris part en solo.",
     "marks": {
-      "uk": 0.3,
-      "de": 1.32,
-      "it": 2.24,
-      "es": 3.1,
-      "eurofighter": 3.8,
-      "france": 4.98,
-      "solo": 6.14
-    },
-    "pre": 0.35
+      "eurofighter": 1.02,
+      "paris": 1.96,
+      "solo": 2.64
+    }
   },
   {
     "id": "gripen",
-    "text": "La Suède a bien son Gripen. Mais son moteur est d'origine américaine.",
-    "say": "La Suède a bien son Gripène. Mais son moteur est d'origine américaine.",
+    "section": true,
+    "text": "Le Gripen suédois ? Un moteur d'origine américaine.",
+    "say": "Le Gripène suédois ? Un moteur d'origine américaine.",
     "marks": {
-      "gripen": 0.98,
-      "moteur": 2.22,
-      "americaine": 3.04
-    },
-    "pre": 0.7
+      "gripen": 0.24,
+      "moteur": 1.36,
+      "americaine": 2.26
+    }
   },
   {
     "id": "veto",
-    "text": "Pour l'exporter, il faut donc le feu vert de Washington.",
+    "section": false,
+    "text": "Pour le vendre, il faut l'accord de Washington.",
     "marks": {
-      "feu_vert": 1.72,
-      "washington": 2.2
-    },
-    "pre": 0.3
+      "accord": 1.28,
+      "washington": 1.68
+    }
   },
   {
     "id": "libre",
-    "text": "Le Rafale, lui, se vend sans demander la permission à personne.",
+    "section": true,
+    "text": "Le Rafale, lui, s'exporte sans aucun veto étranger.",
     "marks": {
-      "rafale": 0.26,
-      "personne": 3.06
-    },
-    "pre": 1.0
+      "rafale": 0.1,
+      "veto": 2.42
+    }
   },
   {
     "id": "export",
-    "text": "Résultat : huit pays clients, et plus de trois cents appareils commandés.",
+    "section": true,
+    "text": "Résultat : huit pays clients, plus de trois cents avions commandés.",
     "marks": {
-      "huit": 1.0,
-      "trois_cents": 2.44
-    },
-    "pre": 1.1
+      "huit": 0.88,
+      "trois_cents": 2.34
+    }
   },
   {
     "id": "combat",
-    "text": "Et il a fait ses preuves au combat. Afghanistan. Libye. Mali. Irak. Syrie.",
-    "say": "Et il a fait ses preuves au combat. Afganistan, Libie, Mali, Irak, Syrie.",
+    "section": true,
+    "text": "Engagé au combat : Afghanistan, Libye, Mali, Irak, Syrie.",
+    "say": "Engagé au combat : Afganistan, Libie, Mali, Irak, Syrie.",
     "marks": {
-      "combat": 1.18,
-      "af": 1.88,
-      "ly": 2.78,
-      "ml": 3.36,
-      "iq": 3.88,
-      "sy": 4.42
-    },
-    "pre": 1.0
+      "combat": 0.6,
+      "af": 0.86,
+      "ly": 1.84,
+      "ml": 2.54,
+      "iq": 3.28,
+      "sy": 3.84
+    }
   },
   {
     "id": "outro",
-    "text": "Plus de quarante ans après, dans l'Union européenne, aucun autre pays ne sait le faire seul.",
+    "section": true,
+    "text": "Quarante ans plus tard, aucun autre pays de l'Union ne construit seul son chasseur.",
     "marks": {
-      "quarante": 0.44,
-      "ue": 1.42,
-      "seul": 3.72
-    },
-    "pre": 1.0
+      "quarante": 0.0,
+      "union": 2.2,
+      "seul": 3.02,
+      "chasseur": 3.38
+    }
   }
 ]
