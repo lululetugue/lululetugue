@@ -4,541 +4,513 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plomberie de l'Ehn – Plombier chauffagiste à Obernai et environs</title>
-<meta name="claude:search" content="Site vitrine de démonstration pour une entreprise de plomberie fictive en Alsace. Une page d'artisan avec services et tarifs indicatifs, zone d'intervention, étapes, exemples d'avis, FAQ et formulaire de devis. Style bleu marine et orange, adapté au mobile avec bouton d'appel. Exemple de portfolio pour la création de sites web.">
-
-<meta name="description" content="Plombier chauffagiste à Obernai : dépannage rapide, rénovation de salle de bain, chauffe-eau et chauffage. Intervention à Rosheim, Molsheim, Barr et alentours. Devis gratuit.">
+<meta name="claude:search" content="Site vitrine de démonstration pour une entreprise de plomberie fictive en Alsace. Une page d'artisan avec urgence ou devis, services et tarifs affichés, zone d'intervention, étapes, FAQ et formulaire de devis, illustrée par une camionnette devant des collines de vignes. Style bleu cobalt et rouge, adapté au mobile avec bouton d'appel. Exemple de portfolio pour la création de sites web.">
+<meta name="description" content="Plombier chauffagiste à Obernai : dépannage de fuites, chauffe-eau, chauffage et salle de bain. Intervention à Rosheim, Molsheim, Barr et alentours. Tarifs affichés, devis gratuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --navy: #0e3550;
-    --navy-2: #164a6e;
-    --accent: #e4702a;
-    --accent-dark: #c85b18;
-    --ink: #1c2530;
-    --muted: #5b6875;
-    --line: #e3e8ee;
-    --bg-soft: #f4f7fa;
-    --radius: 14px;
-    --shadow: 0 10px 30px rgba(14, 53, 80, .10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: var(--ink);
-    line-height: 1.6;
-    background: #fff;
-  }
-  a { color: inherit; }
-  img, svg { display: block; }
-  .wrap { width: min(1120px, 92%); margin: 0 auto; }
+:root{color-scheme:light;--blue:#1546c7;--blue-d:#0d2f8a;--ink:#121826;--muted:#4a5568;--line:#dfe4ee;--soft:#eef2fb;--red:#d92d27;--red-d:#b5221d;--r:14px}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{background:#fff;color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;line-height:1.1;color:var(--ink)}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin-bottom:.6rem}
+h3{font-size:1.15rem;font-weight:600}
+a{color:inherit}
+svg{display:block}
+.wrap{width:min(1180px,100% - 32px);margin:0 auto}
+.lead{color:var(--muted);max-width:62ch;font-size:1.05rem}
+section{padding:72px 0}
+.head{margin-bottom:36px}
+:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
 
-  /* Bandeau urgence */
-  .topbar {
-    background: var(--navy);
-    color: #d8e6f0;
-    font-size: .9rem;
-  }
-  .topbar .wrap { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; flex-wrap: wrap; }
-  .topbar strong { color: #fff; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: .4rem; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.75rem 1.35rem;border-radius:10px;font-weight:600;font-size:1rem;text-decoration:none;border:0;cursor:pointer;transition:background .15s}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-d)}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:var(--blue-d)}
+.btn-white{background:#fff;color:var(--blue-d)}.btn-white:hover{background:var(--soft)}
+.btn-line{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}.btn-line:hover{background:rgba(255,255,255,.1)}
 
-  /* En-tête */
-  header {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(255,255,255,.96);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid var(--line);
-  }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; padding: .9rem 0; gap: 1rem; }
-  .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
-  .logo-mark { width: 40px; height: 40px; border-radius: 10px; background: var(--navy); display: grid; place-items: center; }
-  .logo-text { line-height: 1.15; }
-  .logo-text b { display: block; font-size: 1.1rem; color: var(--navy); }
-  .logo-text span { font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
-  nav ul { display: flex; gap: 1.6rem; list-style: none; }
-  nav a { text-decoration: none; font-weight: 500; color: var(--muted); font-size: .95rem; }
-  nav a:hover { color: var(--navy); }
+/* Barre d'infos et en-tête */
+.top{background:var(--blue-d);color:#dbe4ff;font-size:.88rem}
+.top .wrap{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;flex-wrap:wrap}
+.top b{color:#fff}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0}
+.logo{display:flex;align-items:center;gap:.65rem;text-decoration:none}
+.logo i{width:42px;height:42px;border-radius:10px;background:var(--blue);display:grid;place-items:center;flex:none}
+.logo b{display:block;font-family:Archivo,sans-serif;font-size:1.12rem;color:var(--ink);line-height:1.15}
+.logo small{color:var(--muted);font-size:.8rem}
+nav ul{display:flex;gap:1.5rem;list-style:none}
+nav a{text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem;padding:.6rem 0}
+nav a:hover{color:var(--blue)}
+.hphone{text-align:right;line-height:1.2}
+.hphone small{display:block;color:var(--muted);font-size:.78rem}
 
-  .btn {
-    display: inline-flex; align-items: center; gap: .5rem;
-    padding: .8rem 1.3rem; border-radius: 999px;
-    font-weight: 600; text-decoration: none; border: 0; cursor: pointer;
-    font-size: 1rem; transition: transform .15s, background .15s;
-  }
-  .btn:hover { transform: translateY(-1px); }
-  .btn-accent { background: var(--accent); color: #fff; }
-  .btn-accent:hover { background: var(--accent-dark); }
-  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); }
-  .btn-ghost:hover { background: rgba(255,255,255,.2); }
+/* Hero */
+.hero{background:var(--blue);color:#fff;padding:56px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{color:#fff;font-size:clamp(2.1rem,4.6vw,3.3rem);font-weight:800;line-height:1.05;margin-bottom:1rem}
+.hero p{color:#dbe4ff;font-size:1.12rem;max-width:36rem;margin-bottom:1.6rem}
+.cta{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.8rem}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;list-style:none;max-width:560px}
+.facts li{background:rgba(255,255,255,.1);border-radius:10px;padding:.75rem .85rem;font-size:.9rem;color:#dbe4ff;line-height:1.35}
+.facts b{display:block;color:#fff;font-size:1.05rem;font-family:Archivo,sans-serif}
+.art{width:100%;height:auto}
 
-  /* Hero */
-  .hero {
-    background:
-      radial-gradient(1200px 500px at 85% -10%, rgba(228,112,42,.25), transparent 60%),
-      linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
-    color: #fff;
-    overflow: hidden;
-  }
-  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 3rem; align-items: center; padding: 4.5rem 0 5rem; }
-  .eyebrow { display: inline-block; font-size: .85rem; font-weight: 600; letter-spacing: .04em; color: #ffd2b4; background: rgba(228,112,42,.18); padding: .35rem .8rem; border-radius: 999px; margin-bottom: 1.2rem; }
-  .hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.12; margin-bottom: 1.1rem; letter-spacing: -.01em; }
-  .hero h1 em { font-style: normal; color: #ffb27f; }
-  .hero p.lead { font-size: 1.12rem; color: #cfe0ec; max-width: 34rem; margin-bottom: 1.8rem; }
-  .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  .trust { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: .92rem; color: #cfe0ec; }
-  .trust div { display: flex; align-items: center; gap: .45rem; }
+/* Urgence ou projet */
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.path{border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:.8rem}
+.path.urg{background:#fdeceb}
+.path.prj{background:var(--soft)}
+.path h3{font-size:1.4rem}
+.path ul{list-style:none;display:grid;gap:.4rem;color:var(--muted)}
+.path li::before{content:"✓";color:var(--blue);font-weight:700;margin-right:.5rem}
+.path.urg li::before{color:var(--red)}
+.path .btn{align-self:flex-start;margin-top:auto}
 
-  .hero-card {
-    background: #fff; color: var(--ink);
-    border-radius: 18px; padding: 1.8rem;
-    box-shadow: 0 25px 60px rgba(0,0,0,.25);
-  }
-  .hero-card h2 { font-size: 1.2rem; color: var(--navy); margin-bottom: .3rem; }
-  .hero-card p { color: var(--muted); font-size: .92rem; margin-bottom: 1.2rem; }
-  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.3rem; }
-  .stat { background: var(--bg-soft); border-radius: 12px; padding: .9rem .6rem; text-align: center; }
-  .stat b { display: block; font-size: 1.4rem; color: var(--navy); }
-  .stat span { font-size: .75rem; color: var(--muted); }
-  .hero-card .btn { width: 100%; justify-content: center; }
+/* Services */
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:.55rem;background:#fff}
+.ico{width:46px;height:46px;border-radius:10px;background:var(--soft);display:grid;place-items:center;margin-bottom:.3rem}
+.card p{color:var(--muted);font-size:.95rem}
+.card ul{list-style:none;font-size:.92rem;color:var(--muted);display:grid;gap:.2rem}
+.card ul li::before{content:"–";margin-right:.4rem;color:var(--blue)}
+.from{margin-top:auto;padding-top:.6rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+.from b{color:var(--blue-d);font-size:1.1rem}
 
-  /* Sections */
-  section { padding: 5rem 0; }
-  .section-head { max-width: 40rem; margin-bottom: 2.6rem; }
-  .section-head .kicker { color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
-  .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--navy); line-height: 1.2; margin: .4rem 0 .7rem; }
-  .section-head p { color: var(--muted); }
+/* Tarifs */
+.prices{background:var(--soft)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);font-size:.97rem}
+th{background:var(--blue-d);color:#fff;font-weight:600;font-size:.9rem}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+td:last-child{font-weight:600;color:var(--blue-d)}
+tr:last-child td{border-bottom:0}
+.note{font-size:.85rem;color:var(--muted);margin-top:.8rem}
+.promise{background:#fff;border-radius:var(--r);padding:26px;border:1px solid var(--line)}
+.promise h3{margin-bottom:.8rem}
+.promise ol{padding-left:1.2rem;display:grid;gap:.6rem;color:var(--muted)}
+.promise strong{color:var(--ink)}
 
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
-  .card {
-    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 1.6rem; transition: box-shadow .2s, transform .2s;
-  }
-  .card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
-  .icon { width: 48px; height: 48px; border-radius: 12px; background: #fdeee4; display: grid; place-items: center; margin-bottom: 1rem; }
-  .card h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: .45rem; }
-  .card p { color: var(--muted); font-size: .94rem; margin-bottom: .8rem; }
-  .card .price { font-size: .88rem; font-weight: 600; color: var(--accent-dark); }
+/* Zone */
+.zgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.towns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;list-style:none;margin-top:1.2rem}
+.towns li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.97rem}
+.towns span{color:var(--muted);font-size:.88rem;white-space:nowrap}
+.map{width:100%;height:auto;border-radius:var(--r);background:var(--soft)}
 
-  /* Pourquoi nous */
-  .why { background: var(--bg-soft); }
-  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-  .checks { list-style: none; display: grid; gap: 1.1rem; }
-  .checks li { display: flex; gap: .9rem; align-items: flex-start; }
-  .checks .tick { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; margin-top: .1rem; }
-  .checks b { display: block; color: var(--navy); }
-  .checks span { color: var(--muted); font-size: .95rem; }
+/* Étapes */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-top:58px}
+.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 1.1rem Archivo,sans-serif}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:21px;left:54px;right:-6px;height:2px;background:var(--line)}
+.steps h3{margin-bottom:.3rem}
+.steps p{color:var(--muted);font-size:.95rem}
 
-  .zone-card { background: #fff; border-radius: 18px; padding: 2rem; box-shadow: var(--shadow); }
-  .zone-card h3 { color: var(--navy); margin-bottom: .4rem; }
-  .zone-card > p { color: var(--muted); font-size: .94rem; margin-bottom: 1.2rem; }
-  .towns { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .towns span { background: var(--bg-soft); border: 1px solid var(--line); padding: .35rem .8rem; border-radius: 999px; font-size: .88rem; }
-  .towns span.main { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+/* Avis */
+.reviews{background:var(--blue-d);color:#fff}
+.reviews h2{color:#fff}
+.reviews .lead{color:#c9d6ff}
+.slot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.slot div{border:2px dashed rgba(255,255,255,.3);border-radius:var(--r);padding:24px;display:grid;gap:.6rem}
+.slot i{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.18)}
+.slot i:nth-child(1){width:40%;background:rgba(255,190,80,.5)}
+.slot i:nth-child(3){width:85%}.slot i:nth-child(4){width:60%}
+.slot span{font-size:.85rem;color:#c9d6ff;margin-top:.4rem}
 
-  /* Étapes */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; counter-reset: step; }
-  .step { position: relative; padding: 1.6rem; border-radius: var(--radius); border: 1px solid var(--line); }
-  .step::before {
-    counter-increment: step; content: counter(step);
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-    background: var(--accent); color: #fff; font-weight: 700; margin-bottom: .9rem;
-  }
-  .step h3 { color: var(--navy); font-size: 1.05rem; margin-bottom: .35rem; }
-  .step p { color: var(--muted); font-size: .94rem; }
+/* FAQ */
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;font-weight:600;padding:1.1rem 0;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--muted);padding-bottom:1.1rem}
 
-  /* Avis */
-  .reviews { background: var(--navy); color: #fff; }
-  .reviews .section-head h2 { color: #fff; }
-  .reviews .section-head p { color: #b9cfdf; }
-  .rating { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; color: #ffd2b4; font-weight: 600; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
-  .review { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); padding: 1.5rem; }
-  .stars { color: #ffb27f; letter-spacing: .15em; margin-bottom: .6rem; }
-  .review p { color: #e2ecf3; font-size: .96rem; margin-bottom: 1rem; }
-  .review footer { font-size: .85rem; color: #9fb8ca; }
-  .review footer b { color: #fff; }
+/* Contact */
+.contact{background:var(--soft)}
+.cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px}
+.info{list-style:none;display:grid;gap:1.1rem;margin-top:1.4rem}
+.info li{display:flex;gap:.9rem}
+.info .ico{background:#fff;margin:0;flex:none}
+.info b{display:block}
+.info a,.info span{color:var(--muted);text-decoration:none}
+.info a.big{font:800 1.45rem Archivo,sans-serif;color:var(--red)}
+form{background:#fff;border-radius:var(--r);padding:28px;border:1px solid var(--line);display:grid;gap:1rem}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+label{display:grid;gap:.35rem;font-weight:600;font-size:.9rem}
+label em{font-style:normal;color:var(--red)}
+input,select,textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);padding:.75rem .85rem;border:1px solid #c5cddc;border-radius:10px;background:#fff;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(21,70,199,.35);border-color:var(--blue)}
+textarea{min-height:120px;resize:vertical}
+.err{color:var(--red);font-size:.88rem;display:none}
+.ok{display:none;background:#e6f4ea;color:#17602f;border-radius:10px;padding:.9rem 1rem;font-weight:600}
+.small{font-size:.82rem;color:var(--muted)}
 
-  /* FAQ */
-  .faq { max-width: 780px; }
-  details { border-bottom: 1px solid var(--line); padding: 1.1rem 0; }
-  summary { cursor: pointer; font-weight: 600; color: var(--navy); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--accent); }
-  details[open] summary::after { content: "–"; }
-  details p { color: var(--muted); margin-top: .6rem; }
+/* Pied */
+footer{background:#0b1430;color:#aab6d6;font-size:.92rem;padding:48px 0 24px}
+.foot{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:28px;margin-bottom:32px}
+footer h4{color:#fff;margin-bottom:.6rem;font-size:.95rem}
+footer ul{list-style:none;display:grid;gap:.35rem}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+.legal{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.84rem}
+.demo{color:#ffcf7a}
+.fab{display:none}
 
-  /* Contact */
-  .contact { background: var(--bg-soft); }
-  .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2.5rem; }
-  .info-block { display: grid; gap: 1.2rem; }
-  .info { display: flex; gap: .9rem; align-items: flex-start; }
-  .info .icon { margin: 0; flex: none; }
-  .info b { display: block; color: var(--navy); }
-  .info a, .info span { color: var(--muted); text-decoration: none; }
-  .info a.big { font-size: 1.3rem; font-weight: 700; color: var(--accent-dark); }
-
-  form { background: #fff; border-radius: 18px; padding: 2rem; box-shadow: var(--shadow); display: grid; gap: 1rem; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  label { font-size: .88rem; font-weight: 600; color: var(--navy); display: grid; gap: .35rem; }
-  input, select, textarea {
-    font: inherit; font-weight: 400; color: var(--ink);
-    padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: #fff;
-  }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  textarea { min-height: 110px; resize: vertical; }
-  form .btn { justify-content: center; }
-  .form-note { font-size: .8rem; color: var(--muted); }
-  .form-ok { display: none; background: #e8f7ee; color: #1d6b3a; padding: .9rem 1rem; border-radius: 10px; font-weight: 600; }
-
-  /* Pied de page */
-  .site-footer { background: #0a2639; color: #9fb8ca; font-size: .9rem; padding: 3rem 0 1.5rem; }
-  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
-  .site-footer h4 { color: #fff; margin-bottom: .7rem; font-size: .95rem; }
-  .site-footer ul { list-style: none; display: grid; gap: .35rem; }
-  .site-footer a { text-decoration: none; }
-  .site-footer a:hover { color: #fff; }
-  .foot-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 1.2rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .82rem; }
-  .demo-note { color: #ffb27f; }
-
-  /* Bouton d'appel mobile */
-  .call-fab { display: none; }
-
-  @media (max-width: 960px) {
-    nav { display: none; }
-    .hero .wrap, .why-grid, .contact-grid { grid-template-columns: 1fr; }
-    .grid-4 { grid-template-columns: 1fr 1fr; }
-    .grid-3, .steps { grid-template-columns: 1fr; }
-    .foot-grid { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 600px) {
-    section { padding: 3.5rem 0; }
-    .hero .wrap { padding: 3rem 0 3.5rem; gap: 2rem; }
-    .grid-4, .row, .foot-grid { grid-template-columns: 1fr; }
-    .topbar .hide-sm, header .btn { display: none; }
-    .call-fab {
-      display: flex; position: fixed; left: 4%; right: 4%; bottom: 14px; z-index: 30;
-      justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,.25);
-    }
-    .site-footer { padding-bottom: 5.5rem; }
-  }
+@media(max-width:980px){
+  nav{display:none}
+  .hero .wrap,.zgrid,.pgrid,.fgrid,.cgrid{grid-template-columns:minmax(0,1fr)}
+  .art{max-width:520px;margin:0 auto}
+  .svc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .steps li::after{display:none}
+  .slot{grid-template-columns:minmax(0,1fr)}
+  .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  section{padding:52px 0}
+  .hero{padding:36px 0 44px}
+  .top .hide,.hphone{display:none}
+  .paths,.svc,.steps,.row,.towns,.foot{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .cta .btn{flex:1 1 100%}
+  th,td{padding:12px 12px;font-size:.92rem}
+  .fab{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  footer{padding-bottom:88px}
+}
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<div class="top">
   <div class="wrap">
-    <span><span class="dot"></span>Dépannage urgent <strong>7 j/7</strong>, intervention sous 2 h autour d'Obernai</span>
-    <span class="hide-sm">Devis gratuit · Artisan RGE · Garantie décennale</span>
+    <span>Urgences fuites et pannes : <b>7 j/7, de 7 h à 22 h</b></span>
+    <span class="hide">Obernai · Rosheim · Molsheim · Barr et alentours</span>
   </div>
 </div>
 
 <header>
   <div class="wrap">
-    <a href="#" class="logo" aria-label="Plomberie de l'Ehn, accueil">
-      <span class="logo-mark">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg>
-      </span>
-      <span class="logo-text"><b>Plomberie de l'Ehn</b><span>Plombier chauffagiste · Obernai</span></span>
+    <a href="#" class="logo" aria-label="Plomberie de l'Ehn, retour en haut">
+      <i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c3.5 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg></i>
+      <span><b>Plomberie de l'Ehn</b><small>Plombier chauffagiste à Obernai</small></span>
     </a>
     <nav aria-label="Navigation principale">
       <ul>
         <li><a href="#services">Services</a></li>
-        <li><a href="#zone">Zone d'intervention</a></li>
-        <li><a href="#avis">Avis</a></li>
-        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#tarifs">Tarifs</a></li>
+        <li><a href="#zone">Zone</a></li>
+        <li><a href="#faq">Questions</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <a class="btn btn-accent" href="tel:+33639981234">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-      06 39 98 12 34
-    </a>
+    <div class="hphone">
+      <a class="btn btn-red" href="tel:+33639981234">06 39 98 12 34</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="hero" style="padding:0">
+  <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Plombier à Obernai depuis 2009</span>
-        <h1>Une fuite, une panne de chauffe-eau ?<br><em>On arrive vite.</em></h1>
-        <p class="lead">Dépannage, rénovation de salle de bain et chauffage pour les particuliers d'Obernai, Rosheim, Molsheim et de tout le piémont des Vosges. Devis gratuit et prix annoncés avant l'intervention.</p>
-        <div class="hero-actions">
-          <a class="btn btn-accent" href="tel:+33639981234">Appeler maintenant</a>
-          <a class="btn btn-ghost" href="#contact">Demander un devis gratuit</a>
+        <h1>Plombier chauffagiste à Obernai et dans le piémont des Vosges</h1>
+        <p>Fuite, chauffe-eau en panne, chaudière à entretenir ou salle de bain à refaire : un seul artisan, des prix affichés et un devis gratuit pour tous les travaux.</p>
+        <div class="cta">
+          <a class="btn btn-red" href="tel:+33639981234">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+            Urgence : 06 39 98 12 34
+          </a>
+          <a class="btn btn-line" href="#contact">Demander un devis gratuit</a>
         </div>
-        <div class="trust">
-          <div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffb27f"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
-            4,9/5 · 127 avis Google
-          </div>
-          <div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb27f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Garantie décennale
-          </div>
-          <div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb27f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            Sous 2 h en urgence
-          </div>
-        </div>
-      </div>
-
-      <aside class="hero-card" aria-label="Chiffres clés">
-        <h2>Intervention rapide, prix clairs</h2>
-        <p>Un artisan local qui décroche le téléphone et vient quand il l'a dit.</p>
-        <div class="stat-row">
-          <div class="stat"><b>15 ans</b><span>d'expérience</span></div>
-          <div class="stat"><b>2 h</b><span>délai urgence</span></div>
-          <div class="stat"><b>0 €</b><span>pour le devis</span></div>
-        </div>
-        <a class="btn btn-accent" href="#contact">Décrire mon problème</a>
-      </aside>
-    </div>
-  </section>
-
-  <section id="services">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Nos services</span>
-        <h2>Tout pour l'eau et le chauffage de votre maison</h2>
-        <p>Du petit dépannage à la rénovation complète, avec des tarifs indicatifs affichés pour que vous sachiez à quoi vous attendre.</p>
-      </div>
-      <div class="grid-4">
-        <article class="card">
-          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
-          <h3>Dépannage et fuites</h3>
-          <p>Fuite d'eau, WC bouché, robinet qui goutte, canalisation engorgée : on localise et on répare.</p>
-          <span class="price">Déplacement dès 59 €</span>
-        </article>
-        <article class="card">
-          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/></svg></div>
-          <h3>Salle de bain</h3>
-          <p>Remplacement de baignoire par une douche à l'italienne, salle de bain adaptée PMR, rénovation complète.</p>
-          <span class="price">Douche italienne dès 3 900 €</span>
-        </article>
-        <article class="card">
-          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 14a2 2 0 1 0 0 .01M10 6h4"/></svg></div>
-          <h3>Chauffe-eau</h3>
-          <p>Remplacement de ballon électrique, chauffe-eau thermodynamique, détartrage et entretien.</p>
-          <span class="price">Remplacement dès 690 €</span>
-        </article>
-        <article class="card">
-          <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3c0 3 3 3 3 6s-3 3-3 6M14 3c0 3 3 3 3 6s-3 3-3 6"/><path d="M4 21h16"/></svg></div>
-          <h3>Chauffage</h3>
-          <p>Entretien de chaudière, installation de pompe à chaleur, désembouage de radiateurs et plancher chauffant.</p>
-          <span class="price">Entretien chaudière dès 120 €</span>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="why" id="zone">
-    <div class="wrap why-grid">
-      <div>
-        <div class="section-head" style="margin-bottom:1.8rem">
-          <span class="kicker">Pourquoi nous</span>
-          <h2>Un artisan du coin, pas un centre d'appels</h2>
-        </div>
-        <ul class="checks">
-          <li>
-            <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-            <div><b>Le prix avant les travaux</b><span>Vous validez le montant avant qu'on commence. Pas de surprise sur la facture.</span></div>
-          </li>
-          <li>
-            <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-            <div><b>Toujours le même interlocuteur</b><span>Celui qui fait le devis est celui qui fait le chantier.</span></div>
-          </li>
-          <li>
-            <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-            <div><b>Aides de l'État</b><span>Artisan RGE : on monte avec vous les dossiers MaPrimeRénov' pour la pompe à chaleur ou le chauffe-eau thermodynamique.</span></div>
-          </li>
-          <li>
-            <span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
-            <div><b>Chantier propre</b><span>Protection des sols, évacuation des déchets, on laisse la pièce comme on l'a trouvée.</span></div>
-          </li>
+        <ul class="facts">
+          <li><b>Sous 2 h</b>pour une urgence à moins de 15 km</li>
+          <li><b>Prix affichés</b>et validés avant intervention</li>
+          <li><b>Devis gratuit</b>réponse sous 24 h ouvrées</li>
         </ul>
       </div>
-      <div class="zone-card">
-        <h3>Zone d'intervention</h3>
-        <p>Basés à Obernai, nous intervenons dans un rayon de 25 km, en moins de 2 h pour les urgences.</p>
-        <div class="towns">
-          <span class="main">Obernai</span>
-          <span>Rosheim</span><span>Molsheim</span><span>Barr</span><span>Bischoffsheim</span>
-          <span>Boersch</span><span>Bernardswiller</span><span>Krautergersheim</span><span>Niedernai</span>
-          <span>Dorlisheim</span><span>Mutzig</span><span>Ottrott</span><span>Goxwiller</span>
-          <span>Innenheim</span><span>Meistratzheim</span><span>Erstein</span>
+
+      <svg class="art" viewBox="0 0 560 400" role="img" aria-label="Camionnette de Plomberie de l'Ehn devant des collines de vignes">
+        <circle cx="430" cy="110" r="46" fill="#ffd36e"/>
+        <path d="M0 250 C90 170 170 160 260 210 C330 160 430 130 560 200 V400 H0Z" fill="#2c5fe0"/>
+        <path d="M0 290 C120 230 230 240 330 270 C420 240 490 235 560 255 V400 H0Z" fill="#3a6df0"/>
+        <g stroke="#1d47b8" stroke-width="3" stroke-linecap="round" opacity=".8">
+          <path d="M40 300 L80 286 M60 312 L110 294 M90 322 L150 300 M380 280 L430 270 M400 294 L470 280 M430 306 L520 290"/>
+        </g>
+        <path d="M300 168 l14 -26 l14 26 Z M308 168 h12 v14 h-12z" fill="#e8eeff" opacity=".9"/>
+        <rect x="0" y="330" width="560" height="70" fill="#0d2f8a"/>
+        <ellipse cx="270" cy="338" rx="220" ry="12" fill="#081f5e" opacity=".55"/>
+        <g>
+          <rect x="70" y="150" width="300" height="170" rx="14" fill="#fff"/>
+          <path d="M370 180 h70 c16 0 26 8 34 22 l26 46 c4 8 6 16 6 24 v34 c0 8 -6 14 -14 14 h-122z" fill="#fff"/>
+          <path d="M382 192 h56 c9 0 14 4 19 12 l22 40 h-97z" fill="#bcd0ff"/>
+          <rect x="70" y="276" width="440" height="10" fill="#d92d27"/>
+          <rect x="88" y="132" width="250" height="10" rx="5" fill="#9aa6bf"/>
+          <rect x="100" y="126" width="6" height="22" fill="#9aa6bf"/><rect x="310" y="126" width="6" height="22" fill="#9aa6bf"/>
+          <circle cx="112" cy="206" r="22" fill="#1546c7"/>
+          <path d="M112 192c6 7 10 12 10 18a10 10 0 0 1-20 0c0-6 4-11 10-18z" fill="#fff"/>
+          <text x="146" y="202" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="25" fill="#121826">Plomberie de l'Ehn</text>
+          <text x="146" y="228" font-family="Inter,Arial,sans-serif" font-size="15" fill="#4a5568">Plomberie · Chauffage · Salle de bain</text>
+          <text x="96" y="262" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="22" fill="#1546c7">06 39 98 12 34</text>
+          <rect x="492" y="262" width="20" height="12" rx="3" fill="#ffd36e"/>
+          <circle cx="150" cy="322" r="30" fill="#121826"/><circle cx="150" cy="322" r="12" fill="#c7cfdf"/>
+          <circle cx="440" cy="322" r="30" fill="#121826"/><circle cx="440" cy="322" r="12" fill="#c7cfdf"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section aria-labelledby="besoin">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="besoin">Une urgence ou un projet ? Voici comment faire</h2>
+        <p class="lead">Deux situations, deux façons de nous joindre, pour que vous soyez pris en charge au plus vite.</p>
+      </div>
+      <div class="paths">
+        <div class="path urg">
+          <h3>J'ai une urgence</h3>
+          <ul>
+            <li>Fuite d'eau, dégât des eaux, WC ou canalisation bouchés</li>
+            <li>Plus d'eau chaude ou chauffage en panne</li>
+            <li>Coupez l'eau au compteur, puis appelez-nous</li>
+          </ul>
+          <a class="btn btn-red" href="tel:+33639981234">Appeler le 06 39 98 12 34</a>
+        </div>
+        <div class="path prj">
+          <h3>J'ai un projet de travaux</h3>
+          <ul>
+            <li>Salle de bain, douche à l'italienne, WC suspendu</li>
+            <li>Changement de chauffe-eau ou de chaudière</li>
+            <li>Visite et devis gratuits, réponse sous 24 h ouvrées</li>
+          </ul>
+          <a class="btn btn-blue" href="#contact">Demander un devis</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="services" aria-labelledby="t-services" style="padding-top:0">
     <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Comment ça se passe</span>
-        <h2>Trois étapes, sans prise de tête</h2>
+      <div class="head">
+        <h2 id="t-services">Nos services, avec un prix de départ affiché</h2>
+        <p class="lead">Le prix exact dépend de votre installation : il vous est toujours annoncé et validé avant le début des travaux.</p>
       </div>
-      <div class="steps">
-        <div class="step"><h3>Vous nous appelez ou écrivez</h3><p>Décrivez le problème, envoyez une photo si vous pouvez. On vous rappelle dans l'heure en journée.</p></div>
-        <div class="step"><h3>On vient et on chiffre</h3><p>Diagnostic sur place et devis clair. Pour un dépannage simple, on répare souvent dans la foulée.</p></div>
-        <div class="step"><h3>Travaux et garantie</h3><p>Intervention propre, facture détaillée, et nos travaux sont couverts par la garantie décennale.</p></div>
+      <div class="svc" id="svc"></div>
+    </div>
+  </section>
+
+  <section class="prices" id="tarifs" aria-labelledby="t-tarifs">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="t-tarifs">Nos tarifs de dépannage, sans surprise</h2>
+        <p class="lead">Tarifs TTC pour les particuliers. Pour les travaux, le devis détaillé fait foi.</p>
+      </div>
+      <div class="pgrid">
+        <div>
+          <table>
+            <thead><tr><th scope="col">Prestation</th><th scope="col">Prix TTC</th></tr></thead>
+            <tbody id="ptable"></tbody>
+          </table>
+          <p class="note">Tarifs de démonstration, donnés à titre d'exemple.</p>
+        </div>
+        <div class="promise">
+          <h3>Notre engagement sur le prix</h3>
+          <ol>
+            <li><strong>Au téléphone</strong>, on vous donne le prix du déplacement et une fourchette pour la réparation.</li>
+            <li><strong>Sur place</strong>, on diagnostique et on vous annonce le prix exact.</li>
+            <li><strong>Vous décidez.</strong> Si vous refusez, vous ne payez que le déplacement.</li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="reviews" id="avis">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Avis clients</span>
-        <h2>Ce que disent nos voisins</h2>
-        <p>Exemples d'avis illustrant ce que le site affichera une fois relié à la fiche Google de l'entreprise.</p>
-        <div class="rating">★★★★★ 4,9/5 sur 127 avis</div>
-      </div>
-      <div class="grid-3">
-        <blockquote class="review">
-          <div class="stars">★★★★★</div>
-          <p>« Fuite sous l'évier un dimanche matin. Rappelé en 10 minutes, sur place une heure après. Prix annoncé au téléphone, prix payé. »</p>
-          <footer><b>Claire M.</b> · Obernai</footer>
-        </blockquote>
-        <blockquote class="review">
-          <div class="stars">★★★★★</div>
-          <p>« Douche à l'italienne posée en 5 jours, chantier impeccable. Ils nous ont aussi aidés pour le choix du carrelage. »</p>
-          <footer><b>Thomas et Julie W.</b> · Rosheim</footer>
-        </blockquote>
-        <blockquote class="review">
-          <div class="stars">★★★★★</div>
-          <p>« Remplacement de notre vieille chaudière par une pompe à chaleur. Ils se sont occupés du dossier MaPrimeRénov', très pratique. »</p>
-          <footer><b>Gérard S.</b> · Molsheim</footer>
-        </blockquote>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="kicker">Questions fréquentes</span>
-        <h2>Vous vous posez peut-être la question</h2>
-      </div>
-      <div class="faq">
-        <details open>
-          <summary>Intervenez-vous le week-end et les jours fériés ?</summary>
-          <p>Oui, pour les urgences (fuite importante, plus d'eau chaude, chauffage en panne en hiver). Une majoration est appliquée et elle vous est annoncée avant le déplacement.</p>
-        </details>
-        <details>
-          <summary>Le devis est-il vraiment gratuit ?</summary>
-          <p>Oui, pour tous les travaux de rénovation et d'installation. Pour un dépannage, seul le déplacement est facturé, puis déduit si vous acceptez la réparation.</p>
-        </details>
-        <details>
-          <summary>Puis-je bénéficier d'aides pour changer mon chauffage ?</summary>
-          <p>Selon vos revenus, MaPrimeRénov' et les primes énergie peuvent couvrir une bonne partie d'une pompe à chaleur ou d'un chauffe-eau thermodynamique. Nous sommes certifiés RGE et nous vous aidons à monter le dossier.</p>
-        </details>
-        <details>
-          <summary>Combien de temps dure une rénovation de salle de bain ?</summary>
-          <p>Comptez en général 5 à 10 jours ouvrés selon la surface et les travaux de carrelage. Le planning exact est indiqué sur le devis.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div class="wrap contact-grid">
+  <section id="zone" aria-labelledby="t-zone">
+    <div class="wrap zgrid">
       <div>
-        <div class="section-head" style="margin-bottom:1.8rem">
-          <span class="kicker">Contact</span>
-          <h2>Parlez-nous de votre projet</h2>
-          <p>Réponse sous 24 h pour un devis. Pour une urgence, appelez directement.</p>
-        </div>
-        <div class="info-block">
-          <div class="info">
-            <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
-            <div><b>Téléphone</b><a class="big" href="tel:+33639981234">06 39 98 12 34</a></div>
-          </div>
-          <div class="info">
-            <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-            <div><b>E-mail</b><a href="mailto:contact@plomberie-ehn.example">contact@plomberie-ehn.example</a></div>
-          </div>
-          <div class="info">
-            <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <div><b>Horaires</b><span>Lun – ven : 7 h 30 – 18 h 30<br>Sam : 8 h – 12 h · Urgences 7 j/7</span></div>
-          </div>
-          <div class="info">
-            <span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e4702a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-            <div><b>Atelier</b><span>Obernai (67210)</span></div>
-          </div>
-        </div>
+        <h2 id="t-zone">Nous intervenons dans un rayon de 25 km autour d'Obernai</h2>
+        <p class="lead">Déplacement inclus jusqu'à 15 km. Au-delà, un supplément est indiqué dans le tableau des tarifs.</p>
+        <ul class="towns" id="towns"></ul>
+      </div>
+      <svg class="map" viewBox="0 0 400 340" role="img" aria-label="Carte simplifiée de la zone d'intervention autour d'Obernai">
+        <circle cx="210" cy="180" r="150" fill="#dbe5ff"/>
+        <circle cx="210" cy="180" r="90" fill="#c3d3ff"/>
+        <path d="M30 60 C120 110 160 150 210 180 S330 260 380 300" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g id="pins"></g>
+        <text x="210" y="326" text-anchor="middle" font-family="Inter,Arial" font-size="12" fill="#4a5568">Cercle foncé : 15 km · cercle clair : 25 km</text>
+      </svg>
+    </div>
+  </section>
+
+  <section style="padding-top:0" aria-labelledby="t-steps">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="t-steps">Comment se passe une intervention</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Vous appelez</h3><p>Décrivez le problème, envoyez une photo par SMS si vous pouvez.</p></li>
+        <li><h3>Prix annoncé</h3><p>Déplacement et fourchette de prix donnés avant de venir.</p></li>
+        <li><h3>Réparation</h3><p>Diagnostic, prix exact validé avec vous, puis intervention.</p></li>
+        <li><h3>Facture claire</h3><p>Pièces et main-d'œuvre détaillées, paiement par carte ou virement.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="reviews" aria-labelledby="t-avis">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="t-avis">Les avis Google de vos clients, affichés ici</h2>
+        <p class="lead">Sur le site réel, cette section reprend automatiquement les derniers avis publiés sur la fiche Google de l'entreprise.</p>
+      </div>
+      <div class="slot" aria-hidden="true">
+        <div><i></i><i></i><i></i><i></i><span>Avis Google</span></div>
+        <div><i></i><i></i><i></i><i></i><span>Avis Google</span></div>
+        <div><i></i><i></i><i></i><i></i><span>Avis Google</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="t-faq">
+    <div class="wrap fgrid">
+      <div>
+        <h2 id="t-faq">Les questions qu'on nous pose souvent</h2>
+        <p class="lead">Une autre question ? Appelez-nous, c'est plus rapide.</p>
+      </div>
+      <div id="faqs"></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="t-contact">
+    <div class="wrap cgrid">
+      <div>
+        <h2 id="t-contact">Demandez votre devis gratuit</h2>
+        <p class="lead">Réponse sous 24 h ouvrées. Pour une urgence, appelez directement.</p>
+        <ul class="info">
+          <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d92d27" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+            <div><b>Téléphone</b><a class="big" href="tel:+33639981234">06 39 98 12 34</a></div></li>
+          <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1546c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div><b>Horaires</b><span>Lundi au vendredi : 7 h 30 – 18 h 30<br>Samedi : 8 h – 12 h<br>Urgences : 7 j/7, 7 h – 22 h</span></div></li>
+          <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1546c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <div><b>E-mail</b><a href="mailto:contact@plomberie-ehn.example">contact@plomberie-ehn.example</a></div></li>
+          <li><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1546c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div><b>Atelier</b><span>67210 Obernai (sur rendez-vous)</span></div></li>
+        </ul>
       </div>
 
       <form id="devis" novalidate>
         <div class="row">
-          <label>Nom<input name="nom" autocomplete="name" required></label>
-          <label>Téléphone<input name="tel" type="tel" autocomplete="tel" required></label>
+          <label for="f-nom">Nom <em>*</em><input id="f-nom" name="nom" autocomplete="name" required></label>
+          <label for="f-tel">Téléphone <em>*</em><input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
         </div>
         <div class="row">
-          <label>Commune
-            <select name="commune">
-              <option>Obernai</option><option>Rosheim</option><option>Molsheim</option><option>Barr</option><option>Autre commune</option>
-            </select>
+          <label for="f-com">Commune
+            <select id="f-com" name="commune"></select>
           </label>
-          <label>Type de demande
-            <select name="type">
-              <option>Dépannage / fuite</option><option>Salle de bain</option><option>Chauffe-eau</option><option>Chauffage</option><option>Autre</option>
+          <label for="f-type">Type de demande
+            <select id="f-type" name="type">
+              <option>Fuite ou dépannage</option><option>Chauffe-eau</option><option>Chauffage</option><option>Salle de bain</option><option>Autre</option>
             </select>
           </label>
         </div>
-        <label>Votre message<textarea name="message" placeholder="Décrivez le problème ou le projet en quelques mots…"></textarea></label>
-        <button class="btn btn-accent" type="submit">Envoyer ma demande</button>
-        <p class="form-ok" id="form-ok" role="status">Merci ! Sur le vrai site, cette demande serait envoyée à l'artisan par e-mail et SMS.</p>
-        <p class="form-note">Site de démonstration : aucune donnée n'est envoyée ni enregistrée.</p>
+        <label for="f-msg">Votre demande<textarea id="f-msg" name="message" placeholder="Ex. : remplacer une baignoire par une douche, salle de bain de 6 m² à l'étage."></textarea></label>
+        <p class="err" id="err" role="alert">Merci d'indiquer votre nom et un numéro de téléphone.</p>
+        <button class="btn btn-blue" type="submit">Envoyer ma demande de devis</button>
+        <p class="ok" id="ok" role="status">Demande prête. Sur le site réel, elle serait envoyée à l'artisan par e-mail et SMS.</p>
+        <p class="small">Site de démonstration : aucune donnée n'est envoyée ni enregistrée. Champs marqués * obligatoires.</p>
       </form>
     </div>
   </section>
 </main>
 
-<footer class="site-footer">
+<footer>
   <div class="wrap">
-    <div class="foot-grid">
+    <div class="foot">
       <div>
         <h4>Plomberie de l'Ehn</h4>
-        <p>Plombier chauffagiste à Obernai. Dépannage, salle de bain, chauffe-eau et chauffage pour les particuliers du piémont des Vosges.</p>
+        <p>Plombier chauffagiste à Obernai. Dépannage, chauffe-eau, chauffage et salle de bain pour les particuliers du piémont des Vosges.</p>
       </div>
-      <div>
-        <h4>Services</h4>
-        <ul>
-          <li><a href="#services">Dépannage et fuites</a></li>
-          <li><a href="#services">Salle de bain</a></li>
-          <li><a href="#services">Chauffe-eau</a></li>
-          <li><a href="#services">Chauffage</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Infos</h4>
-        <ul>
-          <li><a href="#zone">Zone d'intervention</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="#contact">Demande de devis</a></li>
-          <li><a href="#">Mentions légales</a></li>
-        </ul>
-      </div>
+      <div><h4>Services</h4><ul><li><a href="#services">Dépannage et fuites</a></li><li><a href="#services">Chauffe-eau</a></li><li><a href="#services">Chauffage</a></li><li><a href="#services">Salle de bain</a></li></ul></div>
+      <div><h4>Pratique</h4><ul><li><a href="#tarifs">Tarifs</a></li><li><a href="#zone">Zone d'intervention</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact">Devis gratuit</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="tel:+33639981234">06 39 98 12 34</a></li><li>67210 Obernai</li><li>Lun – sam</li></ul></div>
     </div>
-    <div class="foot-bottom">
-      <span>© 2026 Plomberie de l'Ehn</span>
-      <span class="demo-note">Site de démonstration · entreprise, avis et coordonnées fictifs</span>
+    <div class="legal">
+      <span>© 2026 Plomberie de l'Ehn · Mentions légales · Politique de confidentialité</span>
+      <span class="demo">Site de démonstration : entreprise, coordonnées et tarifs fictifs</span>
     </div>
   </div>
 </footer>
 
-<a class="btn btn-accent call-fab" href="tel:+33639981234">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-  Appeler · 06 39 98 12 34
-</a>
+<a class="btn btn-red fab" href="tel:+33639981234">Appeler · 06 39 98 12 34</a>
 
 <script>
-  document.getElementById('devis').addEventListener('submit', function (e) {
+{
+  const icons = {
+    leak: '<path d="M12 3c3 3.6 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 6.6 12 3z"/><path d="M4 20h16"/>',
+    tank: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M12 13v4"/>',
+    heat: '<path d="M8 3c0 3 3 3 3 6s-3 3-3 6M14 3c0 3 3 3 3 6s-3 3-3 6"/><path d="M4 21h16"/>',
+    bath: '<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/>'
+  };
+  const services = [
+    { i: 'leak', t: 'Dépannage et fuites', d: 'On localise la panne et on répare, souvent dès le premier passage.', l: ['Fuites et dégâts des eaux', 'WC et canalisations bouchés', 'Robinets et chasses d\'eau'], p: '89 €', u: 'déplacement + 30 min' },
+    { i: 'tank', t: 'Chauffe-eau', d: 'Réparation ou remplacement, avec reprise et recyclage de l\'ancien appareil.', l: ['Ballon électrique', 'Chauffe-eau thermodynamique', 'Détartrage'], p: '690 €', u: 'ballon 200 L posé' },
+    { i: 'heat', t: 'Chauffage', d: 'Entretien annuel, dépannage et remplacement de votre système de chauffage.', l: ['Entretien de chaudière gaz', 'Pompe à chaleur', 'Désembouage de radiateurs'], p: '120 €', u: 'entretien chaudière' },
+    { i: 'bath', t: 'Salle de bain', d: 'Rénovation complète ou partielle, de la plomberie à la pose des équipements.', l: ['Douche à l\'italienne', 'WC suspendu', 'Salle de bain adaptée aux seniors'], p: '3 900 €', u: 'douche à l\'italienne' }
+  ];
+  const ico = (k, c) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
+  document.getElementById('svc').innerHTML = services.map(s => `
+    <article class="card">
+      <span class="ico">${ico(s.i, '#1546c7')}</span>
+      <h3>${s.t}</h3><p>${s.d}</p>
+      <ul>${s.l.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="from">À partir de <b>${s.p}</b><br>${s.u}</p>
+    </article>`).join('');
+
+  const prices = [
+    ['Déplacement et diagnostic, jusqu\'à 15 km', '59 €'],
+    ['Supplément de 15 à 25 km', '+ 20 €'],
+    ['Main-d\'œuvre, par heure', '60 €'],
+    ['Débouchage simple (WC, évier)', 'dès 89 €'],
+    ['Majoration soir après 19 h et samedi après-midi', '+ 30 %'],
+    ['Majoration dimanche et jours fériés', '+ 50 %'],
+    ['Devis pour travaux', 'Gratuit']
+  ];
+  document.getElementById('ptable').innerHTML = prices.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+  const towns = [
+    ['Obernai', 0, 210, 180], ['Bernardswiller', 3, 175, 168], ['Niedernai', 4, 240, 205], ['Bischoffsheim', 5, 205, 140],
+    ['Boersch', 6, 160, 145], ['Rosheim', 7, 180, 115], ['Krautergersheim', 7, 265, 170], ['Barr', 8, 175, 235],
+    ['Ottrott', 6, 140, 175], ['Goxwiller', 5, 200, 225], ['Molsheim', 15, 175, 65], ['Erstein', 17, 330, 215]
+  ];
+  document.getElementById('towns').innerHTML = towns.map(t => `<li>${t[0]}<span>${t[1] ? t[1] + ' km' : 'Atelier'}</span></li>`).join('');
+  document.getElementById('pins').innerHTML = towns.map(t => t[1] === 0
+    ? `<circle cx="${t[2]}" cy="${t[3]}" r="9" fill="#d92d27" stroke="#fff" stroke-width="3"/><text x="${t[2] + 14}" y="${t[3] + 5}" font-family="Archivo,Arial" font-weight="800" font-size="15" fill="#121826">Obernai</text>`
+    : `<circle cx="${t[2]}" cy="${t[3]}" r="5" fill="#1546c7"/>${['Rosheim','Molsheim','Barr','Erstein'].includes(t[0]) ? `<text x="${t[2] + 9}" y="${t[3] + 4}" font-family="Inter,Arial" font-size="12" fill="#121826">${t[0]}</text>` : ''}`).join('');
+  document.getElementById('f-com').innerHTML = towns.map(t => `<option>${t[0]}</option>`).join('') + '<option>Autre commune</option>';
+
+  const faqs = [
+    ['Combien coûte un dépannage ?', 'Le déplacement et le diagnostic coûtent 59 € jusqu\'à 15 km. La réparation est facturée 60 € de l\'heure plus les pièces, et le prix exact vous est annoncé avant de commencer.'],
+    ['Intervenez-vous le soir et le week-end ?', 'Oui, pour les urgences, 7 jours sur 7 de 7 h à 22 h. Une majoration s\'applique (voir le tableau des tarifs) et elle vous est annoncée au téléphone.'],
+    ['Que faire en attendant votre arrivée en cas de fuite ?', 'Fermez le robinet d\'arrivée d\'eau, en général près du compteur. Si l\'eau approche d\'une prise ou d\'un appareil électrique, coupez aussi le courant au disjoncteur.'],
+    ['Puis-je avoir des aides pour changer mon chauffage ?', 'Selon vos revenus, des aides de l\'État comme MaPrimeRénov\' peuvent financer une partie d\'une pompe à chaleur ou d\'un chauffe-eau thermodynamique, à condition de passer par un artisan certifié RGE. Nous vous indiquons au devis si vos travaux sont concernés.'],
+    ['Combien de temps dure une rénovation de salle de bain ?', 'Comptez en général 5 à 10 jours ouvrés selon la surface et le carrelage. La durée et la date de début sont indiquées sur le devis.'],
+    ['Quels moyens de paiement acceptez-vous ?', 'Carte bancaire, virement et chèque. Pour les travaux de plus de 1 500 €, un acompte de 30 % est demandé à la signature du devis.']
+  ];
+  document.getElementById('faqs').innerHTML = faqs.map((f, n) => `<details${n ? '' : ' open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+
+  const form = document.getElementById('devis');
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    document.getElementById('form-ok').style.display = 'block';
-    this.querySelector('button').disabled = true;
+    const okFields = form.nom.value.trim() && form.tel.value.trim();
+    document.getElementById('err').style.display = okFields ? 'none' : 'block';
+    if (!okFields) { (form.nom.value.trim() ? form.tel : form.nom).focus(); return; }
+    document.getElementById('ok').style.display = 'block';
+    form.querySelector('button').disabled = true;
   });
+}
 </script>
 </body>
 </html>
