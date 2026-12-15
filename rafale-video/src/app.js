@@ -82,7 +82,7 @@ function slam(html, o) {
     const s = lerp(o.from ?? 1.45, 1, a) * (1 + 0.035 * beatPulse(t, 12) * (t > o.tin + 0.1 ? 1 : 0));
     const sk = (1 - a) * (o.skew ?? -8);
     e.style.opacity = P(t, o.tin, 0.05) * (1 - out);
-    e.style.transform = `translate3d(0,${-out * 40}px,0) scale(${s.toFixed(4)}) skewX(${sk.toFixed(2)}deg)`;
+    e.style.transform = `translate(0,${-out * 40}px) scale(${s.toFixed(4)}) skewX(${sk.toFixed(2)}deg)`;
     e.style.filter = a < 0.6 ? `blur(${((1 - a) * 6).toFixed(1)}px)` : '';
   });
   return e;
@@ -588,8 +588,8 @@ kicker('Pourquoi la France fait<br>son avion seule ?', LX, 300, 0, B(8));
 slam('RAFALE', { x: LX, y: 440, size: 290, tin: B(1), tout: B(8) });
 bar(LX + 6, 720, 300, B(1) + 0.05, B(8));
 slam('Pensé.', { x: LX, y: 760, size: 120, tin: B(3), tout: B(8) });
-slam('Motorisé.', { x: LX, y: 870, size: 120, tin: B(5), tout: B(8) });
-slam('Équipé.', { x: LX, y: 980, size: 120, tin: B(7), tout: B(8) });
+slam('Motorisé.', { x: LX, y: 890, size: 120, tin: B(5), tout: B(8) });
+slam('Équipé.', { x: LX, y: 1020, size: 120, tin: B(7), tout: B(8) });
 slam('Par <span class="box">un seul</span><br>pays', { x: LX, y: 380, size: 190, tin: B(8.5), tout: B(10) });
 
 kicker('Le cœur', LX, 300, B(10), B(15));
@@ -767,7 +767,7 @@ function updateFx(t) {
   if (live(t) && t < BUILD) s += 0.012 * beatPulse(t, 10) + 0.02 * downPulse(t);
   s += 0.035 * buildPulse(t);
   for (const c of [...BIG_CUTS, FR_RED, B(38), B(108)]) if (t >= c && t < c + 0.3) { const k = Math.exp(-(t - c) * 14); s += 0.05 * k; sx += Math.sin(t * 190) * 14 * k; sy += Math.cos(t * 170) * 10 * k; }
-  $('#world').style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+  $('#world').style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) scale(${s.toFixed(4)})`;
   // white flashes: soft on map cuts, strongest reserved for the final hit
   let f = 0;
   if (mapOn(t)) for (const c of CUTS) if (t >= c && t < c + 0.25) f = Math.max(f, (BIG_CUTS.includes(c) ? 0.38 : 0.14) * Math.exp(-(t - c) * 16));

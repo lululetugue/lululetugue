@@ -28,7 +28,7 @@ svg.layer { overflow: visible; }
 
 /* text */
 .t { position: absolute; white-space: nowrap; }
-.slam { font-family: 'Anton', sans-serif; text-transform: uppercase; line-height: .9; letter-spacing: .005em; color: var(--ink); }
+.slam { font-family: 'Anton', sans-serif; text-transform: uppercase; line-height: .9; letter-spacing: .005em; color: var(--ink); } .slam { contain: paint; padding: .3em .06em .15em; margin: -.3em -.06em -.15em; }   /* isolates each title: avoids a Chromium compositing bug (black ghost box) */
 .slam .r, .r { color: var(--red); }
 .slam .box { background: var(--red); color: #fff; padding: 0 .12em; display: inline-block; line-height: 1.04; }
 .slam .wbox { background: #fff; color: #000; padding: 0 .12em; display: inline-block; line-height: 1.04; }
