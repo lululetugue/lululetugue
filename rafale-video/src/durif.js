@@ -108,9 +108,9 @@ function title(t0, t1, lines, o = {}) {
       const at = l.at ?? t0;
       const on = t >= at;
       l.e.style.visibility = on ? 'inherit' : 'hidden';
-      const a = eOutExpo(P(t, at, 0.2));
-      l.e.style.opacity = P(t, at, 0.05);
-      l.e.style.transform = `scale(${lerp(1.22, 1, a).toFixed(4)})`;
+      const a = eOutExpo(P(t, at, 0.11));
+      l.e.style.opacity = P(t, at, 0.03);
+      l.e.style.transform = `scale(${lerp(1.32, 1, a).toFixed(4)})`;
     }
     box.style.top = (cy - box.offsetHeight / 2) + 'px';
   });
@@ -133,10 +133,10 @@ function counter(t0, t1, o) {
     if (!vis) return;
     const st = o.steps.filter((s) => t >= s.at).pop() || o.steps[0];
     k.textContent = st.kick || ' '; lab.textContent = st.lab; sub.innerHTML = st.sub || '';
-    const v = Math.round(lerp(st.from, st.to, eOutCubic(P(t, st.at, st.dur || 0.6))));
+    const v = Math.round(lerp(st.from, st.to, eOutCubic(P(t, st.at, Math.min(0.35, st.dur || 0.35)))));
     n.textContent = (st.pre || '') + v.toLocaleString('fr-FR').replace(/\s/g, '\u202f') + (st.suf || '');
-    const a = eOutExpo(P(t, st.at, 0.2));
-    n.style.transform = `scale(${lerp(1.15, 1, a).toFixed(4)})`;
+    const a = eOutExpo(P(t, st.at, 0.12));
+    n.style.transform = `scale(${lerp(1.3, 1, a).toFixed(4)})`;
     c.style.top = ((o.y ?? 1160) - c.offsetHeight / 2) + 'px';
   });
 }
@@ -213,19 +213,26 @@ function seek(t) {
     if (!on) continue;
     const u = t - s.t0;
     if (s.kind === 'img') {
-      const sc = s.s0 + s.zoom * u + s.punch * Math.exp(-u * 14);
-      s.wrap.style.transform = `translate(${(s.ox + s.dx * u).toFixed(1)}px, ${(s.oy + s.dy * u).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      // re-cut on the music: every 2 beats after the shot starts, jump between a wide and a tight framing
+      const k = Math.floor(u / (2 * BT) + 1e-6), uk = u - k * 2 * BT;
+      const tight = k % 2 === 1, jx = tight ? (k % 4 === 1 ? 70 : -70) : 0;
+      const sc = s.s0 * (tight ? 1.16 : 1) + s.zoom * u + (k ? 0.07 : s.punch) * Math.exp(-uk * 16);
+      s.wrap.style.transform = `translate(${(s.ox * (tight ? 1.16 : 1) + jx + s.dx * u).toFixed(1)}px, ${(s.oy + s.dy * u).toFixed(1)}px) scale(${sc.toFixed(4)})`;
     } else if (s.kind === 'card') {
       s.im.style.transform = `scale(${(1.0 + 0.03 * u + 0.06 * Math.exp(-u * 14)).toFixed(4)})`;
-      const a = eOutExpo(P(t, s.t0, 0.18));
-      s.n.style.transform = `scale(${lerp(1.2, 1, a).toFixed(4)})`;
+      const a = eOutExpo(P(t, s.t0, 0.11));
+      s.n.style.transform = `scale(${lerp(1.3, 1, a).toFixed(4)})`;
       s.ch.style.opacity = P(t, s.t0 + 0.12, 0.1);
       if (s.upd) s.upd(s, t);
     } else if (s.kind === 'clip') {
       const f = Math.min(s.n, Math.max(1, Math.floor((t - s.start) * 30) + 1));
       const src = FRAMES + s.id + '/' + String(f).padStart(4, '0') + '.jpg';
       if (s.fg.getAttribute('src') !== src) { s.fg.src = src; s.bg.src = src; wait = Promise.all([s.fg.decode(), s.bg.decode()]).catch(() => null); }
-      s.fg.style.transform = `scale(${(1.0 + 0.012 * u + 0.05 * Math.exp(-u * 14)).toFixed(4)})`;
+      const subs = L[s.id].clip.subs, us = t - s.start;
+      let ci = 0; subs.forEach((x, i) => { if (us >= x[0] - 0.02) ci = i; });
+      const cu = Math.max(0, us - subs[ci][0]);
+      const z = [1.0, 1.2, 1.08, 1.3][ci % 4];
+      s.fg.style.transform = `scale(${(z + 0.02 * u + 0.06 * Math.exp(-(ci ? cu : u) * 16)).toFixed(4)})`;
     } else if (s.kind === 'doc') {
       if (s.upd) s.upd(s, t);
     } else if (s.kind === 'end') {
@@ -234,6 +241,12 @@ function seek(t) {
     }
   }
   for (const f of items) f(t);
+  let bump = 0;
+  if (t >= B(1) && t < FINAL) {
+    const i = Math.floor((t - PH) / BT + 1e-6), db = t - B(i);
+    bump = ((i - TL.down) % 4 === 0 ? 0.03 : 0.014) * Math.exp(-db * 14);
+  }
+  $('#world').style.transform = bump ? `scale(${(1 + bump).toFixed(4)})` : '';
   let fl = 0;
   for (const c of BIG) if (t >= c && t < c + 0.3) fl = Math.max(fl, (c === FINAL ? 0.9 : 0.35) * Math.exp(-(t - c) * 12));
   $('#flash').style.opacity = fl.toFixed(3);
