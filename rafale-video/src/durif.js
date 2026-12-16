@@ -66,7 +66,7 @@ function clipShot(id, o = {}) {
   const bg = document.createElement('img'); bg.className = 'blur'; w.appendChild(bg);
   const fg = document.createElement('img'); fg.className = 'fg'; w.appendChild(fg);
   const first = FRAMES + id + '/0001.jpg'; bg.src = fg.src = first; imgs.push(fg);
-  const n = Math.round(ln.dur * 30);
+  const n = Math.round((ln.dur + 1.0) * 30);   // clipcut.py keeps 1 s of picture after the words
   const s = { t0: o.t0 ?? ln.cut, wrap: w, kind: 'clip', id, start: ln.start, n, bg, fg, credit: 'SOURCE : ' + c.source };
   shots.push(s);
   // subtitles (black boxes, key words in red)
@@ -216,10 +216,13 @@ function seek(t) {
       // re-cut on the music: every 2 beats after the shot starts, jump between a wide and a tight framing
       const k = Math.floor(u / (2 * BT) + 1e-6), uk = u - k * 2 * BT;
       const tight = k % 2 === 1, jx = tight ? (k % 4 === 1 ? 70 : -70) : 0;
-      const sc = s.s0 * (tight ? 1.16 : 1) + s.zoom * u + (k ? 0.07 : s.punch) * Math.exp(-uk * 16);
-      s.wrap.style.transform = `translate(${(s.ox * (tight ? 1.16 : 1) + jx + s.dx * u).toFixed(1)}px, ${(s.oy + s.dy * u).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      const sc = s.s0 * (tight ? 1.16 : 1) + Math.max(0.09, s.zoom * 2) * u + (k ? 0.07 : s.punch) * Math.exp(-uk * 16);
+      const ddx = (s.dx >= 0 ? 1 : -1) * Math.max(40, Math.abs(s.dx) * 3), ddy = s.dy * 3;
+      s.wrap.style.transform = `translate(${(s.ox * (tight ? 1.16 : 1) + jx + ddx * u).toFixed(1)}px, ${(s.oy + ddy * u).toFixed(1)}px) scale(${sc.toFixed(4)})`;
     } else if (s.kind === 'card') {
-      s.im.style.transform = `scale(${(1.0 + 0.03 * u + 0.06 * Math.exp(-u * 14)).toFixed(4)})`;
+      const k = Math.floor(u / (2 * BT) + 1e-6), uk = u - k * 2 * BT;   // red cards re-cut on the music too
+      s.im.style.transform = `translate(${(k % 2 ? -60 : 40) + 30 * u}px, 0) scale(${((k % 2 ? 1.18 : 1.0) + 0.1 * u + 0.07 * Math.exp(-uk * 16)).toFixed(4)})`;
+      s.n.style.letterSpacing = (0.01 * u).toFixed(3) + 'em';
       const a = eOutExpo(P(t, s.t0, 0.11));
       s.n.style.transform = `scale(${lerp(1.3, 1, a).toFixed(4)})`;
       s.ch.style.opacity = P(t, s.t0 + 0.12, 0.1);
@@ -232,12 +235,12 @@ function seek(t) {
       let ci = 0; subs.forEach((x, i) => { if (us >= x[0] - 0.02) ci = i; });
       const cu = Math.max(0, us - subs[ci][0]);
       const z = [1.0, 1.2, 1.08, 1.3][ci % 4];
-      s.fg.style.transform = `scale(${(z + 0.02 * u + 0.06 * Math.exp(-(ci ? cu : u) * 16)).toFixed(4)})`;
+      s.fg.style.transform = `translate(${(ci % 2 ? -1 : 1) * 14 * cu}px, 0) scale(${(z + 0.05 * u + 0.06 * Math.exp(-(ci ? cu : u) * 16)).toFixed(4)})`;
     } else if (s.kind === 'doc') {
       if (s.upd) s.upd(s, t);
     } else if (s.kind === 'end') {
       const a = eOutExpo(P(t, s.t0, 0.25));
-      s.wrap.firstChild.style.transform = `scale(${lerp(1.3, 1, a).toFixed(4)})`;
+      s.wrap.firstChild.style.transform = `scale(${(lerp(1.3, 1, a) + 0.12 * u).toFixed(4)})`;
     }
   }
   for (const f of items) f(t);
