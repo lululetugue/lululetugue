@@ -9,3 +9,10 @@
 .title .ln, .counter .num { text-shadow: 0 4px 40px rgba(0,0,0,.75); }
 .counter .kick, .counter .lab, .counter .sub, .title .k { text-shadow: 0 2px 16px rgba(0,0,0,.9); }
 .counter .kick { display: inline-block; color: #fff; background: var(--red); padding: 8px 18px 5px; text-shadow: none; }
+/* interview clips: 4:5 window (1080x1350) over a blurred, darkened copy of the same frame */
+.clipbg { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: #000; }
+.clipbg .blur { position: absolute; left: -120px; top: -120px; width: 1320px; height: 2160px; object-fit: cover; filter: blur(36px) brightness(.38) saturate(.6); }
+.clipbg .fg { position: absolute; left: 0; top: 250px; width: 1080px; height: 1350px; object-fit: cover; filter: saturate(.8) contrast(1.06); transform-origin: 50% 40%; }
+.csub { position: absolute; left: 60px; right: 60px; top: 1380px; text-align: center; visibility: hidden; }
+.csub span { display: inline; background: #0b0b0b; color: #fff; font-weight: 800; font-size: 54px; line-height: 1.5; letter-spacing: .02em; padding: 6px 18px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.csub b { color: var(--red); font-weight: 800; }

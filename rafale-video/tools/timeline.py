@@ -50,6 +50,8 @@ for line in lines:
         cuts.append(round(beat(i), 3))
     out[line["id"]] = {"start": round(start, 3), "dur": d, "end": round(start + d, 3), "beat": i, "cut": round(beat(i), 3),
                        "marks": {k: round(start + v, 3) for k, v in line["marks"].items()}}
+    if "clip" in line:              # an interview clip: its subtitles and source go to the page
+        out[line["id"]]["clip"] = {k: line["clip"][k] for k in ("source", "subs")}
     t = start + d
 assert t < FINAL_HIT - 0.12, f"voice ends at {t:.2f}s, after the final hit"
 tl = {"lines": out, "total": TOTAL, "voiceEnd": round(t, 3), "beat": BEAT, "phase": PHASE, "down": DOWN,

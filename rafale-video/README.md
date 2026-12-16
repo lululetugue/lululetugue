@@ -142,6 +142,7 @@ Photos libres de Wikimedia Commons (lieux de l'histoire, aucune image de la pers
 ```
 PROJ=durif python tools/tts.py <voices>/fr_FR-tom-medium.onnx 0.85   # durif/audio/vo_*.wav
 PROJ=durif python tools/timeline.py                                  # durif/audio/timeline.json + durif/timeline.js
+PROJ=durif python tools/clipcut.py <vidéos sources>                    # extraits : durif/clips/*.mp4 + son + images
 PAGE=durif.html OUT=video_durif.mp4 node tools/render.mjs 3 30
 PROJ=durif tools/mux.sh out/video_durif.mp4 out/durif.mp4
 ```

@@ -22,7 +22,7 @@ out.mkdir(exist_ok=True)
 vo = out / "vo.json"
 durations = json.loads(vo.read_text()) if ONLY and vo.exists() else {}
 for line in lines:
-    if ONLY and line["id"] not in ONLY:
+    if (ONLY and line["id"] not in ONLY) or "clip" in line:   # clips: tools/clipcut.py
         continue
     path = out / f"vo_{line['id']}.wav"
     with wave.open(str(path), "wb") as w:

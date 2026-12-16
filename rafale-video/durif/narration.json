@@ -1,21 +1,34 @@
 [
  {
-  "id": "intro",
+  "id": "moi",
   "section": true,
-  "text": "Il se fait appeler le Christ cosmique.",
-  "marks": {
-   "christ": 0.94
-  }
- },
- {
-  "id": "nom",
-  "section": false,
-  "text": "Son nom : Sylvain Durif.",
-  "say": "Son nom : Sylvain Durif.",
-  "marks": {
-   "sylvain": 0.46,
-   "durif": 1.3
-  }
+  "text": "Je suis Sylvain Pierre Durif, le Grand Monarque, le Christ cosmique, le Messie.",
+  "clip": {
+   "src": "dm_x54myd5.mp4",
+   "from": 3.55,
+   "to": 7.25,
+   "crop": "576:720:392:0",
+   "source": "VIDÉO DE SYLVAIN DURIF · 2016",
+   "subs": [
+    [
+     0.05,
+     "JE SUIS SYLVAIN PIERRE DURIF,"
+    ],
+    [
+     1.45,
+     "LE GRAND MONARQUE,"
+    ],
+    [
+     2.19,
+     "LE CHRIST COSMIQUE,"
+    ],
+    [
+     3.05,
+     "LE <b>MESSIE.</b>"
+    ]
+   ]
+  },
+  "marks": {}
  },
  {
   "id": "bugarach",
@@ -29,44 +42,58 @@
   }
  },
  {
-  "id": "christ",
-  "section": false,
-  "text": "Lui s'y présente en Christ cosmique.",
-  "marks": {
-   "christ": 1.0
-  }
- },
- {
-  "id": "titres",
+  "id": "vaisseaux",
   "section": true,
-  "text": "Depuis, il se dit aussi Grand Monarque, Messie, roi… et pape.",
-  "say": "Depuis, il se dit aussi Grand Monarque, Messie, roi, et pape.",
-  "marks": {
-   "monarque": 1.44,
-   "messie": 2.34,
-   "roi": 3.04,
-   "pape": 3.72
-  }
+  "text": "Des vaisseaux de lumière dorée, de 300 mètres de diamètre… ce sont les vaisseaux de la Vierge Marie.",
+  "clip": {
+   "src": "dm_x36ern6.mp4",
+   "from": 52.8,
+   "to": 58.25,
+   "crop": "288:360:60:0",
+   "source": "RTL-TVI · BUGARACH, DÉCEMBRE 2012",
+   "subs": [
+    [
+     0.06,
+     "DES VAISSEAUX DE LUMIÈRE DORÉE"
+    ],
+    [
+     2.48,
+     "DE 300 MÈTRES DE DIAMÈTRE"
+    ],
+    [
+     3.92,
+     "CE SONT LES VAISSEAUX"
+    ],
+    [
+     4.76,
+     "DE LA <b>VIERGE MARIE</b>"
+    ]
+   ]
+  },
+  "marks": {}
  },
  {
-  "id": "aldebaran",
-  "section": true,
-  "text": "Il raconte avoir été enlevé enfant par un vaisseau de la Vierge Marie. Direction : Aldébaran.",
-  "marks": {
-   "enleve": 1.3,
-   "vierge": 3.0,
-   "direction": 4.1,
-   "alde": 4.7
-  }
- },
- {
-  "id": "vues",
+  "id": "cataclysme",
   "section": false,
-  "text": "Sa vidéo : plus de 4 millions de vues.",
-  "say": "Sa vidéo : plus de quatre millions de vues.",
-  "marks": {
-   "quatre": 1.24
-  }
+  "text": "Il y aura zéro cataclysme, ça je peux vous le garantir.",
+  "clip": {
+   "src": "dm_x36ern6.mp4",
+   "from": 78.75,
+   "to": 81.35,
+   "crop": "288:360:316:0",
+   "source": "REPORTAGE TV · BUGARACH, DÉCEMBRE 2012",
+   "subs": [
+    [
+     0.07,
+     "IL Y AURA <b>ZÉRO CATACLYSME</b>"
+    ],
+    [
+     1.65,
+     "ÇA JE PEUX VOUS LE GARANTIR"
+    ]
+   ]
+  },
+  "marks": {}
  },
  {
   "id": "arques",
@@ -81,13 +108,51 @@
  {
   "id": "pres",
   "section": true,
-  "text": "2017. Il vise l'Élysée. Parrainages : 0 sur 500.",
-  "say": "Deux mille dix-sept. Il vise l'Élysée. Parrainages : zéro sur cinq cents.",
+  "text": "2017. Il vise l'Élysée.",
+  "say": "Deux mille dix-sept. Il vise l'Élysée.",
   "marks": {
-   "vise": 1.4,
-   "parrainages": 2.58,
-   "zero": 3.22,
-   "cinq": 4.0
+   "vise": 1.3
+  }
+ },
+ {
+  "id": "c2017",
+  "section": false,
+  "text": "Je vous annonce à tous et à toutes ma candidature pour les élections présidentielles de 2017.",
+  "clip": {
+   "src": "dm_x54myd5.mp4",
+   "from": 8.0,
+   "to": 13.9,
+   "crop": "576:720:392:0",
+   "source": "VIDÉO DE SYLVAIN DURIF · 2016",
+   "subs": [
+    [
+     0.04,
+     "JE VOUS ANNONCE À TOUS ET À TOUTES"
+    ],
+    [
+     2.04,
+     "MA CANDIDATURE"
+    ],
+    [
+     2.94,
+     "POUR LES ÉLECTIONS PRÉSIDENTIELLES"
+    ],
+    [
+     5.06,
+     "DE <b>2017</b>"
+    ]
+   ]
+  },
+  "marks": {}
+ },
+ {
+  "id": "parrain",
+  "section": false,
+  "text": "Parrainages obtenus : 0 sur 500.",
+  "say": "Parrainages obtenus : zéro sur cinq cents.",
+  "marks": {
+   "zero": 0.88,
+   "cinq": 1.62
   }
  },
  {

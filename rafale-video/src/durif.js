@@ -58,6 +58,30 @@ function card(t0, img, name, chip, o = {}) {
   const s = { t0, wrap: c, kind: 'card', n, ch, im, upd: o.upd, credit: CREDIT[img] };
   shots.push(s); return s;
 }
+// interview clip: frames out/durif_frames/<id>/NNNN.jpg (tools/clipcut.py), 4:5 window on a blurred copy
+const FRAMES = params.get('frames') || '../out/durif_frames/';
+function clipShot(id) {
+  const ln = L[id], c = ln.clip;
+  const w = el('clipbg', '', $('#bg'));
+  const bg = document.createElement('img'); bg.className = 'blur'; w.appendChild(bg);
+  const fg = document.createElement('img'); fg.className = 'fg'; w.appendChild(fg);
+  const first = FRAMES + id + '/0001.jpg'; bg.src = fg.src = first; imgs.push(fg);
+  const n = Math.round(ln.dur * 30);
+  const s = { t0: ln.cut, wrap: w, kind: 'clip', id, start: ln.start, n, bg, fg, credit: 'SOURCE : ' + c.source };
+  shots.push(s);
+  // subtitles (black boxes, key words in red)
+  const sub = el('csub', '', $('#txt'));
+  add((t) => {
+    const on = t >= ln.cut && t < ln.end + 0.25 && (s === curShot);
+    sub.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) return;
+    const u = t - ln.start;
+    const ch = c.subs.filter((x) => u >= x[0] - 0.02).pop() || c.subs[0];
+    if (sub.dataset.k !== ch[1]) { sub.dataset.k = ch[1]; sub.innerHTML = '<span>' + ch[1] + '</span>'; }
+  });
+  return s;
+}
+let curShot = null;
 function docShot(t0, html, o = {}) {
   const bgd = el('docbg', '', $('#bg'));
   const d = el('doc', html, bgd);
@@ -119,77 +143,36 @@ function counter(t0, t1, o) {
 
 // ---------------------------------------------------------------- the cut
 const C = (id) => L[id].cut;
-// 00 · hook (before the first word)
+// 00 · hook (before his first word)
 plate(0, 'aldebaran', { zoom: 0.03, s0: 1.6, ox: 260, oy: 420 });
-title(0, C('intro'), [{ text: 'IL DIT ÊTRE', size: 200 }, { text: 'LE MESSIE', size: 260, cls: 'r' }]);
-// 01 · "Il se fait appeler le Christ cosmique."
-plate(C('intro'), 'aldebaran', { zoom: 0.05, s0: 1.8, ox: -300, oy: -380, punch: 0.08 });
-title(C('intro'), Q(M('intro', 'christ')), [{ text: 'IL SE FAIT', size: 210 }, { text: 'APPELER', size: 250 }]);
-title(Q(M('intro', 'christ')), C('nom'), [{ text: 'LE CHRIST', size: 250 }, { text: 'COSMIQUE', size: 270, cls: 'r' }]);
-// "Son nom : Sylvain Durif." -> red name card (no photograph of him: typographic card on his mountain)
-card(C('nom'), 'pic', 'SON NOM ?', 'NÉ EN 1969 À NANTUA (AIN)', { cover: true,
-  upd: (s, t) => {
-    const n = t >= Q(M('nom', 'durif')) ? 'SYLVAIN<br>DURIF' : t >= Q(M('nom', 'sylvain')) ? 'SYLVAIN' : 'SON NOM ?';
-    if (s.n.innerHTML !== n) s.n.innerHTML = n;
-    s.n.style.top = (n.includes('<br>') ? 960 : 1120) + 'px';
-    s.ch.style.top = (n.includes('<br>') ? 1440 : 1380) + 'px';
-    s.ch.style.visibility = n.includes('<br>') ? 'inherit' : 'hidden';
-    if (n.includes('<br>')) s.n.style.transform = `scale(${lerp(1.2, 1, eOutExpo(P(t, Q(M('nom', 'durif')), 0.18))).toFixed(4)})`;
-  } });
+title(0, C('moi'), [{ text: 'IL DIT ÊTRE', size: 200 }, { text: 'LE MESSIE', size: 260, cls: 'r' }]);
+// 01 · himself: "Je suis Sylvain Pierre Durif, le Grand Monarque, le Christ cosmique, le Messie."
+clipShot('moi');
 // 02 · Bugarach, December 2012
 plate(C('bugarach'), 'pic', { zoom: 0.04, s0: 1.35, ox: 200, oy: -150 });
 title(C('bugarach'), Q(M('bugarach', 'rumeur')), [{ text: 'DÉCEMBRE', cls: 'k', size: 44 }, { text: '2012', size: 380, cls: 'r' }]);
 title(Q(M('bugarach', 'rumeur')), Q(M('bugarach', 'bugarach')), [{ text: 'UNE RUMEUR', size: 250 }]);
 plate(Q(M('bugarach', 'bugarach')), 'pic', { zoom: 0.05, punch: 0.07 });
 title(Q(M('bugarach', 'bugarach')), Q(M('bugarach', 'fin') - 0.45), [{ text: 'VILLAGE DE L’AUDE', cls: 'k', size: 44 }, { text: 'BUGARACH', size: 280 }]);
-title(Q(M('bugarach', 'fin') - 0.45), C('christ'), [{ text: 'SURVIVRA À', size: 220 }, { text: 'LA FIN DU MONDE', size: 200, cls: 'r', at: Q(M('bugarach', 'fin')) }]);
-// "Lui s'y présente en Christ cosmique."
-card(C('christ'), 'aldebaran', 'LUI', 'SELON LUI', { cover: true, sub: 'PROPOS RAPPORTÉS PAR LE PARISIEN',
-  upd: (s, t) => {
-    const big = t >= Q(M('christ', 'christ'));
-    const n = big ? 'CHRIST<br>COSMIQUE' : 'LUI';
-    if (s.n.innerHTML !== n) s.n.innerHTML = n;
-    s.n.style.top = (big ? 960 : 1120) + 'px';
-    s.ch.style.top = '1440px';
-    s.ch.style.visibility = big ? 'inherit' : 'hidden';
-    s.wrap.querySelector('.sub2').style.top = '1515px';
-    s.wrap.querySelector('.sub2').style.visibility = big ? 'inherit' : 'hidden';
-    if (big) s.n.style.transform = `scale(${lerp(1.2, 1, eOutExpo(P(t, Q(M('christ', 'christ')), 0.18))).toFixed(4)})`;
-  } });
-// 03 · the titles he gives himself, one per cut
-plate(C('titres'), 'arques', { zoom: 0.04, s0: 1.3, ox: -200 });
-title(C('titres'), Q(M('titres', 'monarque')), [{ text: 'DEPUIS,', size: 200 }, { text: 'IL SE DIT AUSSI', size: 170 }]);
-[['monarque', 'pic', 'GRAND', 'MONARQUE'], ['messie', 'aldebaran', '', 'MESSIE'], ['roi', 'coq', '', 'ROI'], ['pape', 'pic', 'ET…', 'PAPE']]
-  .forEach(([k, img, a, b], i, arr) => {
-    const t0 = Q(M('titres', k)), t1 = i + 1 < arr.length ? Q(M('titres', arr[i + 1][0])) : C('aldebaran');
-    plate(t0, img, { zoom: 0.06, punch: 0.09, s0: 1.1 + 0.25 * (i % 2), ox: i % 2 ? -220 : 160 });
-    title(t0, t1, [...(a ? [{ text: a, size: 200 }] : []), { text: b, size: 320, cls: 'r' }]);
-  });
-// 04 · the abduction story, as he tells it
-plate(C('aldebaran'), 'aldebaran', { zoom: 0.05, s0: 2.0, ox: 420, oy: -520 });
-title(C('aldebaran'), Q(M('aldebaran', 'enleve')), [{ text: 'IL RACONTE', size: 260 }]);
-title(Q(M('aldebaran', 'enleve')), Q(M('aldebaran', 'vierge') - 0.5), [{ text: 'AVOIR ÉTÉ', size: 200 }, { text: 'ENLEVÉ ENFANT', size: 220, cls: 'r' }]);
-title(Q(M('aldebaran', 'vierge') - 0.5), Q(M('aldebaran', 'direction')), [{ text: 'PAR UN VAISSEAU', size: 190 }, { text: 'DE LA VIERGE MARIE', size: 190, cls: 'r', at: Q(M('aldebaran', 'vierge')) }]);
-plate(Q(M('aldebaran', 'direction')), 'aldebaran', { zoom: 0.08, punch: 0.1 });
-title(Q(M('aldebaran', 'direction')), C('vues'), [{ text: 'DIRECTION', cls: 'k', size: 44 }, { text: 'ALDÉBARAN', size: 290, cls: 'r', at: Q(M('aldebaran', 'alde')) },
-  { text: 'ÉTOILE À 65 ANNÉES-LUMIÈRE', cls: 'k', size: 34, at: Q(M('aldebaran', 'alde') + 0.4) }]);
-// "Sa vidéo : plus de 4 millions de vues."
-plate(C('vues'), 'aldebaran', { zoom: 0.03, s0: 1.3 });
-title(C('vues'), Q(M('vues', 'quatre')), [{ text: 'SA VIDÉO', size: 300 }]);
-counter(Q(M('vues', 'quatre')), C('arques'), { steps: [
-  { at: Q(M('vues', 'quatre')), from: 0, to: 4, dur: 0.5, kick: 'PLUS DE', lab: 'MILLIONS DE VUES', sub: 'SA VIDÉO LA PLUS VUE · YOUTUBE' }] });
-// 05 · municipal election, Arques 2014
+title(Q(M('bugarach', 'fin') - 0.45), C('vaisseaux'), [{ text: 'SURVIVRA À', size: 220 }, { text: 'LA FIN DU MONDE', size: 200, cls: 'r', at: Q(M('bugarach', 'fin')) }]);
+// 03 · in front of the TV cameras
+clipShot('vaisseaux');
+clipShot('cataclysme');
+// 04 · municipal election, Arques 2014
 plate(C('arques'), 'arques', { zoom: 0.04 });
 title(C('arques'), Q(M('arques', 'municipales')), [{ text: 'MARS', cls: 'k', size: 44 }, { text: '2014', size: 380, cls: 'r' }]);
 title(Q(M('arques', 'municipales')), Q(M('arques', 'sept')), [{ text: 'MUNICIPALES', size: 200 }, { text: 'ARQUES (AUDE)', size: 150 }]);
 counter(Q(M('arques', 'sept')), C('pres'), { steps: [{ at: Q(M('arques', 'sept')), from: 0, to: 7, dur: 0.4, kick: 'RÉSULTAT', lab: 'VOIX', sub: '5,03 % · DERNIÈRE PLACE' }] });
-// 06 · presidential election 2017
+// 05 · presidential election 2017: his own announcement
 plate(C('pres'), 'coq', { zoom: 0.04, s0: 1.25, oy: 120 });
 title(C('pres'), Q(M('pres', 'vise')), [{ text: 'PRÉSIDENTIELLE', cls: 'k', size: 44 }, { text: '2017', size: 380, cls: 'r' }]);
-title(Q(M('pres', 'vise')), Q(M('pres', 'parrainages')), [{ text: 'IL VISE', size: 240 }, { text: 'L’ÉLYSÉE', size: 300, cls: 'r' }]);
-counter(Q(M('pres', 'parrainages')), C('fort'), { steps: [
-  { at: Q(M('pres', 'parrainages')), from: 0, to: 0, dur: 0.1, kick: 'PARRAINAGES', lab: 'OBTENUS', sub: '' },
-  { at: Q(M('pres', 'cinq')), from: 0, to: 0, dur: 0.1, kick: 'PARRAINAGES', lab: 'SUR 500 NÉCESSAIRES', sub: 'PAS DE CANDIDATURE' }] });
+title(Q(M('pres', 'vise')), C('c2017'), [{ text: 'IL VISE', size: 240 }, { text: 'L’ÉLYSÉE', size: 300, cls: 'r' }]);
+clipShot('c2017');
+plate(C('parrain'), 'coq', { zoom: 0.06, s0: 1.5, oy: -200, punch: 0.08 });
+title(C('parrain'), Q(M('parrain', 'zero')), [{ text: 'PARRAINAGES', size: 230 }, { text: 'OBTENUS', size: 230 }]);
+counter(Q(M('parrain', 'zero')), C('fort'), { steps: [
+  { at: Q(M('parrain', 'zero')), from: 0, to: 0, dur: 0.1, kick: 'PARRAINAGES', lab: 'OBTENUS', sub: '' },
+  { at: Q(M('parrain', 'cinq')), from: 0, to: 0, dur: 0.1, kick: 'PARRAINAGES', lab: 'SUR 500 NÉCESSAIRES', sub: 'PAS DE CANDIDATURE' }] });
 // 07 · Fort Queyras, 2022
 plate(C('fort'), 'queyras', { zoom: 0.04 });
 title(C('fort'), Q(M('fort', 'fort')), [{ text: 'NOVEMBRE', cls: 'k', size: 44 }, { text: '2022', size: 380, cls: 'r' }]);
@@ -222,6 +205,8 @@ const BIG = [...TL.cuts, FINAL];
 function seek(t) {
   let cur = null;
   for (const s of shots) if (t >= s.t0) cur = s;
+  curShot = cur;
+  let wait = null;
   for (const s of shots) {
     const on = s === cur;
     s.wrap.style.visibility = on ? 'visible' : 'hidden';
@@ -236,6 +221,11 @@ function seek(t) {
       s.n.style.transform = `scale(${lerp(1.2, 1, a).toFixed(4)})`;
       s.ch.style.opacity = P(t, s.t0 + 0.12, 0.1);
       if (s.upd) s.upd(s, t);
+    } else if (s.kind === 'clip') {
+      const f = Math.min(s.n, Math.max(1, Math.floor((t - s.start) * 30) + 1));
+      const src = FRAMES + s.id + '/' + String(f).padStart(4, '0') + '.jpg';
+      if (s.fg.getAttribute('src') !== src) { s.fg.src = src; s.bg.src = src; wait = Promise.all([s.fg.decode(), s.bg.decode()]).catch(() => null); }
+      s.fg.style.transform = `scale(${(1.0 + 0.012 * u + 0.05 * Math.exp(-u * 14)).toFixed(4)})`;
     } else if (s.kind === 'doc') {
       if (s.upd) s.upd(s, t);
     } else if (s.kind === 'end') {
@@ -250,6 +240,7 @@ function seek(t) {
   $('#brand').style.visibility = t < FINAL ? 'visible' : 'hidden';
   const cr = cur && cur.credit && t < FINAL ? cur.credit : '';
   const crs = $('#credit span'); if (crs.textContent !== cr) crs.textContent = cr;
+  return wait;
 }
 
 window.seek = seek;
