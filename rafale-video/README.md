@@ -50,6 +50,23 @@ post-combustion retravaillées, niveaux de voix égalisés, mixage à −16 LUFS
 - **Grain supprimé.**
 - Voix : toujours Piper (`fr_FR-tom-medium`), aucune vraie voix humaine n'étant disponible ici.
 
+## Version « documentaire » (`out/rafale_doc.mp4`)
+
+Même concept, même voix, même grille rythmique (donc même musique à ajouter sur TikTok, à 0 s), nouveau style :
+photos plein cadre sombres et désaturées avec une lente poussée avant, une coupe par idée calée sur la croche la plus
+proche du mot prononcé, un gros titre condensé (Bebas Neue) par plan avec le mot clé en rouge, des cartons rouges
+« nom + étiquette » (Safran, Thales, MBDA, Eurofighter, Gripen), des compteurs (8 pays, ≈ 300 avions, 40 ans), des
+documents d'archives **illustratifs** (pas de vrais documents) et un défilé stroboscopique des photos sur la montée finale.
+
+Les « photos » sont des rendus Blender du même modèle (`tools/blender/doc_plates.py`) : hangar de nuit avec train
+d'atterrissage, piste, gros plans, vol au-dessus des nuages, des montagnes, de la mer et du désert, drapeaux en tissu.
+
+```bash
+python tools/blender/doc_plates.py --samples 32 --scale 1.1      # -> out/doc/*.jpg, out/doc/c_*.png (~45 min sur 4 cœurs)
+PAGE=doc.html OUT=video_doc.mp4 node tools/render.mjs 3 30         # -> out/video_doc.mp4 (muet)
+tools/mux.sh out/video_doc.mp4 out/rafale_doc.mp4                  # + voix, −16 LUFS
+```
+
 ## Fabrication
 
 Tout est généré par du code :
@@ -116,5 +133,5 @@ sous-ensembles ont pu contenir des composants soumis aux règles américaines (e
 - Voix : modèle Piper `fr_FR-tom-medium` (jeu de données sous licence AGPL-3.0 d'après la fiche du modèle).
 - Cartes : Natural Earth (domaine public), via `world-atlas` (ISC).
 - 3D : Blender / bpy (GPL), three.js (MIT). Modèle et marquages : créations originales (insignes fictifs « LD-01 »).
-- Polices : Anton, Inter, JetBrains Mono — SIL Open Font License 1.1.
+- Polices : Anton, Bebas Neue, Inter, JetBrains Mono — SIL Open Font License 1.1.
 - Musique : non incluse (ajoutée par l'auteur sur TikTok).
