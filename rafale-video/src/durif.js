@@ -60,19 +60,19 @@ function card(t0, img, name, chip, o = {}) {
 }
 // interview clip: frames out/durif_frames/<id>/NNNN.jpg (tools/clipcut.py), 4:5 window on a blurred copy
 const FRAMES = params.get('frames') || '../out/durif_frames/';
-function clipShot(id) {
+function clipShot(id, o = {}) {
   const ln = L[id], c = ln.clip;
   const w = el('clipbg', '', $('#bg'));
   const bg = document.createElement('img'); bg.className = 'blur'; w.appendChild(bg);
   const fg = document.createElement('img'); fg.className = 'fg'; w.appendChild(fg);
   const first = FRAMES + id + '/0001.jpg'; bg.src = fg.src = first; imgs.push(fg);
   const n = Math.round(ln.dur * 30);
-  const s = { t0: ln.cut, wrap: w, kind: 'clip', id, start: ln.start, n, bg, fg, credit: 'SOURCE : ' + c.source };
+  const s = { t0: o.t0 ?? ln.cut, wrap: w, kind: 'clip', id, start: ln.start, n, bg, fg, credit: 'SOURCE : ' + c.source };
   shots.push(s);
   // subtitles (black boxes, key words in red)
   const sub = el('csub', '', $('#txt'));
   add((t) => {
-    const on = t >= ln.cut && t < ln.end + 0.25 && (s === curShot);
+    const on = t >= s.t0 && t < ln.end + 0.25 && (s === curShot);
     sub.style.visibility = on ? 'visible' : 'hidden';
     if (!on) return;
     const u = t - ln.start;
@@ -97,7 +97,7 @@ function endShot(t0) {
 // ---------------------------------------------------------------- overlays
 // title: lines [{ text, at, cls, size }], centred block; shown from t0 to t1
 function title(t0, t1, lines, o = {}) {
-  const box = el('title', '', $('#txt'));
+  const box = el('title' + (o.cls ? ' ' + o.cls : ''), '', $('#txt'));
   const ls = lines.map((l) => { const e = el('ln ' + (l.cls || ''), l.text, box); e.style.fontSize = (l.size || 250) + 'px'; return { ...l, e }; });
   const cy = o.y ?? 1160;
   add((t) => {
@@ -143,11 +143,11 @@ function counter(t0, t1, o) {
 
 // ---------------------------------------------------------------- the cut
 const C = (id) => L[id].cut;
-// 00 · hook (before his first word)
-plate(0, 'aldebaran', { zoom: 0.03, s0: 1.6, ox: 260, oy: 420 });
-title(0, C('moi'), [{ text: 'IL DIT ÊTRE', size: 200 }, { text: 'LE MESSIE', size: 260, cls: 'r' }]);
-// 01 · himself: "Je suis Sylvain Pierre Durif, le Grand Monarque, le Christ cosmique, le Messie."
-clipShot('moi');
+// 00 · hook: his face from the very first frame, he speaks on the first beat; the headline says what's at stake
+clipShot('moi', { t0: 0 });
+const tCos = L.moi.start + 2.19;   // "...le Christ cosmique"
+title(0, C('bugarach'), [{ text: 'CET HOMME', size: 190, at: -0.2 }, { text: 'VEUT L’ÉLYSÉE', size: 200, cls: 'r', at: B(2) },
+  { text: '<span class="tag">CANDIDAT DÉCLARÉ · PRÉSIDENTIELLE 2027</span>', cls: 'k', size: 34, at: Q(tCos) }], { y: 470, cls: 'hook' });
 // 02 · Bugarach, December 2012
 plate(C('bugarach'), 'pic', { zoom: 0.04, s0: 1.35, ox: 200, oy: -150 });
 title(C('bugarach'), Q(M('bugarach', 'rumeur')), [{ text: 'DÉCEMBRE', cls: 'k', size: 44 }, { text: '2012', size: 380, cls: 'r' }]);

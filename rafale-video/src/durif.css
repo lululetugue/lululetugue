@@ -16,3 +16,8 @@
 .csub { position: absolute; left: 60px; right: 60px; top: 1380px; text-align: center; visibility: hidden; }
 .csub span { display: inline; background: #0b0b0b; color: #fff; font-weight: 800; font-size: 54px; line-height: 1.5; letter-spacing: .02em; padding: 6px 18px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .csub b { color: var(--red); font-weight: 800; }
+.title .tag { background: var(--red); color: #fff; padding: 6px 16px 4px; text-shadow: none; }
+/* hook headline: dark band behind it so the red reads on the face */
+.title.hook { z-index: 0; }
+.title.hook::before { content: ''; position: absolute; left: -60px; right: -60px; top: -330px; bottom: -110px; z-index: -1;
+  background: linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.7) 55%, rgba(0,0,0,0) 100%); }

@@ -1,11 +1,11 @@
 {
   "lines": {
     "moi": {
-      "start": 0.679,
+      "start": 0.265,
       "dur": 3.715,
-      "end": 4.394,
-      "beat": 1,
-      "cut": 0.619,
+      "end": 3.98,
+      "beat": 0,
+      "cut": 0.205,
       "marks": {},
       "clip": {
         "source": "VID\u00c9O DE SYLVAIN DURIF \u00b7 2016",
@@ -206,7 +206,7 @@
   "down": 1,
   "finalHit": 46.987,
   "cuts": [
-    0.619,
+    0.205,
     4.759,
     8.899,
     18.007,
