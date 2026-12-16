@@ -7,6 +7,7 @@ Writes out/voice.wav (48 kHz stereo, same length as the video)
 usage: python tools/voice.py <duration_seconds>
 """
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +16,9 @@ import numpy as np
 
 SR = 48000
 root = Path(__file__).resolve().parent.parent
-TL = json.loads((root / "audio" / "timeline.json").read_text())
+P = os.environ.get("PROJ")                      # PROJ=durif: another video
+proj = root / P if P else root
+TL = json.loads((proj / "audio" / "timeline.json").read_text())
 dur = float(sys.argv[1]) if len(sys.argv) > 1 else TL["total"]
 buf = np.zeros(int(dur * SR) + 1, dtype=np.float32)
 
@@ -27,14 +30,14 @@ def load(path):
 
 
 for k, line in TL["lines"].items():
-    x = load(root / "audio" / f"vo_{k}.wav")
+    x = load(proj / "audio" / f"vo_{k}.wav")
     act = x[np.abs(x) > 0.02]                       # same speech level for every line
     x = x * (0.12 / max(1e-6, float(np.sqrt(np.mean(act ** 2)))))
     i = int(round(line["start"] * SR))
     n = min(len(x), len(buf) - i)
     buf[i:i + n] += x[:n]
 
-out = root / "out" / "voice.wav"
+out = root / "out" / (f"{P}_voice.wav" if P else "voice.wav")
 raw = root / "out" / "voice_raw.f32"
 buf.tofile(raw)
 # voice chain: rumble cut, a little body and presence, gentle compression

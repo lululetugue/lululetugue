@@ -1,0 +1,134 @@
+[
+ {
+  "id": "intro",
+  "section": true,
+  "text": "Il se fait appeler le Christ cosmique.",
+  "marks": {
+   "christ": 0.94
+  }
+ },
+ {
+  "id": "nom",
+  "section": false,
+  "text": "Son nom : Sylvain Durif.",
+  "say": "Son nom : Sylvain Durif.",
+  "marks": {
+   "sylvain": 0.46,
+   "durif": 1.3
+  }
+ },
+ {
+  "id": "bugarach",
+  "section": true,
+  "text": "2012. Une rumeur dit que Bugarach survivra à la fin du monde.",
+  "say": "Deux mille douze. Une rumeur dit que Bugarache survivra à la fin du monde.",
+  "marks": {
+   "rumeur": 0.94,
+   "bugarach": 1.86,
+   "fin": 3.26
+  }
+ },
+ {
+  "id": "christ",
+  "section": false,
+  "text": "Lui s'y présente en Christ cosmique.",
+  "marks": {
+   "christ": 1.0
+  }
+ },
+ {
+  "id": "titres",
+  "section": true,
+  "text": "Depuis, il se dit aussi Grand Monarque, Messie, roi… et pape.",
+  "say": "Depuis, il se dit aussi Grand Monarque, Messie, roi, et pape.",
+  "marks": {
+   "monarque": 1.44,
+   "messie": 2.34,
+   "roi": 3.04,
+   "pape": 3.72
+  }
+ },
+ {
+  "id": "aldebaran",
+  "section": true,
+  "text": "Il raconte avoir été enlevé enfant par un vaisseau de la Vierge Marie. Direction : Aldébaran.",
+  "marks": {
+   "enleve": 1.3,
+   "vierge": 3.0,
+   "direction": 4.1,
+   "alde": 4.7
+  }
+ },
+ {
+  "id": "vues",
+  "section": false,
+  "text": "Sa vidéo : plus de 4 millions de vues.",
+  "say": "Sa vidéo : plus de quatre millions de vues.",
+  "marks": {
+   "quatre": 1.24
+  }
+ },
+ {
+  "id": "arques",
+  "section": true,
+  "text": "2014. Municipales à Arques : 7 voix.",
+  "say": "Deux mille quatorze. Municipales à Arque : sept voix.",
+  "marks": {
+   "municipales": 1.3,
+   "sept": 2.8
+  }
+ },
+ {
+  "id": "pres",
+  "section": true,
+  "text": "2017. Il vise l'Élysée. Parrainages : 0 sur 500.",
+  "say": "Deux mille dix-sept. Il vise l'Élysée. Parrainages : zéro sur cinq cents.",
+  "marks": {
+   "vise": 1.4,
+   "parrainages": 2.58,
+   "zero": 3.22,
+   "cinq": 4.0
+  }
+ },
+ {
+  "id": "fort",
+  "section": true,
+  "text": "2022. Il veut racheter le fort Queyras : 221 millions d'euros.",
+  "say": "Deux mille vingt-deux. Il veut racheter le fort Kéra : deux cent vingt et un millions d'euros.",
+  "marks": {
+   "veut": 1.32,
+   "fort": 1.96,
+   "deux": 2.84,
+   "euros": 4.16
+  }
+ },
+ {
+  "id": "siege",
+  "section": false,
+  "text": "Pour en faire le « siège du Cosmos ».",
+  "say": "Pour en faire le siège du Cosmos.",
+  "marks": {
+   "siege": 0.7,
+   "cosmos": 1.14
+  }
+ },
+ {
+  "id": "retour",
+  "section": true,
+  "text": "Et 2027 ? Il se déclare de nouveau candidat.",
+  "say": "Et deux mille vingt-sept ? Il se déclare de nouveau candidat.",
+  "marks": {
+   "il": 1.34,
+   "candidat": 2.36
+  }
+ },
+ {
+  "id": "fin",
+  "section": false,
+  "text": "Le Christ cosmique vise toujours l'Élysée.",
+  "marks": {
+   "vise": 1.02,
+   "elysee": 1.52
+  }
+ }
+]

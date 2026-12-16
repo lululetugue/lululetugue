@@ -4,8 +4,10 @@ The music itself is NOT in the video (it is added on TikTok); only its tempo and
 position of its bars are used here, so cuts land on downbeats and lines on half-bars.
 
 Reads narration.json + audio/vo.json, writes audio/timeline.json and src/timeline.js.
+With PROJ=<dir>: reads/writes <dir>/narration.json, <dir>/audio/, <dir>/timeline.js.
 """
 import json
+import os
 from pathlib import Path
 
 # beat grid measured on the reference music (librosa): 144.9 BPM, first beat 0.205 s,
@@ -19,8 +21,9 @@ LEAD = 0.06         # voice starts just after the cut
 GAP = 0.1
 
 root = Path(__file__).resolve().parent.parent
-lines = json.loads((root / "narration.json").read_text())
-dur = json.loads((root / "audio" / "vo.json").read_text())
+proj = root / os.environ["PROJ"] if os.environ.get("PROJ") else root   # PROJ=durif: another video
+lines = json.loads((proj / "narration.json").read_text())
+dur = json.loads((proj / "audio" / "vo.json").read_text())
 beat = lambda i: PHASE + BEAT * i
 
 
@@ -51,8 +54,8 @@ for line in lines:
 assert t < FINAL_HIT - 0.12, f"voice ends at {t:.2f}s, after the final hit"
 tl = {"lines": out, "total": TOTAL, "voiceEnd": round(t, 3), "beat": BEAT, "phase": PHASE, "down": DOWN,
       "finalHit": FINAL_HIT, "cuts": cuts}
-(root / "audio" / "timeline.json").write_text(json.dumps(tl, indent=2))
-(root / "src" / "timeline.js").write_text("window.TL=" + json.dumps(tl) + ";\n")
+(proj / "audio" / "timeline.json").write_text(json.dumps(tl, indent=2))
+(proj / "timeline.js" if proj != root else root / "src" / "timeline.js").write_text("window.TL=" + json.dumps(tl) + ";\n")
 for k, v in out.items():
     print(f"{k:8s} beat {v['beat']:3d}  {v['start']:6.2f} -> {v['end']:6.2f}")
 print("voice end", round(t, 2), " final hit", FINAL_HIT, " total", TOTAL)

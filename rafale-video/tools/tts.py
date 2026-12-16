@@ -4,7 +4,7 @@ usage: python tools/tts.py <voice.onnx> [length_scale] [speaker_id] [--only id1,
 (Piper adds random variation: re-run --only on a line to get another take)
 writes audio/vo_<id>.wav and audio/vo.json (durations in seconds)
 """
-import json, subprocess, sys, wave
+import json, os, subprocess, sys, wave
 ONLY = None
 if "--only" in sys.argv:
     k = sys.argv.index("--only"); ONLY = set(sys.argv[k + 1].split(",")); del sys.argv[k:k + 2]
@@ -12,6 +12,7 @@ from pathlib import Path
 from piper import PiperVoice, SynthesisConfig
 
 root = Path(__file__).resolve().parent.parent
+root = root / os.environ["PROJ"] if os.environ.get("PROJ") else root   # PROJ=durif: another video
 voice = PiperVoice.load(sys.argv[1])
 scale = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 speaker = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None

@@ -1,0 +1,11 @@
+/* N°02 — Sylvain Durif: real photographs (Wikimedia Commons, see durif/CREDITS.md) */
+#credit { pointer-events: none; }
+#credit span { position: absolute; left: 64px; bottom: 330px; font-size: 22px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,.62); }
+.card .name { white-space: nowrap; }
+.card .sub2 { position: absolute; left: 0; right: 0; top: 1490px; text-align: center; font-weight: 700; font-size: 30px; letter-spacing: .12em; color: rgba(255,255,255,.9); }
+.counter .num { white-space: nowrap; }
+/* real photographs are brighter than the Blender plates: darker grade so white and red titles hold */
+.plate img { filter: saturate(.5) contrast(1.1) brightness(.52); }
+.title .ln, .counter .num { text-shadow: 0 4px 40px rgba(0,0,0,.75); }
+.counter .kick, .counter .lab, .counter .sub, .title .k { text-shadow: 0 2px 16px rgba(0,0,0,.9); }
+.counter .kick { display: inline-block; color: #fff; background: var(--red); padding: 8px 18px 5px; text-shadow: none; }

@@ -135,3 +135,13 @@ sous-ensembles ont pu contenir des composants soumis aux règles américaines (e
 - 3D : Blender / bpy (GPL), three.js (MIT). Modèle et marquages : créations originales (insignes fictifs « LD-01 »).
 - Polices : Anton, Bebas Neue, Inter, JetBrains Mono — SIL Open Font License 1.1.
 - Musique : non incluse (ajoutée par l'auteur sur TikTok).
+
+## N°02 · Sylvain Durif (style documentaire, vraies photos)
+Même grille musicale (la musique est ajoutée sur TikTok, à 0 s), même voix, nouveau sujet.
+Photos libres de Wikimedia Commons (lieux de l'histoire, aucune image de la personne) : voir `durif/CREDITS.md`.
+```
+PROJ=durif python tools/tts.py <voices>/fr_FR-tom-medium.onnx 0.85   # durif/audio/vo_*.wav
+PROJ=durif python tools/timeline.py                                  # durif/audio/timeline.json + durif/timeline.js
+PAGE=durif.html OUT=video_durif.mp4 node tools/render.mjs 3 30
+PROJ=durif tools/mux.sh out/video_durif.mp4 out/durif.mp4
+```
