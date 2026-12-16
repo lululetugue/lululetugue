@@ -1,5 +1,5 @@
 // Frame-by-frame render of src/index.html to out/video.mp4 (silent).
-// usage: node tools/render.mjs [workers=3] [fps=30]
+// usage: node tools/render.mjs [workers=3] [fps=30]      PAGE=doc.html OUT=video_doc.mp4 for the documentary cut
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,8 @@ const FPS = +(process.argv[3] || 30);
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(root, 'out');
 mkdirSync(out, { recursive: true });
-const url = 'file://' + path.join(root, 'src/index.html') + '?render';
+const url = 'file://' + path.join(root, 'src', process.env.PAGE || 'index.html') + '?render';
+const OUTNAME = process.env.OUT || 'video.mp4';
 
 const browser = await pw.chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 async function openPage() {
@@ -37,7 +38,7 @@ const started = Date.now();
 let done = 0;
 async function work(w, page) {
   const a = w * chunk, b = Math.min(frames, a + chunk);
-  const file = path.join(out, `part${w}.mp4`);
+  const file = path.join(out, `part${w}_${OUTNAME}`);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const closed = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c)))));
@@ -58,6 +59,6 @@ await browser.close();
 
 const list = path.join(out, 'parts.txt');
 writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'));
-execSync(`ffmpeg -v error -y -f concat -safe 0 -i "${list}" -c copy "${path.join(out, 'video.mp4')}"`);
+execSync(`ffmpeg -v error -y -f concat -safe 0 -i "${list}" -c copy "${path.join(out, OUTNAME)}"`);
 parts.forEach((p) => rmSync(p)); rmSync(list);
-console.log(`video.mp4 done in ${((Date.now() - started) / 1000).toFixed(0)}s`);
+console.log(`${OUTNAME} done in ${((Date.now() - started) / 1000).toFixed(0)}s`);
