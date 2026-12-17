@@ -164,11 +164,13 @@ PROJ=cheval tools/mux.sh out/video_cheval.mp4 out/cheval.mp4
 ```
 
 ## N°04 · La franc-maçonnerie
-Même grille musicale, voix Kyutai (voix 8, `cml-tts/fr/1770…`) lue d'une seule prise. Images Wikimedia Commons : `macon/CREDITS.md`.
+Même grille musicale, voix Kyutai (voix 8, `cml-tts/fr/1770…`) lue d'une seule prise.
+Prononciation : « Mozart » s'écrit « Môzar » dans `say` (sinon la voix dit « Motsart »), et « grand architecte » en minuscules (sinon « arkitecte »). Images Wikimedia Commons : `macon/CREDITS.md`.
 ```
 PROJ=macon python tools/tts_kyutai.py cml-tts/fr/1770_1028_000036-0002_enhanced.wav take.wav
 PROJ=macon HF_HUB_OFFLINE=1 python tools/split_voice.py take.wav
 PROJ=macon HF_HUB_OFFLINE=1 python tools/automarks.py
+PROJ=macon HF_HUB_OFFLINE=1 python tools/pron_check.py   # prononciation mot à mot (phonèmes entendus vs eSpeak) ; corriger « say » puis refaire la prise
 PROJ=macon python tools/timeline.py
 PROJ=macon python tools/commons_import.py <dossier des images téléchargées>
 PAGE=macon.html OUT=video_macon.mp4 node tools/render.mjs 3 30

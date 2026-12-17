@@ -3,16 +3,16 @@
   "id": "hook",
   "section": true,
   "text": "Mozart. George Washington. Voltaire.",
-  "say": "Mozart. George Washington. Voltaire.",
+  "say": "Môzar. George Washington. Voltaire.",
   "find": {
-   "mozart": "mozart",
+   "mozart": "mozar|mozart|moza|mot",
    "washington": "washington",
    "voltaire": "voltaire"
   },
   "marks": {
    "mozart": 0.0,
-   "washington": 1.14,
-   "voltaire": 1.98
+   "washington": 1.2,
+   "voltaire": 2.04
   },
   "pause_after": 0
  },
@@ -22,12 +22,12 @@
   "text": "Tous membres de la même société.",
   "say": "Tous membres de la même société.",
   "find": {
-   "tous": "tous",
+   "tous": "tous|tout",
    "societe": "societe"
   },
   "marks": {
    "tous": 0.0,
-   "societe": 0.94
+   "societe": 0.96
   },
   "pause_after": 0
  },
@@ -42,9 +42,9 @@
    "signes": "signes"
   },
   "marks": {
-   "batisseurs": 1.46,
-   "loges": 3.52,
-   "signes": 4.6
+   "batisseurs": 1.28,
+   "loges": 3.2,
+   "signes": 4.16
   },
   "pause_after": 0
  },
@@ -61,11 +61,11 @@
    "nee": "nee"
   },
   "marks": {
-   "londres": 2.12,
-   "quatre": 2.76,
-   "taverne": 4.44,
-   "franc": 5.42,
-   "nee": 6.76
+   "londres": 1.88,
+   "quatre": 2.54,
+   "taverne": 4.2,
+   "franc": 5.08,
+   "nee": 6.6
   },
   "pause_after": 0
  },
@@ -73,16 +73,16 @@
   "id": "symboles",
   "section": true,
   "text": "Ses symboles : l'équerre, le compas… et le Grand Architecte de l'Univers.",
-  "say": "Ses symboles : l'équerre, le compas… et le Grand Architecte de l'Univers.",
+  "say": "Ses symboles : l'équerre, le compas… et le grand architecte de l'univers.",
   "find": {
    "equerre": "equerre",
    "compas": "compas",
    "architecte": "architecte"
   },
   "marks": {
-   "equerre": 1.0,
-   "compas": 1.76,
-   "architecte": 2.96
+   "equerre": 0.94,
+   "compas": 1.68,
+   "architecte": 3.0
   },
   "pause_after": 0
  },
@@ -94,12 +94,12 @@
   "find": {
    "annee": "dix|1738",
    "pape": "pape",
-   "excom": "excommunication"
+   "excom": "excommunication|excommuni"
   },
   "marks": {
-   "annee": 0.62,
-   "pape": 2.26,
-   "excom": 3.82
+   "annee": 0.52,
+   "pape": 2.22,
+   "excom": 3.6
   },
   "pause_after": 0
  },
@@ -114,9 +114,9 @@
    "mort": "mort"
   },
   "marks": {
-   "voltaire": 1.12,
-   "ans": 2.24,
-   "mort": 4.94
+   "voltaire": 1.32,
+   "ans": 2.42,
+   "mort": 4.82
   },
   "pause_after": 0
  },
@@ -132,10 +132,10 @@
    "journal": "journal"
   },
   "marks": {
-   "vichy": 1.86,
-   "dissout": 2.36,
-   "noms": 3.64,
-   "journal": 4.98
+   "vichy": 1.78,
+   "dissout": 2.34,
+   "noms": 3.56,
+   "journal": 4.82
   },
   "pause_after": 0
  },
@@ -149,8 +149,8 @@
    "monde": "monde"
   },
   "marks": {
-   "millions": 1.6,
-   "monde": 3.02
+   "millions": 1.16,
+   "monde": 2.26
   },
   "pause_after": 0
  },
@@ -164,8 +164,8 @@
    "discrete": "discrete"
   },
   "marks": {
-   "secrete": 0.72,
-   "discrete": 2.7
+   "secrete": 0.5,
+   "discrete": 2.58
   },
   "pause_after": 0
  }

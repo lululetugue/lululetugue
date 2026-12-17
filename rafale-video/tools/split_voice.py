@@ -6,7 +6,7 @@ of a line and the first word of the next one, so the natural pauses of the take 
 If the take is longer than the music allows, silences over MAXGAP are shortened first,
 then the whole take is time-stretched (Rubber Band, pitch kept) just enough to fit.
 
-usage: PROJ=cheval HF_HUB_OFFLINE=1 python tools/split_voice.py <take.wav>
+usage: PROJ=cheval HF_HUB_OFFLINE=1 python tools/split_voice.py <take.wav> [out_dir]
 writes <PROJ>/audio/vo_<id>.wav, vo.json, and pause_after = 0 in narration.json
 """
 import difflib, json, os, re, subprocess, sys, unicodedata
@@ -22,6 +22,8 @@ root = Path(__file__).resolve().parent.parent
 proj = root / os.environ["PROJ"]
 nar = proj / "narration.json"
 lines = json.loads(nar.read_text())
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else proj / "audio"    # another folder: to compare takes
+OUT.mkdir(parents=True, exist_ok=True)
 
 
 def norm(s):
@@ -78,7 +80,8 @@ for k, l in enumerate(lines):
     for t in norm(l["say"]):
         want.append(t); owner.append(k)
 match = {}
-for blk in difflib.SequenceMatcher(None, want, [w[0] for w in words], autojunk=False).get_matching_blocks():
+key = lambda t: t.rstrip("stxe") or t                    # silent endings: "tous" ~ "tout", "membres" ~ "membre"
+for blk in difflib.SequenceMatcher(None, [key(t) for t in want], [key(w[0]) for w in words], autojunk=False).get_matching_blocks():
     for d in range(blk.size):
         match[blk.a + d] = blk.b + d
 first = {}; last = {}
@@ -88,24 +91,41 @@ for ti, wi in sorted(match.items()):
 for k in range(len(lines)):
     assert k in first, f"line {lines[k]['id']} not heard at all"
 
-# 4. cut at the quietest 10 ms between two lines
+# 4. cut in the middle of the pause between two lines (100 ms of silence or more: the silence
+#    of a stop consonant is shorter), or just before the next line's first word if there is none
 e = env(x, fr)
+silent = e < e.max() * 10 ** (-38 / 20)
 cuts = [0]
 for k in range(len(lines) - 1):
     a, b = int(last[k] * 100), int(first[k + 1] * 100)
     if b <= a:
         a, b = int(first[k + 1] * 100) - 20, int(first[k + 1] * 100)
-    cuts.append(fr * (a + int(np.argmin(e[a:b + 1]))))
+    runs, i = [], a
+    while i <= b + 3:
+        if silent[i]:
+            j = i
+            while j < len(silent) and silent[j]:
+                j += 1
+            runs.append((i, j)); i = j
+        else:
+            i += 1
+    runs = [r for r in runs if r[1] - r[0] >= 10]         # a real pause: 100 ms or more
+    if runs:                                             # the longest; on a tie, the one nearest the next line
+        r = max(runs, key=lambda r: (min(r[1] - r[0], 30), r[0]))
+        cuts.append(fr * ((r[0] + r[1]) // 2))
+    else:                                                # read without a pause: just before the next word
+        cuts.append(fr * max(a, b - 2))
 cuts.append(len(x))
 dur = {}
 for k, l in enumerate(lines):
     seg = x[cuts[k]:cuts[k + 1]].copy()
     f = int(0.005 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
-    out = proj / "audio" / f"vo_{l['id']}.wav"
+    out = OUT / f"vo_{l['id']}.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-c:a", "pcm_s16le", str(out)], input=seg.tobytes(), check=True)
     dur[l["id"]] = round(len(seg) / SR, 3)
     l["pause_after"] = 0
     print(f"{l['id']:9s} {cuts[k] / SR:6.2f} -> {cuts[k + 1] / SR:6.2f}")
-(proj / "audio" / "vo.json").write_text(json.dumps(dur, indent=2))
-nar.write_text(json.dumps(lines, indent=1, ensure_ascii=False) + "\n")
+(OUT / "vo.json").write_text(json.dumps(dur, indent=2))
+if OUT == proj / "audio":
+    nar.write_text(json.dumps(lines, indent=1, ensure_ascii=False) + "\n")
