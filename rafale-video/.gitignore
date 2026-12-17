@@ -14,3 +14,4 @@ out/*_voice.wav
 out/*_frames/
 out/*_takes/
 out/voix_choix.mp4
+out/cheval_voix*.mp4

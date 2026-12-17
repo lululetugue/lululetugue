@@ -2,160 +2,160 @@
   "lines": {
     "qui": {
       "start": 0.25,
-      "dur": 1.04,
-      "end": 1.29,
+      "dur": 2.27,
+      "end": 2.52,
       "beat": 1,
       "cut": 0.619,
       "marks": {
-        "ca": 1.01
+        "ca": 1.79
       }
     },
     "pas": {
-      "start": 1.668,
-      "dur": 2.593,
-      "end": 4.261,
-      "beat": 3,
-      "cut": 1.447,
+      "start": 2.52,
+      "dur": 3.37,
+      "end": 5.89,
+      "beat": 5,
+      "cut": 2.275,
       "marks": {
-        "archi": 1.968,
-        "macon": 3.008,
-        "facteur": 3.688
+        "archi": 3.3,
+        "macon": 4.38,
+        "facteur": 5.2
       }
     },
     "facteur": {
-      "start": 4.715,
-      "dur": 5.438,
-      "end": 10.153,
-      "beat": 11,
-      "cut": 4.759,
+      "start": 5.89,
+      "dur": 6.02,
+      "end": 11.91,
+      "beat": 13,
+      "cut": 5.587,
       "marks": {
-        "ferdinand": 7.055,
-        "trente": 7.975,
-        "drome": 9.735
+        "ferdinand": 7.79,
+        "trente": 8.73,
+        "drome": 11.17
       }
     },
     "pierre": {
-      "start": 10.266,
-      "dur": 2.547,
-      "end": 12.813,
-      "beat": 24,
-      "cut": 10.141,
+      "start": 11.91,
+      "dur": 2.34,
+      "end": 14.25,
+      "beat": 28,
+      "cut": 11.797,
       "marks": {
-        "trebuche": 11.366,
-        "pierre": 12.226
+        "trebuche": 12.97,
+        "pierre": 13.77
       }
     },
     "poche": {
-      "start": 13.191,
-      "dur": 2.74,
-      "end": 15.931,
-      "beat": 31,
-      "cut": 13.039,
+      "start": 14.25,
+      "dur": 2.99,
+      "end": 17.24,
+      "beat": 34,
+      "cut": 14.281,
       "marks": {
-        "bizarre": 13.751,
-        "poche": 15.391
+        "bizarre": 15.27,
+        "poche": 16.83
       }
     },
     "brouette": {
-      "start": 16.12,
-      "dur": 2.921,
-      "end": 19.041,
-      "beat": 38,
-      "cut": 15.937,
+      "start": 17.24,
+      "dur": 3.43,
+      "end": 20.67,
+      "beat": 41,
+      "cut": 17.179,
       "marks": {
-        "soir": 17.56,
-        "brouette": 18.56
+        "soir": 18.9,
+        "brouette": 19.96
       }
     },
     "fou": {
-      "start": 19.344,
-      "dur": 2.001,
-      "end": 21.345,
-      "beat": 46,
-      "cut": 19.249,
+      "start": 20.67,
+      "dur": 2.08,
+      "end": 22.75,
+      "beat": 49,
+      "cut": 20.491,
       "marks": {
-        "pauvre": 20.644,
-        "fou": 21.024
+        "pauvre": 22.13,
+        "fou": 22.45
       }
     },
     "seul": {
-      "start": 21.647,
-      "dur": 3.485,
-      "end": 25.132,
-      "beat": 51,
-      "cut": 21.319,
+      "start": 22.75,
+      "dur": 3.67,
+      "end": 26.42,
+      "beat": 54,
+      "cut": 22.561,
       "marks": {
-        "seul": 22.727,
-        "ans": 24.687
+        "seul": 24.25,
+        "ans": 25.89
       }
     },
     "taille": {
-      "start": 25.397,
-      "dur": 2.091,
-      "end": 27.488,
-      "beat": 60,
-      "cut": 25.045,
+      "start": 26.42,
+      "dur": 2.56,
+      "end": 28.98,
+      "beat": 63,
+      "cut": 26.287,
       "marks": {
-        "douze": 26.617
+        "douze": 27.92
       }
     },
     "artistes": {
-      "start": 27.714,
-      "dur": 2.473,
-      "end": 30.187,
-      "beat": 66,
-      "cut": 27.529,
+      "start": 28.98,
+      "dur": 2.62,
+      "end": 31.6,
+      "beat": 69,
+      "cut": 28.771,
       "marks": {
-        "picasso": 27.714,
-        "breton": 28.754
+        "picasso": 28.98,
+        "breton": 30.38
       }
     },
     "hideux": {
-      "start": 30.452,
-      "dur": 4.806,
-      "end": 35.258,
-      "beat": 73,
-      "cut": 30.427,
+      "start": 31.6,
+      "dur": 3.48,
+      "end": 35.08,
+      "beat": 75,
+      "cut": 31.255,
       "marks": {
-        "annee": 30.712,
-        "rapport": 32.592,
-        "hideux": 34.792
+        "annee": 31.86,
+        "rapport": 33.22,
+        "hideux": 34.85
       }
     },
     "malraux": {
-      "start": 35.636,
-      "dur": 3.486,
-      "end": 39.122,
-      "beat": 85,
-      "cut": 35.395,
+      "start": 35.08,
+      "dur": 4.0,
+      "end": 39.08,
+      "beat": 84,
+      "cut": 34.981,
       "marks": {
-        "malraux": 36.876,
-        "classer": 37.516,
-        "monument": 38.016,
-        "cinq": 35.636
+        "malraux": 37.06,
+        "classer": 37.64,
+        "monument": 38.06,
+        "cinq": 35.08
       }
     },
     "tombeau": {
-      "start": 39.462,
-      "dur": 4.282,
-      "end": 43.744,
+      "start": 39.08,
+      "dur": 4.65,
+      "end": 43.73,
       "beat": 94,
       "cut": 39.121,
       "marks": {
-        "huit": 40.882,
-        "batir": 42.122,
-        "tombeau": 43.022
+        "huit": 40.92,
+        "batir": 42.4,
+        "tombeau": 43.26
       }
     },
     "fin": {
-      "start": 44.198,
-      "dur": 2.439,
+      "start": 43.73,
+      "dur": 2.907,
       "end": 46.637,
-      "beat": 106,
-      "cut": 44.089,
+      "beat": 105,
+      "cut": 43.675,
       "marks": {
-        "fou": 44.778,
-        "palais": 46.278
+        "fou": 44.61,
+        "palais": 45.93
       }
     }
   },
@@ -167,12 +167,12 @@
   "finalHit": 46.987,
   "cuts": [
     0.619,
-    4.759,
-    13.039,
-    19.249,
-    25.045,
-    27.529,
-    35.395,
+    5.587,
+    14.281,
+    20.491,
+    26.287,
+    28.771,
+    34.981,
     39.121
   ]
 }

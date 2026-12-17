@@ -8,7 +8,7 @@
    "ca": "ça"
   },
   "marks": {
-   "ca": 0.76
+   "ca": 1.54
   },
   "parts": [
    {
@@ -18,23 +18,23 @@
     "cfg": 0.3
    }
   ],
-  "pause_after": 0.5,
+  "pause_after": 0,
   "tempo": 1.0
  },
  {
   "id": "pas",
   "section": false,
   "text": "Pas un architecte. Pas un maçon. Un facteur.",
-  "say": "Pas un architecte. Pas un maçon. Un facteur.",
+  "say": "Pas un architecte. Pas un maçon… Un facteur.",
   "find": {
    "archi": "architecte",
    "macon": "maçon",
    "facteur": "facteur"
   },
   "marks": {
-   "archi": 0.3,
-   "macon": 1.34,
-   "facteur": 2.02
+   "archi": 0.78,
+   "macon": 1.86,
+   "facteur": 2.68
   },
   "parts": [
    {
@@ -56,7 +56,7 @@
     "cfg": 0.3
    }
   ],
-  "pause_after": 0.6,
+  "pause_after": 0,
   "tempo": 1.05
  },
  {
@@ -70,9 +70,9 @@
    "drome": "drôme"
   },
   "marks": {
-   "ferdinand": 2.34,
-   "trente": 3.26,
-   "drome": 5.02
+   "ferdinand": 1.9,
+   "trente": 2.84,
+   "drome": 5.28
   },
   "parts": [
    {
@@ -88,21 +88,21 @@
     "cfg": 0.5
    }
   ],
-  "pause_after": 0.15,
+  "pause_after": 0,
   "tempo": 1.15
  },
  {
   "id": "pierre",
   "section": false,
   "text": "Et un jour… il trébuche sur une pierre.",
-  "say": "Et un jour, il trébuche sur une pierre.",
+  "say": "Et un jour… il trébuche sur une pierre.",
   "find": {
    "trebuche": "trébuche",
    "pierre": "pierre"
   },
   "marks": {
-   "trebuche": 1.1,
-   "pierre": 1.96
+   "trebuche": 1.06,
+   "pierre": 1.86
   },
   "parts": [
    {
@@ -118,7 +118,7 @@
     "cfg": 0.3
    }
   ],
-  "pause_after": 0.5,
+  "pause_after": 0,
   "tempo": 1.0
  },
  {
@@ -131,8 +131,8 @@
    "poche": "poche"
   },
   "marks": {
-   "bizarre": 0.56,
-   "poche": 2.2
+   "bizarre": 1.02,
+   "poche": 2.58
   },
   "parts": [
    {
@@ -148,7 +148,7 @@
     "cfg": 0.4
    }
   ],
-  "pause_after": 0.25,
+  "pause_after": 0,
   "tempo": 1.06
  },
  {
@@ -161,8 +161,8 @@
    "brouette": "brouette"
   },
   "marks": {
-   "soir": 1.44,
-   "brouette": 2.44
+   "soir": 1.66,
+   "brouette": 2.72
   },
   "parts": [
    {
@@ -178,7 +178,7 @@
     "cfg": 0.5
    }
   ],
-  "pause_after": 0.4,
+  "pause_after": 0,
   "tempo": 1.12
  },
  {
@@ -191,8 +191,8 @@
    "fou": "fou"
   },
   "marks": {
-   "pauvre": 1.3,
-   "fou": 1.68
+   "pauvre": 1.46,
+   "fou": 1.78
   },
   "parts": [
    {
@@ -208,7 +208,7 @@
     "cfg": 0.35
    }
   ],
-  "pause_after": 0.4,
+  "pause_after": 0,
   "tempo": 1.04
  },
  {
@@ -221,8 +221,8 @@
    "ans": "ans"
   },
   "marks": {
-   "seul": 1.08,
-   "ans": 3.04
+   "seul": 1.5,
+   "ans": 3.14
   },
   "parts": [
    {
@@ -238,7 +238,7 @@
     "cfg": 0.35
    }
   ],
-  "pause_after": 0.35,
+  "pause_after": 0,
   "tempo": 1.04
  },
  {
@@ -250,7 +250,7 @@
    "douze": "douze|12"
   },
   "marks": {
-   "douze": 1.22
+   "douze": 1.5
   },
   "parts": [
    {
@@ -266,7 +266,7 @@
     "cfg": 0.45
    }
   ],
-  "pause_after": 0.3,
+  "pause_after": 0,
   "tempo": 1.1
  },
  {
@@ -280,7 +280,7 @@
   },
   "marks": {
    "picasso": 0.0,
-   "breton": 1.04
+   "breton": 1.4
   },
   "parts": [
    {
@@ -290,7 +290,7 @@
     "cfg": 0.45
    }
   ],
-  "pause_after": 0.35,
+  "pause_after": 0,
   "tempo": 1.1
  },
  {
@@ -305,8 +305,8 @@
   },
   "marks": {
    "annee": 0.26,
-   "rapport": 2.14,
-   "hideux": 4.34
+   "rapport": 1.62,
+   "hideux": 3.25
   },
   "parts": [
    {
@@ -322,7 +322,7 @@
     "cfg": 0.3
    }
   ],
-  "pause_after": 0.5,
+  "pause_after": 0,
   "tempo": 1.1
  },
  {
@@ -337,9 +337,9 @@
    "cinq": "cinq|5"
   },
   "marks": {
-   "malraux": 1.24,
-   "classer": 1.88,
-   "monument": 2.38,
+   "malraux": 1.98,
+   "classer": 2.56,
+   "monument": 2.98,
    "cinq": 0.0
   },
   "parts": [
@@ -356,23 +356,23 @@
     "cfg": 0.45
    }
   ],
-  "pause_after": 0.45,
+  "pause_after": 0,
   "tempo": 1.1
  },
  {
   "id": "tombeau",
   "section": true,
   "text": "Et le facteur ? Il passe huit ans de plus… à bâtir son propre tombeau.",
-  "say": "Et le facteur ? Il passe huit ans de plus, à bâtir son propre tombeau.",
+  "say": "Et le facteur ? Il passe huit ans de plus… à bâtir son propre tombeau.",
   "find": {
    "huit": "huit|8",
    "batir": "bâtir",
    "tombeau": "tombeau"
   },
   "marks": {
-   "huit": 1.42,
-   "batir": 2.66,
-   "tombeau": 3.56
+   "huit": 1.84,
+   "batir": 3.32,
+   "tombeau": 4.18
   },
   "parts": [
    {
@@ -394,21 +394,21 @@
     "cfg": 0.3
    }
   ],
-  "pause_after": 0.6,
+  "pause_after": 0,
   "tempo": 1.04
  },
  {
   "id": "fin",
   "section": false,
   "text": "Le pauvre fou… avait bâti un palais.",
-  "say": "Le pauvre fou avait bâti un palais.",
+  "say": "Le pauvre fou… avait bâti un palais.",
   "find": {
    "fou": "fou",
    "palais": "palais"
   },
   "marks": {
-   "fou": 0.58,
-   "palais": 2.08
+   "fou": 0.88,
+   "palais": 2.2
   },
   "parts": [
    {

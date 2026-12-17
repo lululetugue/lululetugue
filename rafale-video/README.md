@@ -156,6 +156,7 @@ PROJ=cheval python tools/tts_expressive.py cheval/audio/ref_voice.wav --takes 3 
 PROJ=cheval python3 tools/vo_fit.py 0.65          # tempo par ligne (narration.json "tempo"), pauses x0.65
 PROJ=cheval HF_HUB_OFFLINE=1 python tools/automarks.py   # temps des mots -> "marks"
 PROJ=cheval python tools/timeline.py              # narration continue : lignes enchaînées avec leurs pauses
+# ou, en une seule prise (Kyutai TTS 1.6B, CC BY 4.0) : tools/tts_kyutai.py <voix> take.wav puis tools/split_voice.py take.wav
 PROJ=cheval python tools/commons_import.py <dossier des images téléchargées>   # cheval/img + crédits
 PAGE=cheval.html OUT=video_cheval.mp4 node tools/render.mjs 3 30
 python tools/still.py out/video_cheval.mp4                                     # aucun plan figé
