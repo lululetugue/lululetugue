@@ -26,8 +26,17 @@ OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else proj / "audio"    # another fo
 OUT.mkdir(parents=True, exist_ok=True)
 
 
+def spell(s):
+    """Whisper writes numbers as digits ("1250"): spell them out in French so they match the script"""
+    try:
+        from num2words import num2words
+    except ImportError:
+        return s
+    return re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang="fr") + " ", s)
+
+
 def norm(s):
-    s = unicodedata.normalize("NFD", s.lower())
+    s = unicodedata.normalize("NFD", spell(s).lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"[^a-z0-9 ]", " ", s).split()
 

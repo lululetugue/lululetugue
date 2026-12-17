@@ -177,3 +177,20 @@ PAGE=macon.html OUT=video_macon.mp4 node tools/render.mjs 3 30
 python tools/still.py out/video_macon.mp4
 PROJ=macon tools/mux.sh out/video_macon.mp4 out/macon.mp4
 ```
+
+## N°05 · Porsche 911 GT3 RS
+Même grille musicale, même voix (voix 8), une seule prise. « Manthey » s'écrit « Mantaï » dans `say`.
+Les photos de voitures (paysage) sont recadrées en 9:16 par `tools/vcut.py` (fond flou + voiture entière) : `img/<clé>_v.jpg`.
+Sources des chiffres et crédits : `gt3/CREDITS.md`. `split_voice.py` épelle désormais les nombres que Whisper écrit en chiffres (« 1250 »), via `num2words`.
+```
+PROJ=gt3 python tools/tts_kyutai.py cml-tts/fr/1770_1028_000036-0002_enhanced.wav take.wav
+PROJ=gt3 HF_HUB_OFFLINE=1 python tools/split_voice.py take.wav
+PROJ=gt3 HF_HUB_OFFLINE=1 python tools/automarks.py
+PROJ=gt3 HF_HUB_OFFLINE=1 python tools/pron_check.py
+PROJ=gt3 python tools/timeline.py
+PROJ=gt3 python tools/commons_import.py <dossier des images téléchargées>
+for k in redfront dark rear …; do python tools/vcut.py gt3/img/$k.jpg gt3/img/${k}_v.jpg; done
+PAGE=gt3.html OUT=video_gt3.mp4 node tools/render.mjs 3 30
+python tools/still.py out/video_gt3.mp4
+PROJ=gt3 tools/mux.sh out/video_gt3.mp4 out/gt3.mp4
+```

@@ -1,0 +1,188 @@
+[
+ {
+  "id": "hook",
+  "section": true,
+  "text": "525 chevaux… contre 1 250.",
+  "say": "Cinq cent vingt-cinq chevaux… contre mille deux cent cinquante.",
+  "find": {
+   "cinq": "cinq|525",
+   "contre": "contre",
+   "mille": "mille|1250|1"
+  },
+  "pause_after": 0,
+  "marks": {
+   "cinq": 0.0,
+   "contre": 1.86,
+   "mille": 2.52
+  }
+ },
+ {
+  "id": "gagne",
+  "section": false,
+  "text": "Et c'est elle qui va le plus vite.",
+  "say": "Et c'est elle qui va le plus vite.",
+  "find": {
+   "elle": "elle",
+   "vite": "vite"
+  },
+  "pause_after": 0,
+  "marks": {
+   "elle": 0.64,
+   "vite": 1.46
+  }
+ },
+ {
+  "id": "nom",
+  "section": true,
+  "text": "Porsche 911 GT3 RS. Pas de turbo : six cylindres, quatre litres, 9 000 tours.",
+  "say": "Porsche neuf cent onze, G T trois R S. Pas de turbo : six cylindres, quatre litres, neuf mille tours.",
+  "find": {
+   "porsche": "porsche",
+   "gt": "g|gt|j",
+   "pas": "pas",
+   "turbo": "turbo",
+   "six": "six|6",
+   "quatre": "quatre|4",
+   "neuf": "9000"
+  },
+  "pause_after": 0,
+  "marks": {
+   "porsche": 0.0,
+   "gt": 1.46,
+   "pas": 4.28,
+   "turbo": 4.68,
+   "six": 4.92,
+   "quatre": 5.92,
+   "neuf": 6.8
+  }
+ },
+ {
+  "id": "air",
+  "section": true,
+  "text": "Son arme, c'est l'air. À 285 km/h, ses ailerons la plaquent au sol avec 860 kilos.",
+  "say": "Son arme, c'est l'air. À deux cent quatre-vingt-cinq kilomètres heure, ses ailerons la plaquent au sol avec huit cent soixante kilos.",
+  "find": {
+   "arme": "arme",
+   "air": "air|lair",
+   "deux": "deux|285|2",
+   "ailerons": "ailerons|aileron",
+   "huit": "huit|860|8"
+  },
+  "pause_after": 0,
+  "marks": {
+   "arme": 0.4,
+   "air": 1.48,
+   "deux": 2.38,
+   "ailerons": 4.96,
+   "huit": 7.1
+  }
+ },
+ {
+  "id": "drs",
+  "section": true,
+  "text": "Et d'un bouton, l'aileron s'ouvre, comme en Formule 1. Une première pour une Porsche de série.",
+  "say": "Et d'un bouton, l'aileron s'ouvre, comme en Formule un. Une première pour une Porsche de série.",
+  "find": {
+   "bouton": "bouton",
+   "aileron": "aileron|laileron",
+   "formule": "formul",
+   "premiere": "premiere",
+   "serie": "serie"
+  },
+  "pause_after": 0,
+  "marks": {
+   "bouton": 0.62,
+   "aileron": 1.52,
+   "formule": 2.94,
+   "premiere": 4.22,
+   "serie": 5.54
+  }
+ },
+ {
+  "id": "ring",
+  "section": true,
+  "text": "Avril 2026. Le Nürburgring, l'enfer vert.",
+  "say": "Avril deux mille vingt-six. Le Nurburgring, l'enfer vert.",
+  "find": {
+   "avril": "avril",
+   "deux": "deux|2026|2",
+   "nurburgring": "nurburgring|nurbur|nur|ring",
+   "enfer": "enfer|lenfer"
+  },
+  "pause_after": 0,
+  "marks": {
+   "avril": 0.0,
+   "deux": 0.76,
+   "nurburgring": 2.1,
+   "enfer": 2.92
+  }
+ },
+ {
+  "id": "chrono",
+  "section": true,
+  "text": "Avec un kit Manthey, elle boucle le tour en 6 minutes 45.",
+  "say": "Avec un kit Mantaï, elle boucle le tour en six minutes quarante-cinq.",
+  "find": {
+   "kit": "kit",
+   "mantai": "mantai|manta|mante|man",
+   "boucle": "boucle",
+   "six": "six|6"
+  },
+  "pause_after": 0,
+  "marks": {
+   "kit": 0.62,
+   "mantai": 0.82,
+   "boucle": 1.76,
+   "six": 2.58
+  }
+ },
+ {
+  "id": "corvette",
+  "section": false,
+  "text": "Devant une Corvette de 1 250 chevaux.",
+  "say": "Devant une Corvette de mille deux cent cinquante chevaux.",
+  "find": {
+   "corvette": "corvette",
+   "mille": "mille|1250|1"
+  },
+  "pause_after": 0,
+  "marks": {
+   "corvette": 0.5,
+   "mille": 1.06
+  }
+ },
+ {
+  "id": "mustang",
+  "section": true,
+  "text": "Mais le jour même, une Mustang fait encore mieux : 6 minutes 40.",
+  "say": "Mais le jour même, une Mustang fait encore mieux : six minutes quarante.",
+  "find": {
+   "jour": "jour",
+   "mustang": "mustang|must",
+   "mieux": "mieux",
+   "six": "six|6"
+  },
+  "pause_after": 0,
+  "marks": {
+   "jour": 0.46,
+   "mustang": 1.38,
+   "mieux": 2.26,
+   "six": 2.52
+  }
+ },
+ {
+  "id": "fin",
+  "section": true,
+  "text": "Alors, la puissance… ou l'appui ?",
+  "say": "Alors, la puissance… ou l'appui ?",
+  "find": {
+   "puissance": "puissance",
+   "appui": "appui|lappui|appuie"
+  },
+  "pause_after": 0,
+  "marks": {
+   "puissance": 1.0,
+   "appui": 1.94
+  }
+ }
+]
