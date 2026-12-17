@@ -2,147 +2,147 @@
   "lines": {
     "hook": {
       "start": 0.25,
-      "dur": 4.48,
-      "end": 4.73,
+      "dur": 3.41,
+      "end": 3.66,
       "beat": 1,
       "cut": 0.619,
       "marks": {
         "cinq": 0.25,
-        "contre": 2.11,
-        "mille": 2.77
+        "contre": 1.67,
+        "mille": 2.29
       }
     },
     "gagne": {
-      "start": 4.73,
+      "start": 3.66,
       "dur": 2.08,
-      "end": 6.81,
-      "beat": 11,
-      "cut": 4.759,
+      "end": 5.74,
+      "beat": 8,
+      "cut": 3.517,
       "marks": {
-        "elle": 5.37,
-        "vite": 6.19
+        "elle": 4.12,
+        "vite": 5.06
       }
     },
     "nom": {
-      "start": 6.81,
-      "dur": 8.02,
-      "end": 14.83,
-      "beat": 16,
-      "cut": 6.829,
+      "start": 5.74,
+      "dur": 6.83,
+      "end": 12.57,
+      "beat": 13,
+      "cut": 5.587,
       "marks": {
-        "porsche": 6.81,
-        "gt": 8.27,
-        "pas": 11.09,
-        "turbo": 11.49,
-        "six": 11.73,
-        "quatre": 12.73,
-        "neuf": 13.61
+        "porsche": 5.74,
+        "gt": 6.74,
+        "pas": 8.84,
+        "turbo": 9.22,
+        "six": 9.9,
+        "quatre": 10.8,
+        "neuf": 11.52
       }
     },
     "air": {
-      "start": 14.83,
-      "dur": 9.03,
-      "end": 23.86,
-      "beat": 35,
-      "cut": 14.695,
+      "start": 12.57,
+      "dur": 6.85,
+      "end": 19.42,
+      "beat": 29,
+      "cut": 12.211,
       "marks": {
-        "arme": 15.23,
-        "air": 16.31,
-        "deux": 17.21,
-        "ailerons": 19.79,
-        "huit": 21.93
+        "arme": 13.01,
+        "air": 13.89,
+        "deux": 14.51,
+        "ailerons": 16.67,
+        "huit": 18.01
       }
     },
     "drs": {
-      "start": 23.86,
-      "dur": 6.05,
-      "end": 29.91,
-      "beat": 57,
-      "cut": 23.803,
+      "start": 19.42,
+      "dur": 5.72,
+      "end": 25.14,
+      "beat": 46,
+      "cut": 19.249,
       "marks": {
-        "bouton": 24.48,
-        "aileron": 25.38,
-        "formule": 26.8,
-        "premiere": 28.08,
-        "serie": 29.4
+        "bouton": 20.02,
+        "aileron": 20.96,
+        "formule": 22.16,
+        "premiere": 23.16,
+        "serie": 24.48
       }
     },
     "ring": {
-      "start": 29.91,
-      "dur": 3.66,
-      "end": 33.57,
-      "beat": 71,
-      "cut": 29.599,
+      "start": 25.14,
+      "dur": 4.5,
+      "end": 29.64,
+      "beat": 60,
+      "cut": 25.045,
       "marks": {
-        "avril": 29.91,
-        "deux": 30.67,
-        "nurburgring": 32.01,
-        "enfer": 32.83
+        "avril": 25.14,
+        "deux": 26.24,
+        "nurburgring": 27.68,
+        "enfer": 28.7
       }
     },
     "chrono": {
-      "start": 33.57,
-      "dur": 3.91,
-      "end": 37.48,
-      "beat": 80,
-      "cut": 33.325,
+      "start": 29.64,
+      "dur": 4.12,
+      "end": 33.76,
+      "beat": 71,
+      "cut": 29.599,
       "marks": {
-        "kit": 34.19,
-        "mantai": 34.39,
-        "boucle": 35.33,
-        "six": 36.15
+        "kit": 30.32,
+        "mantai": 30.48,
+        "boucle": 31.54,
+        "six": 32.4
       }
     },
     "corvette": {
-      "start": 37.48,
-      "dur": 2.76,
-      "end": 40.24,
-      "beat": 90,
-      "cut": 37.465,
+      "start": 33.76,
+      "dur": 3.27,
+      "end": 37.03,
+      "beat": 81,
+      "cut": 33.739,
       "marks": {
-        "corvette": 37.98,
-        "mille": 38.54
+        "corvette": 34.32,
+        "mille": 35.22
       }
     },
     "mustang": {
-      "start": 40.24,
-      "dur": 3.81,
-      "end": 44.05,
-      "beat": 96,
-      "cut": 39.949,
+      "start": 37.03,
+      "dur": 4.38,
+      "end": 41.41,
+      "beat": 89,
+      "cut": 37.051,
       "marks": {
-        "jour": 40.7,
-        "mustang": 41.62,
-        "mieux": 42.5,
-        "six": 42.76
+        "jour": 37.53,
+        "mustang": 38.57,
+        "mieux": 39.49,
+        "six": 40.07
       }
     },
     "fin": {
-      "start": 44.05,
-      "dur": 2.49,
-      "end": 46.54,
-      "beat": 106,
-      "cut": 44.089,
+      "start": 41.41,
+      "dur": 2.4,
+      "end": 43.81,
+      "beat": 99,
+      "cut": 41.191,
       "marks": {
-        "puissance": 45.05,
-        "appui": 45.99
+        "puissance": 42.49,
+        "appui": 43.47
       }
     }
   },
   "total": 47.45,
-  "voiceEnd": 46.54,
+  "voiceEnd": 43.81,
   "beat": 0.414,
   "phase": 0.205,
   "down": 1,
   "finalHit": 46.987,
   "cuts": [
     0.619,
-    6.829,
-    14.695,
-    23.803,
+    5.587,
+    12.211,
+    19.249,
+    25.045,
     29.599,
-    33.325,
-    39.949,
-    44.089
+    37.051,
+    41.191
   ]
 }

@@ -14,8 +14,9 @@ Script original (angle : « 525 chevaux contre 1 250 », puis la Mustang le jour
 - La photo « KIT MANTHEY » montre une GT3 RS plus ancienne (type 997) sur la Nordschleife : image d'ambiance.
 
 ## Voix
-Kyutai TTS 1.6B (CC BY 4.0), voix `cml-tts/fr/1770_1028_000036-0002` (jeu de données CML-TTS, CC BY 4.0).
-Prononciation : « Manthey » s'écrit « Mantaï » dans `say` (sinon la voix dit « mantè »), « GT3 RS » s'écrit « G T trois R S ».
+Voix clonée à partir de la voix off des vidéos du compte @atlasfr.officiel (compte de l'utilisateur) : musique retirée avec Demucs (piste « vocals »), 10 s de parole propre (`audio/ref_voice.wav`).
+Synthèse : Chatterbox Multilingual (licence MIT), clonage zéro-shot, `tools/tts_clone.py` (3 à 10 prises par ligne, la meilleure retenue avec Whisper et `tools/pron_check.py`).
+Prononciation : « Manthey » s'écrit « Mantaï » dans `say`, et « GT3 RS » s'écrit « gé té trois, ère esse » (sinon « G3R »).
 
 ## Images (Wikimedia Commons)
 Le crédit de chaque image est affiché en bas à gauche pendant qu'elle est à l'écran.

@@ -12,8 +12,8 @@
   "pause_after": 0,
   "marks": {
    "cinq": 0.0,
-   "contre": 1.86,
-   "mille": 2.52
+   "contre": 1.42,
+   "mille": 2.04
   }
  },
  {
@@ -27,15 +27,15 @@
   },
   "pause_after": 0,
   "marks": {
-   "elle": 0.64,
-   "vite": 1.46
+   "elle": 0.46,
+   "vite": 1.4
   }
  },
  {
   "id": "nom",
   "section": true,
   "text": "Porsche 911 GT3 RS. Pas de turbo : six cylindres, quatre litres, 9 000 tours.",
-  "say": "Porsche neuf cent onze, G T trois R S. Pas de turbo : six cylindres, quatre litres, neuf mille tours.",
+  "say": "Porsche neuf cent onze, gé té trois, ère esse. Pas de turbo : six cylindres, quatre litres, neuf mille tours.",
   "find": {
    "porsche": "porsche",
    "gt": "g|gt|j",
@@ -48,12 +48,12 @@
   "pause_after": 0,
   "marks": {
    "porsche": 0.0,
-   "gt": 1.46,
-   "pas": 4.28,
-   "turbo": 4.68,
-   "six": 4.92,
-   "quatre": 5.92,
-   "neuf": 6.8
+   "gt": 1.0,
+   "pas": 3.1,
+   "turbo": 3.48,
+   "six": 4.16,
+   "quatre": 5.06,
+   "neuf": 5.78
   }
  },
  {
@@ -70,11 +70,11 @@
   },
   "pause_after": 0,
   "marks": {
-   "arme": 0.4,
-   "air": 1.48,
-   "deux": 2.38,
-   "ailerons": 4.96,
-   "huit": 7.1
+   "arme": 0.44,
+   "air": 1.32,
+   "deux": 1.94,
+   "ailerons": 4.1,
+   "huit": 5.44
   }
  },
  {
@@ -91,11 +91,11 @@
   },
   "pause_after": 0,
   "marks": {
-   "bouton": 0.62,
-   "aileron": 1.52,
-   "formule": 2.94,
-   "premiere": 4.22,
-   "serie": 5.54
+   "bouton": 0.6,
+   "aileron": 1.54,
+   "formule": 2.74,
+   "premiere": 3.74,
+   "serie": 5.06
   }
  },
  {
@@ -112,9 +112,9 @@
   "pause_after": 0,
   "marks": {
    "avril": 0.0,
-   "deux": 0.76,
-   "nurburgring": 2.1,
-   "enfer": 2.92
+   "deux": 1.1,
+   "nurburgring": 2.54,
+   "enfer": 3.56
   }
  },
  {
@@ -124,16 +124,16 @@
   "say": "Avec un kit Mantaï, elle boucle le tour en six minutes quarante-cinq.",
   "find": {
    "kit": "kit",
-   "mantai": "mantai|manta|mante|man",
+   "mantai": "mantai|manta|mante|men|man",
    "boucle": "boucle",
    "six": "six|6"
   },
   "pause_after": 0,
   "marks": {
-   "kit": 0.62,
-   "mantai": 0.82,
-   "boucle": 1.76,
-   "six": 2.58
+   "kit": 0.68,
+   "mantai": 0.84,
+   "boucle": 1.9,
+   "six": 2.76
   }
  },
  {
@@ -147,8 +147,8 @@
   },
   "pause_after": 0,
   "marks": {
-   "corvette": 0.5,
-   "mille": 1.06
+   "corvette": 0.56,
+   "mille": 1.46
   }
  },
  {
@@ -164,10 +164,10 @@
   },
   "pause_after": 0,
   "marks": {
-   "jour": 0.46,
-   "mustang": 1.38,
-   "mieux": 2.26,
-   "six": 2.52
+   "jour": 0.5,
+   "mustang": 1.54,
+   "mieux": 2.46,
+   "six": 3.04
   }
  },
  {
@@ -181,8 +181,8 @@
   },
   "pause_after": 0,
   "marks": {
-   "puissance": 1.0,
-   "appui": 1.94
+   "puissance": 1.08,
+   "appui": 2.06
   }
  }
 ]

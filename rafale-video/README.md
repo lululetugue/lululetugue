@@ -179,11 +179,13 @@ PROJ=macon tools/mux.sh out/video_macon.mp4 out/macon.mp4
 ```
 
 ## N°05 · Porsche 911 GT3 RS
-Même grille musicale, même voix (voix 8), une seule prise. « Manthey » s'écrit « Mantaï » dans `say`.
+Même grille musicale. Voix clonée depuis la voix off des vidéos de l'utilisateur (Demucs pour retirer la musique, puis Chatterbox Multilingual en zéro-shot : `tools/tts_clone.py`, référence `gt3/audio/ref_voice.wav`).
+« Manthey » s'écrit « Mantaï » et « GT3 RS » « gé té trois, ère esse » dans `say`.
 Les photos de voitures (paysage) sont recadrées en 9:16 par `tools/vcut.py` (fond flou + voiture entière) : `img/<clé>_v.jpg`.
 Sources des chiffres et crédits : `gt3/CREDITS.md`. `split_voice.py` épelle désormais les nombres que Whisper écrit en chiffres (« 1250 »), via `num2words`.
 ```
-PROJ=gt3 python tools/tts_kyutai.py cml-tts/fr/1770_1028_000036-0002_enhanced.wav take.wav
+python -m demucs --two-stems=vocals -n htdemucs <audio de la vidéo>.wav   # puis 10 s de parole -> ref_voice.wav
+PROJ=gt3 python tools/tts_clone.py gt3/audio/ref_voice.wav take.wav   # chaque ligne : la meilleure prise
 PROJ=gt3 HF_HUB_OFFLINE=1 python tools/split_voice.py take.wav
 PROJ=gt3 HF_HUB_OFFLINE=1 python tools/automarks.py
 PROJ=gt3 HF_HUB_OFFLINE=1 python tools/pron_check.py

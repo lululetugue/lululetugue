@@ -1,12 +1,12 @@
 {
-  "hook": 0.871,
+  "hook": 0.903,
   "gagne": 0.971,
-  "nom": 0.957,
+  "nom": 0.931,
   "air": 0.893,
-  "drs": 0.961,
-  "ring": 0.868,
-  "chrono": 0.89,
-  "corvette": 1.0,
-  "mustang": 0.912,
-  "fin": 1.0
+  "drs": 0.922,
+  "ring": 0.794,
+  "chrono": 0.902,
+  "corvette": 0.933,
+  "mustang": 0.938,
+  "fin": 0.944
 }
