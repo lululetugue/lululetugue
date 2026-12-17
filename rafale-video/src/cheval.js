@@ -136,55 +136,61 @@ function counter(t0, t1, o) {
 
 // ---------------------------------------------------------------- the cut
 const C = (id) => L[id].cut;
-// 00 · hook: the stone itself, before the first word
-plate(0, 'pierre', { zoom: 0.05, s0: 1.45, ox: -290, oy: -380 });
-title(0, C('intro'), [{ text: 'CETTE PIERRE', size: 210, at: -0.2 }, { text: 'A TOUT CHANGÉ', size: 200, cls: 'r', at: -0.2 }], { y: 1250, cls: 'hook' });
-// 01 · "Un facteur trébuche sur une pierre."
-plate(C('intro'), 'pierre', { zoom: 0.06, s0: 1.9, ox: -380, oy: -560, punch: 0.08 });
-title(C('intro'), Q(M('intro', 'pierre')), [{ text: 'AVRIL 1879', cls: 'k', size: 44 }, { text: 'UN FACTEUR', size: 250 }, { text: 'TRÉBUCHE', size: 270, cls: 'r', at: Q(M('intro', 'pierre') - 0.55) }], { y: 1250 });
-title(Q(M('intro', 'pierre')), C('ca'), [{ text: 'SUR UNE', size: 220 }, { text: 'PIERRE', size: 330, cls: 'r' }], { y: 1250 });
-// "33 ans plus tard, il a construit ça." -> reveal
-plate(C('ca'), 'cp_est', { zoom: 0.05 });
-title(C('ca'), Q(M('ca', 'ca')), [{ text: '33 ANS', size: 330, cls: 'r' }, { text: 'PLUS TARD', size: 230 }]);
-const tReveal = Q(M('ca', 'ca'));
-plate(tReveal, 'facade', { zoom: 0.07, s0: 1.05, punch: 0.14 });
-title(tReveal + 0.25, C('facteur'), [{ text: 'HAUTERIVES · DRÔME', cls: 'k', size: 40 }], { y: 1500 });
-// 02 · who: Ferdinand Cheval, rural postman
-card(C('facteur'), 'portrait', 'FERDINAND<br>CHEVAL', 'FACTEUR RURAL · 1836-1924', {
+const W = (id, k, d = 0) => Q(M(id, k) + d);   // cut on the eighth-note just before a word
+// 00 · hook: the palace itself from frame 0, and the question
+plate(0, 'facade', { zoom: 0.06, s0: 1.0, punch: 0.14 });
+title(0, C('pas'), [{ text: 'QUI A', size: 220, at: -0.2 }, { text: 'CONSTRUIT', size: 250, at: -0.2 }, { text: 'ÇA ?', size: 380, cls: 'r', at: -0.2 }], { y: 1180, cls: 'hook' });
+// "Pas un architecte. Pas un maçon. Un facteur."
+plate(C('pas'), 'j10', { zoom: 0.07, s0: 1.1, punch: 0.1 });
+title(C('pas'), W('pas', 'macon', -0.35), [{ text: 'PAS UN', size: 200 }, { text: 'ARCHITECTE', size: 230 }]);
+plate(W('pas', 'macon', -0.35), 'detail', { zoom: 0.07, s0: 1.2, ox: -80, punch: 0.1 });
+title(W('pas', 'macon', -0.35), W('pas', 'facteur', -0.1), [{ text: 'PAS UN', size: 200 }, { text: 'MAÇON', size: 300 }]);
+card(W('pas', 'facteur', -0.1), 'portrait', 'UN<br>FACTEUR', 'FERDINAND CHEVAL · 1836-1924', {
   img: { left: '140px', top: '40px', width: '800px', height: '1050px', objectFit: 'cover' },
-  upd: (s) => { s.n.style.top = '1050px'; s.n.style.fontSize = '220px'; s.ch.style.top = '1450px'; } });
-plate(Q(M('facteur', 'drome')), 'village', { zoom: 0.06 });
-title(Q(M('facteur', 'drome')), Q(M('facteur', 'trente')), [{ text: 'FACTEUR', size: 240 }, { text: 'DANS LA DRÔME', size: 200, cls: 'r' }]);
-plate(Q(M('facteur', 'trente')), 'village', { zoom: 0.07, s0: 1.35, ox: 140, punch: 0.08 });
-counter(Q(M('facteur', 'trente')), C('poche'), { steps: [{ at: Q(M('facteur', 'trente')), from: 0, to: 30, dur: 0.35, kick: 'PLUS DE', lab: 'KILOMÈTRES', sub: 'À PIED · CHAQUE JOUR' }] });
+  upd: (s) => { s.n.style.top = '1050px'; s.ch.style.top = '1450px'; } });
+// 01 · "Avril 1879. Ferdinand Cheval fait trente kilomètres à pied par jour, dans la Drôme…"
+plate(C('facteur'), 'cp_est', { zoom: 0.06, s0: 1.1, punch: 0.1 });
+title(C('facteur'), W('facteur', 'ferdinand', -0.1), [{ text: 'AVRIL', size: 220 }, { text: '1879', size: 360, cls: 'r' }]);
+plate(W('facteur', 'ferdinand', -0.1), 'cp_est2', { zoom: 0.07, s0: 1.25, ox: -100, punch: 0.08 });
+title(W('facteur', 'ferdinand', -0.1), W('facteur', 'trente', -0.1), [{ text: 'FERDINAND', size: 240 }, { text: 'CHEVAL', size: 300, cls: 'r' }]);
+plate(W('facteur', 'trente', -0.1), 'village', { zoom: 0.07, s0: 1.3, ox: 140, punch: 0.08 });
+counter(W('facteur', 'trente', -0.1), C('pierre'), { steps: [{ at: W('facteur', 'trente', -0.1), from: 0, to: 30, dur: 0.35, kick: 'CHAQUE JOUR', lab: 'KILOMÈTRES À PIED', sub: 'DANS LA DRÔME' }] });
+// 02 · "Et un jour… il trébuche sur une pierre."
+plate(C('pierre'), 'pierre', { zoom: 0.05, s0: 1.45, ox: -290, oy: -380, punch: 0.1 });
+title(C('pierre'), W('pierre', 'trebuche', -0.1), [{ text: 'ET UN', size: 220 }, { text: 'JOUR…', size: 300 }]);
+plate(W('pierre', 'trebuche', -0.1), 'pierre', { zoom: 0.06, s0: 1.9, ox: -380, oy: -560, punch: 0.12 });
+title(W('pierre', 'trebuche', -0.1), W('pierre', 'pierre', -0.1), [{ text: 'IL', size: 200 }, { text: 'TRÉBUCHE', size: 300, cls: 'r' }]);
+title(W('pierre', 'pierre', -0.1), C('poche'), [{ text: 'SUR UNE', size: 220 }, { text: 'PIERRE', size: 340, cls: 'r' }]);
 // 03 · the stone in his pocket, then the wheelbarrow
-plate(C('poche'), 'pierre', { zoom: 0.07, s0: 2.3, ox: -250, oy: -500 });
-title(C('poche'), Q(M('poche', 'poche') - 0.4), [{ text: 'LA PIERRE', size: 220 }, { text: 'SI BIZARRE', size: 280, cls: 'r', at: Q(M('poche', 'bizarre')) }]);
-title(Q(M('poche', 'poche') - 0.4), C('brouette'), [{ text: 'DANS SA', size: 220 }, { text: 'POCHE', size: 330, cls: 'r', at: Q(M('poche', 'poche')) }]);
+plate(C('poche'), 'pierre', { zoom: 0.07, s0: 2.3, ox: -250, oy: -500, punch: 0.1 });
+title(C('poche'), W('poche', 'poche', -0.45), [{ text: 'SI', size: 220 }, { text: 'BIZARRE', size: 320, cls: 'r', at: W('poche', 'bizarre', -0.05) }]);
+title(W('poche', 'poche', -0.45), C('brouette'), [{ text: 'DANS SA', size: 220 }, { text: 'POCHE', size: 330, cls: 'r', at: W('poche', 'poche') }]);
 plate(C('brouette'), 'detail', { zoom: 0.06 });
-title(C('brouette'), Q(M('brouette', 'soir')), [{ text: 'PUIS', size: 220 }, { text: 'D’AUTRES', size: 280 }]);
-plate(Q(M('brouette', 'soir')), 'brouette', { zoom: 0.06, punch: 0.08 });
-title(Q(M('brouette', 'soir')), C('fou'), [{ text: 'LE SOIR', size: 230 }, { text: 'AVEC SA BROUETTE', size: 190, cls: 'r', at: Q(M('brouette', 'brouette')) }]);
-// 04 · "un pauvre fou"
+title(C('brouette'), W('brouette', 'soir', -0.3), [{ text: 'PUIS', size: 220 }, { text: 'D’AUTRES', size: 280 }]);
+plate(W('brouette', 'soir', -0.3), 'brouette', { zoom: 0.06, punch: 0.08 });
+title(W('brouette', 'soir', -0.3), W('brouette', 'brouette', -0.3), [{ text: 'LE SOIR', size: 260 }]);
+title(W('brouette', 'brouette', -0.3), C('fou'), [{ text: 'AVEC SA', size: 220 }, { text: 'BROUETTE', size: 300, cls: 'r' }]);
+// 04 · the neighbours, 33 years alone
 plate(C('fou'), 'cp_nord', { zoom: 0.06, s0: 1.2 });
-title(C('fou'), Q(M('fou', 'fou') - 0.5), [{ text: 'POUR LES', size: 220 }, { text: 'VOISINS', size: 280 }]);
-title(Q(M('fou', 'fou') - 0.5), C('seul'), [{ text: 'UN', size: 200 }, { text: 'PAUVRE FOU', size: 290, cls: 'r' }]);
-plate(C('seul'), 'cp_est2', { zoom: 0.06, s0: 1.25, ox: -100 });
-title(C('seul'), Q(M('seul', 'ans')), [{ text: 'IL BÂTIT', size: 240 }, { text: 'SEUL', size: 330, cls: 'r', at: Q(M('seul', 'seul')) }]);
-counter(Q(M('seul', 'ans')), C('taille'), { steps: [{ at: Q(M('seul', 'ans')), from: 0, to: 33, dur: 0.35, kick: 'PENDANT', lab: 'ANS', sub: 'AVRIL 1879 → 1912' }] });
+title(C('fou'), W('fou', 'pauvre', -0.2), [{ text: 'POUR LES', size: 220 }, { text: 'VOISINS ?', size: 280 }]);
+title(W('fou', 'pauvre', -0.2), C('seul'), [{ text: 'UN', size: 200 }, { text: 'PAUVRE FOU', size: 290, cls: 'r', at: W('fou', 'fou', -0.05) }]);
+plate(C('seul'), 'cp_est2', { zoom: 0.06, s0: 1.5, ox: 160, oy: 60 });
+title(C('seul'), W('seul', 'ans', -0.6), [{ text: 'IL BÂTIT', size: 240 }, { text: 'SEUL', size: 340, cls: 'r', at: W('seul', 'seul', -0.05) }]);
+counter(W('seul', 'ans', -0.6), C('taille'), { steps: [{ at: W('seul', 'ans', -0.6), from: 0, to: 33, dur: 0.35, kick: 'PENDANT', lab: 'ANS', sub: 'AVRIL 1879 → 1912' }] });
 // 05 · the size
-plate(C('taille'), 'j10', { zoom: 0.06 });
+plate(C('taille'), 'sudouest', { zoom: 0.06, s0: 1.1 });
+plate(W('taille', 'douze', -0.1), 'j10', { zoom: 0.07, s0: 1.05, oy: 80, punch: 0.08 });
 counter(C('taille'), C('artistes'), { steps: [
   { at: C('taille'), from: 0, to: 26, dur: 0.35, suf: ' M', kick: 'LE PALAIS IDÉAL', lab: 'DE LONG', sub: '' },
-  { at: Q(M('taille', 'douze')), from: 0, to: 12, dur: 0.3, suf: ' M', kick: 'LE PALAIS IDÉAL', lab: 'DE HAUT', sub: 'DES PIERRES RAMASSÉES SUR SA TOURNÉE' }] });
-// 06 · artists love it, the ministry hates it
+  { at: W('taille', 'douze', -0.1), from: 0, to: 12, dur: 0.3, suf: ' M', kick: 'LE PALAIS IDÉAL', lab: 'DE HAUT', sub: 'DES PIERRES RAMASSÉES SUR SA TOURNÉE' }] });
+// 06 · artists support it, the ministry hates it
 card(C('artistes'), 'detail', 'PICASSO', 'ILS SOUTIENNENT SON ŒUVRE', { cover: true,
   upd: (s, t) => {
-    const n = t >= Q(M('artistes', 'breton')) ? 'PICASSO<br><span style="font-size:.7em">ANDRÉ BRETON</span>' : 'PICASSO';
+    const n = t >= W('artistes', 'breton', -0.1) ? 'PICASSO<br><span style="font-size:.7em">ANDRÉ BRETON</span>' : 'PICASSO';
     if (s.n.innerHTML !== n) s.n.innerHTML = n;
     s.n.style.top = (n.includes('<br>') ? 1000 : 1120) + 'px'; s.ch.style.top = (n.includes('<br>') ? 1440 : 1380) + 'px';
   } });
-const tHid = Q(M('hideux', 'hideux'));
+const tHid = W('hideux', 'hideux', -0.05);
 docShot(C('hideux'), `<h1>RAPPORT<br>SUR LE PALAIS IDÉAL</h1><div class="meta">MINISTÈRE DES AFFAIRES CULTURELLES · 1964</div>
   <div class="row">OBJET : DEMANDE DE CLASSEMENT</div><div class="row">COMMUNE : HAUTERIVES (DRÔME)</div>
   <div class="row" style="margin-top:36px">« LE TOUT EST ABSOLUMENT</div><div class="row">HIDEUX. AFFLIGEANT RAMASSIS</div><div class="row">D’INSANITÉS… »</div>
@@ -200,21 +206,21 @@ docShot(C('hideux'), `<h1>RAPPORT<br>SUR LE PALAIS IDÉAL</h1><div class="meta">
     st.style.visibility = t >= tHid ? 'visible' : 'hidden';
     st.style.transform = `rotate(-12deg) scale(${lerp(1.8, 1, eOutCubic(a)).toFixed(3)})`; st.style.opacity = a;
   } });
-title(C('hideux'), Q(M('hideux', 'rapport')), [{ text: 'MAIS EN', size: 200 }, { text: '1964', size: 380, cls: 'r' }], { y: 1450 });
-title(Q(M('hideux', 'rapport')), tHid, [{ text: 'UN RAPPORT', size: 230 }, { text: 'DU MINISTÈRE', size: 200 }], { y: 1450 });
+title(C('hideux'), W('hideux', 'rapport', -0.1), [{ text: 'MAIS EN', size: 200 }, { text: '1964', size: 380, cls: 'r' }], { y: 1450 });
+title(W('hideux', 'rapport', -0.1), tHid, [{ text: 'UN RAPPORT', size: 230 }, { text: 'DU MINISTÈRE', size: 200 }], { y: 1450 });
 title(tHid, C('malraux'), [{ text: '« ABSOLUMENT', size: 220 }, { text: 'HIDEUX »', size: 330, cls: 'r' }], { y: 1450 });
-// 07 · Malraux, monument historique
+// 07 · five years later: Malraux, monument historique
 plate(C('malraux'), 'facade', { zoom: 0.06, s0: 1.3, ox: 120 });
-title(C('malraux'), Q(M('malraux', 'classe')), [{ text: 'GRÂCE À', size: 200 }, { text: 'MALRAUX', size: 320, cls: 'r', at: Q(M('malraux', 'malraux')) }]);
-plate(Q(M('malraux', 'classe')), 'malraux', { zoom: 0.06, punch: 0.08 });
-title(Q(M('malraux', 'classe')), C('tombeau'), [{ text: 'MONUMENT', size: 260 }, { text: 'HISTORIQUE', size: 250, cls: 'r' },
-  { text: '1969', size: 200, at: Q(M('malraux', 'annee')) }]);
+title(C('malraux'), W('malraux', 'malraux', -0.1), [{ text: 'CINQ ANS', size: 240 }, { text: 'PLUS TARD ?', size: 230 }]);
+title(W('malraux', 'malraux', -0.1), W('malraux', 'monument', -0.3), [{ text: 'ANDRÉ', size: 200 }, { text: 'MALRAUX', size: 320, cls: 'r' }]);
+plate(W('malraux', 'monument', -0.3), 'malraux', { zoom: 0.06, punch: 0.08 });
+title(W('malraux', 'monument', -0.3), C('tombeau'), [{ text: 'MONUMENT', size: 260 }, { text: 'HISTORIQUE', size: 250, cls: 'r' }, { text: '1969', size: 200 }]);
 // 08 · his own tomb
 plate(C('tombeau'), 'portrait', { zoom: 0.06, s0: 1.15 });
-title(C('tombeau'), Q(M('tombeau', 'huit')), [{ text: 'ET LE', size: 220 }, { text: 'FACTEUR ?', size: 290, cls: 'r' }]);
-counter(Q(M('tombeau', 'huit')), Q(M('tombeau', 'tombeau') - 0.4), { steps: [{ at: Q(M('tombeau', 'huit')), from: 0, to: 8, dur: 0.3, kick: 'ENCORE', lab: 'ANS DE PLUS', sub: '1914 → 1922' }] });
-plate(Q(M('tombeau', 'tombeau') - 0.4), 'cp_tombe', { zoom: 0.07, s0: 1.1, punch: 0.1 });
-title(Q(M('tombeau', 'tombeau') - 0.4), C('fin'), [{ text: 'SON PROPRE', size: 230 }, { text: 'TOMBEAU', size: 320, cls: 'r', at: Q(M('tombeau', 'tombeau')) }]);
+title(C('tombeau'), W('tombeau', 'huit', -0.1), [{ text: 'ET LE', size: 220 }, { text: 'FACTEUR ?', size: 290, cls: 'r' }]);
+counter(W('tombeau', 'huit', -0.1), W('tombeau', 'tombeau', -0.5), { steps: [{ at: W('tombeau', 'huit', -0.1), from: 0, to: 8, dur: 0.3, kick: 'ENCORE', lab: 'ANS DE PLUS', sub: '1914 → 1922' }] });
+plate(W('tombeau', 'batir', -0.1), 'cp_tombe', { zoom: 0.07, s0: 1.1, punch: 0.1 });
+title(W('tombeau', 'tombeau', -0.5), C('fin'), [{ text: 'SON PROPRE', size: 230 }, { text: 'TOMBEAU', size: 320, cls: 'r', at: W('tombeau', 'tombeau', -0.05) }]);
 // finale: eighth-note strobe of the photographs under the last line, brand on the final hit
 const strobe = ['facade', 'cp_est', 'j10', 'detail', 'sudouest', 'cp_nord', 'village', 'cp_est2', 'portrait', 'brouette'];
 for (let i = 0, t = C('fin'); t < FINAL - 0.05; i++) {
@@ -222,8 +228,8 @@ for (let i = 0, t = C('fin'); t < FINAL - 0.05; i++) {
   plate(t, strobe[i % strobe.length], { zoom: 0.05, punch: 0.07 });
   t += dur;
 }
-title(C('fin'), FINAL, [{ text: 'LE PAUVRE FOU', size: 220 }, { text: 'AVAIT BÂTI', size: 200, at: Q(M('fin', 'fou') + 0.3) },
-  { text: 'UN PALAIS', size: 300, cls: 'r', at: Q(M('fin', 'palais')) }]);
+title(C('fin'), FINAL, [{ text: 'LE PAUVRE FOU', size: 220 }, { text: 'AVAIT BÂTI', size: 200, at: W('fin', 'palais', -0.6) },
+  { text: 'UN PALAIS', size: 300, cls: 'r', at: W('fin', 'palais', -0.05) }]);
 const cta = el('cta', '<b>N°04</b> QUI ENSUITE ? DIS-LE EN COMMENTAIRE ↓', $('#txt'));
 add((t) => { const v = t >= B(109) && t < FINAL; cta.style.visibility = v ? 'visible' : 'hidden'; cta.style.opacity = P(t, B(109), 0.15); });
 endShot(FINAL);

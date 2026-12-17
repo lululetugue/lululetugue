@@ -12,3 +12,4 @@ assets/rafale.blend1
 out/video_*.mp4
 out/*_voice.wav
 out/*_frames/
+out/*_takes/

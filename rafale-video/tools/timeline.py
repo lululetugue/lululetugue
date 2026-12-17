@@ -35,9 +35,31 @@ def next_grid(t, step):
     return i
 
 
+FLOW = any("pause_after" in l for l in lines)   # continuous narration: lines follow each other
+FLOW_START = 0.25                                 # with their own pauses; the picture cuts on
+if FLOW:                                          # the beat at (or just before) each line
+    speech = sum(dur[l["id"]] for l in lines)
+    pauses = sum(l.get("pause_after", 0) for l in lines[:-1])
+    room = FINAL_HIT - 0.35 - FLOW_START - speech
+    squeeze = min(1.0, room / pauses) if pauses else 1.0
+    assert squeeze > 0.5, f"narration too long: {speech:.2f}s of speech + {pauses:.2f}s of pauses"
+    if squeeze < 1:
+        print(f"pauses scaled by {squeeze:.2f} to fit")
+
 out, t, cuts = {}, 0.0, []
-for line in lines:
+for n, line in enumerate(lines):
     d = dur[line["id"]]
+    if FLOW:
+        start = FLOW_START if n == 0 else t + squeeze * lines[n - 1].get("pause_after", 0)
+        i = DOWN
+        while beat(i + 1) <= start + 0.05:
+            i += 1
+        if line["section"]:
+            cuts.append(round(beat(i), 3))
+        out[line["id"]] = {"start": round(start, 3), "dur": d, "end": round(start + d, 3), "beat": i, "cut": round(beat(i), 3),
+                           "marks": {k: round(start + v, 3) for k, v in line["marks"].items()}}
+        t = start + d
+        continue
     if "beat" in line:              # pinned to a beat of the music (the picture is cut around it)
         i = line["beat"]
         assert beat(i) + LEAD >= t, f"{line['id']} would overlap the previous line ({t:.2f}s)"

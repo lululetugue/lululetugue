@@ -150,8 +150,12 @@ PROJ=durif tools/mux.sh out/video_durif.mp4 out/durif.mp4
 ## N°03 · Le Facteur Cheval
 Même grille musicale, même voix. Photos Wikimedia Commons (cartes postales d'époque, photos libres) : `cheval/CREDITS.md`.
 ```
-PROJ=cheval python tools/tts.py <voices>/fr_FR-tom-medium.onnx 0.85
-PROJ=cheval python tools/timeline.py
+# voix expressive : Chatterbox Multilingual (MIT), phrase par phrase, timbre de référence = voix Piper « tom »
+# (pip install chatterbox-tts faster-whisper "setuptools<81" dans un venv à part)
+PROJ=cheval python tools/tts_expressive.py cheval/audio/ref_voice.wav --takes 3   # 3-5 prises/phrase, Whisper garde la meilleure
+PROJ=cheval python3 tools/vo_fit.py 0.65          # tempo par ligne (narration.json "tempo"), pauses x0.65
+PROJ=cheval HF_HUB_OFFLINE=1 python tools/automarks.py   # temps des mots -> "marks"
+PROJ=cheval python tools/timeline.py              # narration continue : lignes enchaînées avec leurs pauses
 PROJ=cheval python tools/commons_import.py <dossier des images téléchargées>   # cheval/img + crédits
 PAGE=cheval.html OUT=video_cheval.mp4 node tools/render.mjs 3 30
 python tools/still.py out/video_cheval.mp4                                     # aucun plan figé
