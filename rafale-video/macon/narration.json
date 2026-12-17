@@ -1,0 +1,172 @@
+[
+ {
+  "id": "hook",
+  "section": true,
+  "text": "Mozart. George Washington. Voltaire.",
+  "say": "Mozart. George Washington. Voltaire.",
+  "find": {
+   "mozart": "mozart",
+   "washington": "washington",
+   "voltaire": "voltaire"
+  },
+  "marks": {
+   "mozart": 0.0,
+   "washington": 1.14,
+   "voltaire": 1.98
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "meme",
+  "section": false,
+  "text": "Tous membres de la même société.",
+  "say": "Tous membres de la même société.",
+  "find": {
+   "tous": "tous",
+   "societe": "societe"
+  },
+  "marks": {
+   "tous": 0.0,
+   "societe": 0.94
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "loges",
+  "section": true,
+  "text": "Au Moyen Âge, les bâtisseurs de cathédrales s'organisent en loges, avec des signes secrets pour se reconnaître.",
+  "say": "Au Moyen Âge, les bâtisseurs de cathédrales s'organisent en loges, avec des signes secrets pour se reconnaître.",
+  "find": {
+   "batisseurs": "batisseurs",
+   "loges": "loges",
+   "signes": "signes"
+  },
+  "marks": {
+   "batisseurs": 1.46,
+   "loges": 3.52,
+   "signes": 4.6
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "londres",
+  "section": true,
+  "text": "En 1717, à Londres, quatre loges s'unissent dans une taverne. La franc-maçonnerie moderne est née.",
+  "say": "En dix-sept cent dix-sept, à Londres, quatre loges s'unissent dans une taverne. La franc-maçonnerie moderne est née.",
+  "find": {
+   "londres": "londres",
+   "quatre": "quatre|4",
+   "taverne": "taverne",
+   "franc": "franc",
+   "nee": "nee"
+  },
+  "marks": {
+   "londres": 2.12,
+   "quatre": 2.76,
+   "taverne": 4.44,
+   "franc": 5.42,
+   "nee": 6.76
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "symboles",
+  "section": true,
+  "text": "Ses symboles : l'équerre, le compas… et le Grand Architecte de l'Univers.",
+  "say": "Ses symboles : l'équerre, le compas… et le Grand Architecte de l'Univers.",
+  "find": {
+   "equerre": "equerre",
+   "compas": "compas",
+   "architecte": "architecte"
+  },
+  "marks": {
+   "equerre": 1.0,
+   "compas": 1.76,
+   "architecte": 2.96
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "pape",
+  "section": true,
+  "text": "Mais dès 1738, le pape l'interdit, sous peine d'excommunication.",
+  "say": "Mais dès dix-sept cent trente-huit, le pape l'interdit, sous peine d'excommunication.",
+  "find": {
+   "annee": "dix|1738",
+   "pape": "pape",
+   "excom": "excommunication"
+  },
+  "marks": {
+   "annee": 0.62,
+   "pape": 2.26,
+   "excom": 3.82
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "voltaire",
+  "section": true,
+  "text": "En France, Voltaire est initié à 83 ans… quelques semaines avant sa mort.",
+  "say": "En France, Voltaire est initié à quatre-vingt-trois ans… quelques semaines avant sa mort.",
+  "find": {
+   "voltaire": "voltaire",
+   "ans": "quatre|83",
+   "mort": "mort"
+  },
+  "marks": {
+   "voltaire": 1.12,
+   "ans": 2.24,
+   "mort": 4.94
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "vichy",
+  "section": true,
+  "text": "En 1940, Vichy la dissout, et publie les noms de ses dignitaires au Journal officiel.",
+  "say": "En mille neuf cent quarante, Vichy la dissout, et publie les noms de ses dignitaires au Journal officiel.",
+  "find": {
+   "vichy": "vichy|vichi",
+   "dissout": "dissout|disso",
+   "noms": "noms|nom",
+   "journal": "journal"
+  },
+  "marks": {
+   "vichy": 1.86,
+   "dissout": 2.36,
+   "noms": 3.64,
+   "journal": 4.98
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "auj",
+  "section": true,
+  "text": "Aujourd'hui ? Plusieurs millions de membres dans le monde.",
+  "say": "Aujourd'hui ? Plusieurs millions de membres dans le monde.",
+  "find": {
+   "millions": "millions",
+   "monde": "monde"
+  },
+  "marks": {
+   "millions": 1.6,
+   "monde": 3.02
+  },
+  "pause_after": 0
+ },
+ {
+  "id": "fin",
+  "section": false,
+  "text": "Une société secrète ? Eux préfèrent dire… discrète.",
+  "say": "Une société secrète ? Eux préfèrent dire… discrète.",
+  "find": {
+   "secrete": "secrete",
+   "discrete": "discrete"
+  },
+  "marks": {
+   "secrete": 0.72,
+   "discrete": 2.7
+  },
+  "pause_after": 0
+ }
+]

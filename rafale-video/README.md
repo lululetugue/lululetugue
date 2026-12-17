@@ -162,3 +162,16 @@ PAGE=cheval.html OUT=video_cheval.mp4 node tools/render.mjs 3 30
 python tools/still.py out/video_cheval.mp4                                     # aucun plan figé
 PROJ=cheval tools/mux.sh out/video_cheval.mp4 out/cheval.mp4
 ```
+
+## N°04 · La franc-maçonnerie
+Même grille musicale, voix Kyutai (voix 8, `cml-tts/fr/1770…`) lue d'une seule prise. Images Wikimedia Commons : `macon/CREDITS.md`.
+```
+PROJ=macon python tools/tts_kyutai.py cml-tts/fr/1770_1028_000036-0002_enhanced.wav take.wav
+PROJ=macon HF_HUB_OFFLINE=1 python tools/split_voice.py take.wav
+PROJ=macon HF_HUB_OFFLINE=1 python tools/automarks.py
+PROJ=macon python tools/timeline.py
+PROJ=macon python tools/commons_import.py <dossier des images téléchargées>
+PAGE=macon.html OUT=video_macon.mp4 node tools/render.mjs 3 30
+python tools/still.py out/video_macon.mp4
+PROJ=macon tools/mux.sh out/video_macon.mp4 out/macon.mp4
+```

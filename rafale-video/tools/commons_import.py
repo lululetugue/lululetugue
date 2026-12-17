@@ -42,11 +42,17 @@ for key, m in meta.items():
     if im.mode in ("RGBA", "LA", "P"):          # transparent PNG -> on black
         im = im.convert("RGBA"); bg = Image.new("RGB", im.size, (0, 0, 0)); bg.paste(im, mask=im.split()[3]); im = bg
     im.convert("RGB").save(proj / "img" / f"{key}.jpg", quality=88)
-    lic = " / ".join(m.get("license") or ["?"])
-    lic = {"PDM / Public domain": "domaine public", "Public domain": "domaine public",
-           "No restrictions": "pas de restriction connue"}.get(lic, lic)
+    lics = m.get("license") or ["?"]
+    if any("public domain" in x.lower() for x in lics):
+        lic = "domaine public"
+    elif lics == ["No restrictions"]:
+        lic = "pas de restriction connue"
+    else:                                        # several licences offered: credit under the first CC one
+        lic = next((x for x in lics if x.startswith("CC")), lics[0])
     author = re.sub(r"\s*\(\d{4}[–-]\d{0,4}\)\s*", "", m.get("author", "?")).strip()
-    author = re.sub(r"^(Unknown|Auteur inconnu)\b.*", "auteur inconnu", author, flags=re.I)[:60]
+    author = re.sub(r"^Creator:", "", author)
+    author = re.sub(r"^(Unknown|Auteur inconnu|anonymous|anonyme|\?)(\b.*|$)", "auteur inconnu", author, flags=re.I)
+    author = re.sub(r"\.? Agence photographique.*", "", author)[:60]
     credits[key] = f"{author} · {lic}"
     rows.append(f"| img/{key}.jpg | File:{m['file']} | {author} | {lic} |")
     print(f"{key:10s} {im.size}  {credits[key]}")
