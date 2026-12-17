@@ -1,0 +1,130 @@
+[
+ {
+  "id": "intro",
+  "section": true,
+  "text": "Un facteur trébuche sur une pierre.",
+  "say": "Un facteur trébuche sur une pierre.",
+  "marks": {
+   "pierre": 1.3
+  }
+ },
+ {
+  "id": "ca",
+  "section": false,
+  "text": "33 ans plus tard, il a construit ça.",
+  "say": "Trente-trois ans plus tard, il a construit ça.",
+  "marks": {
+   "construit": 1.54,
+   "ca": 2.04
+  }
+ },
+ {
+  "id": "facteur",
+  "section": true,
+  "text": "Ferdinand Cheval. Facteur dans la Drôme : plus de 30 kilomètres à pied par jour.",
+  "say": "Ferdinand Cheval. Facteur dans la Drôme : plus de trente kilomètres à pied par jour.",
+  "marks": {
+   "facteur": 1.54,
+   "drome": 2.58,
+   "trente": 3.44,
+   "pied": 4.44
+  }
+ },
+ {
+  "id": "poche",
+  "section": true,
+  "text": "La pierre est si bizarre qu'il la met dans sa poche.",
+  "marks": {
+   "bizarre": 0.96,
+   "poche": 2.1
+  }
+ },
+ {
+  "id": "brouette",
+  "section": false,
+  "text": "Puis d'autres. Et il revient le soir, avec sa brouette.",
+  "marks": {
+   "soir": 1.52,
+   "brouette": 2.4
+  }
+ },
+ {
+  "id": "fou",
+  "section": true,
+  "text": "Pour les voisins, c'est un pauvre fou.",
+  "marks": {
+   "fou": 1.72
+  }
+ },
+ {
+  "id": "seul",
+  "section": false,
+  "text": "Il bâtit seul, pendant 33 ans.",
+  "say": "Il bâtit seul, pendant trente-trois ans.",
+  "marks": {
+   "seul": 0.48,
+   "ans": 1.1
+  }
+ },
+ {
+  "id": "taille",
+  "section": true,
+  "text": "26 mètres de long. 12 de haut.",
+  "say": "Vingt-six mètres de long. Douze de haut.",
+  "marks": {
+   "long": 0.98,
+   "douze": 1.46
+  }
+ },
+ {
+  "id": "artistes",
+  "section": true,
+  "text": "Picasso et André Breton le soutiennent.",
+  "marks": {
+   "picasso": 0.0,
+   "breton": 0.62
+  }
+ },
+ {
+  "id": "hideux",
+  "section": false,
+  "text": "Mais en 1964, un rapport du ministère : « absolument hideux ».",
+  "say": "Mais en dix-neuf cent soixante-quatre, un rapport du ministère : absolument hideux.",
+  "marks": {
+   "1964": 0.36,
+   "rapport": 1.9,
+   "hideux": 3.22
+  }
+ },
+ {
+  "id": "malraux",
+  "section": true,
+  "text": "Grâce à Malraux, il est classé monument historique en 1969.",
+  "say": "Grâce à Malraux, il est classé monument historique en dix-neuf cent soixante-neuf.",
+  "marks": {
+   "malraux": 0.5,
+   "classe": 1.44,
+   "annee": 2.68
+  }
+ },
+ {
+  "id": "tombeau",
+  "section": true,
+  "text": "Et le facteur ? Il passe 8 ans de plus… à construire son propre tombeau.",
+  "say": "Et le facteur ? Il passe huit ans de plus, à construire son propre tombeau.",
+  "marks": {
+   "huit": 1.44,
+   "construire": 2.76,
+   "tombeau": 3.72
+  }
+ },
+ {
+  "id": "fin",
+  "section": false,
+  "text": "Le pauvre fou avait bâti un palais.",
+  "marks": {
+   "fou": 0.52,
+   "palais": 1.52
+  }
+ }
+]

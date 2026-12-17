@@ -146,3 +146,14 @@ PROJ=durif python tools/clipcut.py <vidéos sources>                    # extrai
 PAGE=durif.html OUT=video_durif.mp4 node tools/render.mjs 3 30
 PROJ=durif tools/mux.sh out/video_durif.mp4 out/durif.mp4
 ```
+
+## N°03 · Le Facteur Cheval
+Même grille musicale, même voix. Photos Wikimedia Commons (cartes postales d'époque, photos libres) : `cheval/CREDITS.md`.
+```
+PROJ=cheval python tools/tts.py <voices>/fr_FR-tom-medium.onnx 0.85
+PROJ=cheval python tools/timeline.py
+PROJ=cheval python tools/commons_import.py <dossier des images téléchargées>   # cheval/img + crédits
+PAGE=cheval.html OUT=video_cheval.mp4 node tools/render.mjs 3 30
+python tools/still.py out/video_cheval.mp4                                     # aucun plan figé
+PROJ=cheval tools/mux.sh out/video_cheval.mp4 out/cheval.mp4
+```
