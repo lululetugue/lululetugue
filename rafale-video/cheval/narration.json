@@ -8,7 +8,7 @@
    "ca": "ça"
   },
   "marks": {
-   "ca": 1.54
+   "ca": 0.82
   },
   "parts": [
    {
@@ -32,9 +32,9 @@
    "facteur": "facteur"
   },
   "marks": {
-   "archi": 0.78,
-   "macon": 1.86,
-   "facteur": 2.68
+   "archi": 0.8,
+   "macon": 2.0,
+   "facteur": 2.86
   },
   "parts": [
    {
@@ -70,9 +70,9 @@
    "drome": "drôme"
   },
   "marks": {
-   "ferdinand": 1.9,
-   "trente": 2.84,
-   "drome": 5.28
+   "ferdinand": 2.24,
+   "trente": 3.08,
+   "drome": 5.1
   },
   "parts": [
    {
@@ -101,8 +101,8 @@
    "pierre": "pierre"
   },
   "marks": {
-   "trebuche": 1.06,
-   "pierre": 1.86
+   "trebuche": 1.34,
+   "pierre": 2.16
   },
   "parts": [
    {
@@ -131,8 +131,8 @@
    "poche": "poche"
   },
   "marks": {
-   "bizarre": 1.02,
-   "poche": 2.58
+   "bizarre": 1.04,
+   "poche": 2.62
   },
   "parts": [
    {
@@ -161,8 +161,8 @@
    "brouette": "brouette"
   },
   "marks": {
-   "soir": 1.66,
-   "brouette": 2.72
+   "soir": 1.84,
+   "brouette": 2.92
   },
   "parts": [
    {
@@ -191,8 +191,8 @@
    "fou": "fou"
   },
   "marks": {
-   "pauvre": 1.46,
-   "fou": 1.78
+   "pauvre": 1.86,
+   "fou": 2.32
   },
   "parts": [
    {
@@ -221,8 +221,8 @@
    "ans": "ans"
   },
   "marks": {
-   "seul": 1.5,
-   "ans": 3.14
+   "seul": 1.76,
+   "ans": 3.46
   },
   "parts": [
    {
@@ -250,7 +250,7 @@
    "douze": "douze|12"
   },
   "marks": {
-   "douze": 1.5
+   "douze": 1.76
   },
   "parts": [
    {
@@ -280,7 +280,7 @@
   },
   "marks": {
    "picasso": 0.0,
-   "breton": 1.4
+   "breton": 1.6
   },
   "parts": [
    {
@@ -304,9 +304,9 @@
    "hideux": "hideux|i2|idee"
   },
   "marks": {
-   "annee": 0.26,
-   "rapport": 1.62,
-   "hideux": 3.25
+   "annee": 0.58,
+   "rapport": 2.58,
+   "hideux": 4.27
   },
   "parts": [
    {
@@ -337,8 +337,8 @@
    "cinq": "cinq|5"
   },
   "marks": {
-   "malraux": 1.98,
-   "classer": 2.56,
+   "malraux": 2.0,
+   "classer": 2.58,
    "monument": 2.98,
    "cinq": 0.0
   },
@@ -370,9 +370,9 @@
    "tombeau": "tombeau"
   },
   "marks": {
-   "huit": 1.84,
-   "batir": 3.32,
-   "tombeau": 4.18
+   "huit": 1.92,
+   "batir": 3.22,
+   "tombeau": 4.06
   },
   "parts": [
    {
@@ -407,8 +407,8 @@
    "palais": "palais"
   },
   "marks": {
-   "fou": 0.88,
-   "palais": 2.2
+   "fou": 0.82,
+   "palais": 1.96
   },
   "parts": [
    {
