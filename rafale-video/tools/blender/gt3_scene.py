@@ -51,81 +51,9 @@ def vlerp(a, b, t):
 
 
 # ------------------------------------------------------------------------------------------- scene
-def build():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    bpy.ops.import_scene.gltf(filepath=str(ASSET / "gt3rs.glb"))
-    top = bpy.data.objects["RootNode_2"]
-    groups = {o.name.replace("TwiXeR_992_", "").rsplit("_", 1)[0]: o for o in top.children}
-
-    def grp(*keys):
-        return [o for k, o in groups.items() if any(k.startswith(x) for x in keys)]
-
-    def pivot(name, loc, parent=None):
-        e = bpy.data.objects.new(name, None); sc.collection.objects.link(e)
-        e.location = loc
-        if parent:
-            e.parent = parent; e.matrix_parent_inverse = parent.matrix_world.inverted()
-        return e
-
-    def attach(objs, piv):
-        bpy.context.view_layer.update()
-        for o in objs:
-            mw = o.matrix_world.copy(); o.parent = piv; o.matrix_world = mw
-
-    car = pivot("CAR", (0, 0, 0))                  # whole car: moves on the floor
-    body = pivot("BODY", (0, 0, 0.3), car)          # everything but the wheels: ride height, roll, pitch
-    bpy.context.view_layer.update()
-    wheels = {}
-    for tag, (x, y) in {"FL": (0.77, -1.165), "FR": (-0.77, -1.165), "RL": (0.77, 1.29), "RR": (-0.77, 1.29)}.items():
-        wheels[tag] = pivot("WHEEL_" + tag, (x, y, 0.3), car)
-    spin = [o for o in top.children if o.name.startswith("Object_4.") or "chrome_wheels" in o.name]
-    for o in spin:
-        c = o.matrix_world.translation
-        tag = ("F" if c.y < 0 else "R") + ("L" if c.x > 0 else "R")
-        attach([o], wheels[tag])
-    rest = [o for o in top.children if o not in spin]
-    attach(rest, body)
-
-    door = {}
-    for s, sx in (("L", 1), ("R", -1)):
-        d = pivot("DOOR_" + s, (sx * 0.86, -0.62, 0.55), body)
-        attach(grp(f"gt3rs_door_{s}", f"door_{s}_", f"doorpanel_{s}_", f"mirror_{s}"), d)
-        g = pivot("GLASS_" + s, (sx * 0.66, 0.1, 1.0), d)
-        attach(grp(f"doorglass_{s}_"), g)
-        door[s] = (d, g)
-    hood = pivot("HOOD", (0, -0.68, 0.88), body)
-    attach(grp("gt3rs_carbon_hood"), hood)
-    lid = pivot("LID", (0, 1.63, 0.99), body)
-    attach(grp("gt3rs_tailgate", "gt3rs_carbon_Wing", "gt3rs_left_leg", "gt3rs_right_leg"), lid)
-    # DRS: the upper element of the wing (carbon trailing plane), hinged at its leading edge
-    wing = groups.get("gt3rs_carbon_Wing")
-    flap = pivot("FLAP", (0, 2.14, 1.25), lid)
-    attach([c for c in wing.children if any(m.name.startswith("TwiXeR_992_carbon_roof") for c2 in c.children_recursive
-                                             if c2.type == "MESH" for m in c2.data.materials)], flap)
-
-    # --- anchors for the on-screen annotations (rest positions, they follow their part)
-    anchors = {}
-    for name, par, loc in (("engine", body, (0, 1.92, 0.86)), ("door", door["L"][0], (0.92, -0.15, 0.62)),
-                           ("wing", lid, (-0.55, 2.2, 1.3)), ("flap", flap, (0.3, 2.22, 1.29)),
-                           ("louvres", body, (-0.78, -1.15, 0.78)), ("hood", hood, (0, -1.4, 0.86)),
-                           ("tyre", wheels["RL"], (0.95, 1.29, 0.3))):
-        anchors[name] = pivot("ANCHOR_" + name, loc, par)
-
-    # --- materials: clear coat on the paint, slightly darker tyres
-    for m in bpy.data.materials:
-        if not m.use_nodes:
-            continue
-        b = m.node_tree.nodes.get("Principled BSDF")
-        if not b:
-            continue
-        if "carPaint" in m.name:
-            b.inputs["Coat Weight"].default_value = 1.0
-            b.inputs["Coat Roughness"].default_value = 0.03
-            b.inputs["Roughness"].default_value = 0.32
-        if "Scene_-_Root" in m.name:
-            b.inputs["Roughness"].default_value = 0.85
-
+def studio(sc):
+    """black studio shared by every car: HDRI light, dark backdrop, glossy floor fading out, red rims, smoke cards,
+    camera, Cycles settings"""
     # --- studio: HDRI light, dark backdrop for the camera, glossy black floor, red rim lights
     w = bpy.data.worlds.new("studio"); sc.world = w; w.use_nodes = True; nt = w.node_tree
     env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(str(ASSET / "studio.hdr"))
@@ -216,7 +144,97 @@ def build():
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"
-    return dict(car=car, body=body, wheels=wheels, door=door, hood=hood, lid=lid, flap=flap, cam=co, cards=cards, bay=bay, anchors=anchors)
+    return dict(cam=co, cards=cards, bay=bay)
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    bpy.ops.import_scene.gltf(filepath=str(ASSET / "gt3rs.glb"))
+    top = bpy.data.objects["RootNode_2"]
+    groups = {o.name.replace("TwiXeR_992_", "").rsplit("_", 1)[0]: o for o in top.children}
+
+    def grp(*keys):
+        return [o for k, o in groups.items() if any(k.startswith(x) for x in keys)]
+
+    def pivot(name, loc, parent=None):
+        e = bpy.data.objects.new(name, None); sc.collection.objects.link(e)
+        e.location = loc
+        if parent:
+            e.parent = parent; e.matrix_parent_inverse = parent.matrix_world.inverted()
+        return e
+
+    def attach(objs, piv):
+        bpy.context.view_layer.update()
+        for o in objs:
+            mw = o.matrix_world.copy(); o.parent = piv; o.matrix_world = mw
+
+    car = pivot("CAR", (0, 0, 0))                  # whole car: moves on the floor
+    body = pivot("BODY", (0, 0, 0.3), car)          # everything but the wheels: ride height, roll, pitch
+    bpy.context.view_layer.update()
+    wheels = {}
+    for tag, (x, y) in {"FL": (0.77, -1.165), "FR": (-0.77, -1.165), "RL": (0.77, 1.29), "RR": (-0.77, 1.29)}.items():
+        wheels[tag] = pivot("WHEEL_" + tag, (x, y, 0.3), car)
+    spin = [o for o in top.children if o.name.startswith("Object_4.") or "chrome_wheels" in o.name]
+    for o in spin:
+        c = o.matrix_world.translation
+        tag = ("F" if c.y < 0 else "R") + ("L" if c.x > 0 else "R")
+        attach([o], wheels[tag])
+    rest = [o for o in top.children if o not in spin]
+    attach(rest, body)
+
+    door = {}
+    for s, sx in (("L", 1), ("R", -1)):
+        d = pivot("DOOR_" + s, (sx * 0.86, -0.62, 0.55), body)
+        attach(grp(f"gt3rs_door_{s}", f"door_{s}_", f"doorpanel_{s}_", f"mirror_{s}"), d)
+        g = pivot("GLASS_" + s, (sx * 0.66, 0.1, 1.0), d)
+        attach(grp(f"doorglass_{s}_"), g)
+        door[s] = (d, g)
+    hood = pivot("HOOD", (0, -0.68, 0.88), body)
+    attach(grp("gt3rs_carbon_hood"), hood)
+    lid = pivot("LID", (0, 1.63, 0.99), body)
+    attach(grp("gt3rs_tailgate", "gt3rs_carbon_Wing", "gt3rs_left_leg", "gt3rs_right_leg"), lid)
+    # DRS: the upper element of the wing (carbon trailing plane), hinged at its leading edge
+    wing = groups.get("gt3rs_carbon_Wing")
+    flap = pivot("FLAP", (0, 2.14, 1.25), lid)
+    attach([c for c in wing.children if any(m.name.startswith("TwiXeR_992_carbon_roof") for c2 in c.children_recursive
+                                             if c2.type == "MESH" for m in c2.data.materials)], flap)
+
+    # --- anchors for the on-screen annotations (rest positions, they follow their part)
+    anchors = {}
+    for name, par, loc in (("engine", body, (0, 1.92, 0.86)), ("door", door["L"][0], (0.92, -0.15, 0.62)),
+                           ("wing", lid, (-0.55, 2.2, 1.3)), ("flap", flap, (0.3, 2.22, 1.29)),
+                           ("louvres", body, (-0.78, -1.15, 0.78)), ("hood", hood, (0, -1.4, 0.86)),
+                           ("tyre", wheels["RL"], (0.95, 1.29, 0.3))):
+        anchors[name] = pivot("ANCHOR_" + name, loc, par)
+
+    # --- materials: clear coat on the paint, slightly darker tyres
+    for m in bpy.data.materials:
+        if not m.use_nodes:
+            continue
+        b = m.node_tree.nodes.get("Principled BSDF")
+        if not b:
+            continue
+        if "carPaint" in m.name:
+            b.inputs["Coat Weight"].default_value = 1.0
+            b.inputs["Coat Roughness"].default_value = 0.03
+            b.inputs["Roughness"].default_value = 0.32
+        if "Scene_-_Root" in m.name:
+            b.inputs["Roughness"].default_value = 0.85
+
+    st = studio(sc)
+    # lane markings (run shot): thin glowing dashes on the floor, hidden until used
+    dm = bpy.data.materials.new("dash"); dm.use_nodes = True; dnt = dm.node_tree
+    for nd in list(dnt.nodes):
+        dnt.nodes.remove(nd)
+    de = dnt.nodes.new("ShaderNodeEmission"); de.inputs[1].default_value = 2.2
+    do = dnt.nodes.new("ShaderNodeOutputMaterial"); dnt.links.new(de.outputs[0], do.inputs[0])
+    dashes = []
+    for i in range(80):
+        bpy.ops.mesh.primitive_plane_add(size=1); dsh = bpy.context.object; dsh.name = f"DASH_{i:02d}"
+        dsh.scale = (0.1, 3.0, 1); dsh.data.materials.append(dm); dsh.hide_render = True; dsh.visible_shadow = False
+        dashes.append((dsh, (-5.25, -1.75, 1.75, 5.25)[i % 4], (i // 4) * 6.0 + (i % 4) * 1.5))
+    return dict(dashes=dashes, car=car, body=body, wheels=wheels, door=door, hood=hood, lid=lid, flap=flap, cam=st["cam"], cards=st["cards"], bay=st["bay"], anchors=anchors)
 
 
 # ------------------------------------------------------------------------------------------- rig state
@@ -245,6 +263,11 @@ def pose(R, t, s):
     cam.rotation_euler = q.to_euler()
     cam.data.lens = s.get("lens", 40)
     cam.data.dof.focus_distance = (Vector(s.get("focus", s["look"])) - cam.location).length
+    # lane markings streaming past (the car stands still, the road moves)
+    for dsh, x0, y0 in R["dashes"]:
+        dsh.hide_render = "dash" not in s
+        if "dash" in s:
+            dsh.location = Vector((x0, (y0 + s["dash"]) % 120.0 - 60.0, -0.072))
     # smoke cards
     for c in R["cards"]:
         c.hide_render = True
@@ -317,6 +340,14 @@ def s_drs(t, d):           # the wing, close: the flap opens
     return dict(cam=(lerp(2.1, 1.4, u), lerp(3.6, 3.3, u), lerp(1.05, 1.15, u)), look=(0.1, 2.0, 1.16), lens=44, croll=lerp(7, 4, u),
                 flap=ease((t - 1.75) / 0.35), focus=(0.4, 2.1, 1.28))
 
+def s_run(t, d):           # "kit Manthey": flat out, low front 3/4 tracking shot, wheels spinning, the road streams past
+    u = t / d
+    a = math.radians(lerp(-28, -48, ease(u)))
+    r = lerp(5.6, 5.0, u)
+    return dict(cam=(r * math.sin(a), -r * math.cos(a), 0.5 + 0.02 * math.sin(t * 31)), look=(0, 0.2, 0.5), lens=30,
+                spin=t * 95, dash=t * 40.0, pitch=0.25 * math.sin(t * 9), roll=0.3 * math.sin(t * 7), drop=0.012,
+                focus=(0.5, -1.2, 0.5))
+
 def s_serie(t, d):         # rear 3/4, wing, slow orbit
     u = t / d
     a = math.radians(lerp(140, 160, u))
@@ -329,7 +360,7 @@ def s_fin(t, d):           # finale: both doors open, front hood up, turntable
                 door=ease((t - 0.3) / 1.2), glass=ease((t - 0.3) / 1.2), hood=ease((t - 1.0) / 1.2))
 
 SHOTS = {"hook": (1.6, s_hook), "gagne": (2.2, s_gagne), "nom": (3.2, s_nom), "moteur": (3.8, s_moteur),
-         "air": (7.0, s_air), "drs": (2.8, s_drs), "serie": (2.1, s_serie), "fin": (3.0, s_fin)}
+         "air": (7.0, s_air), "drs": (2.8, s_drs), "serie": (2.1, s_serie), "run": (1.8, s_run), "fin": (3.0, s_fin)}
 
 
 if __name__ == "__main__":

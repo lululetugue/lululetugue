@@ -1,5 +1,5 @@
 /* LE DOSSIER — N°05 PORSCHE 911 GT3 RS, documentary style.
- * Real photographs (Wikimedia Commons, free licences, see gt3/CREDITS.md), one big condensed title per idea
+ * Everything in 3D (Blender, no photographs): the cars, the engine, the Nordschleife; one big condensed title per idea
  * (key word in red), red name cards, counters and lap timers.
  * 3D: Blender renders of the car (tools/blender/gt3_scene.py) with callouts on the parts.
  * Voice: gt3/narration.json (cloned voice, tools/tts_clone.py), same music grid as N°01-N°04. Every shot keeps moving (re-cut every 2 beats).
@@ -36,7 +36,7 @@ function plate(t0, name, o = {}) {
   const wrap = el('plate', '', $('#bg'));
   const im = document.createElement('img'); im.src = IMG + name + '.jpg'; wrap.appendChild(im); imgs.push(im);
   const s = { t0, wrap, kind: 'img', zoom: o.zoom ?? 0.035, dx: o.dx ?? (rnd() - 0.5) * 22, dy: o.dy ?? (rnd() - 0.5) * 14,
-    s0: o.s0 ?? 1.0, ox: o.ox ?? 0, oy: o.oy ?? 0, punch: o.punch ?? 0.05, credit: CREDIT[name] || CREDIT[name.replace(/_v$/, '')] || (name.startsWith('r3d_') ? CREDIT3D : undefined) };
+    s0: o.s0 ?? 1.0, ox: o.ox ?? 0, oy: o.oy ?? 0, punch: o.punch ?? 0.05, credit: CREDIT[name] || CREDIT[name.replace(/_v$/, '')] || (name.startsWith('r3d_') ? ({ r3d_cv: CR.corvette, r3d_mu: CR.mustang, r3d_f1: CR.f1, r3d_engine: CR.engine, r3d_ring: CR.track })[name] || CREDIT3D : undefined) };
   if (o.pos) im.style.objectPosition = o.pos;
   shots.push(s); return s;
 }
@@ -90,6 +90,12 @@ const SEQ = params.get('seq') || '../out/gt3_3d/';
 const A3 = window.ANCH3D || {};
 const CREDIT3D = 'RENDU 3D BLENDER · MODÈLE : SUPERCARMODELS / SKETCHFAB (CC BY)';
 const SVG = 'http://www.w3.org/2000/svg';
+const CR = {
+  corvette: 'RENDU 3D BLENDER · CORVETTE : ADRIANAFLAK09 / SKETCHFAB (CC BY)',
+  mustang: 'RENDU 3D BLENDER · MUSTANG : HYPRIMPS3D / SKETCHFAB (CC BY)',
+  f1: 'RENDU 3D BLENDER · F1 : LUIS.ADRIAN.DESIGNS3D / SKETCHFAB (CC BY)',
+  engine: 'MOTEUR : ILLUSTRATION 3D · SCUDMORELLO / SKETCHFAB (CC BY)',
+  track: 'TRACÉ : © CONTRIBUTEURS OPENSTREETMAP (ODbL)' };
 function seq(t0, id, o = {}) {
   const wrap = el('seq', '', $('#bg'));
   if (o.origin) wrap.style.transformOrigin = o.origin;
@@ -97,7 +103,7 @@ function seq(t0, id, o = {}) {
   wrap.appendChild(im); imgs.push(im);
   const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 1080 1920'); wrap.appendChild(svg);
   const s = { t0, wrap, kind: 'seq', id, im, svg, n: A3[id] ? A3[id].n : 1, from: o.from || 0, rate: 1, tight0: o.tight0 || 0,
-    s0: o.s0 || 1, notes: [], credit: CREDIT3D };
+    s0: o.s0 || 1, notes: [], credit: o.credit || CREDIT3D };
   shots.push(s); return s;
 }
 // callout on a 3D shot: dot on the part, a line, a label box (red bar); drawn on at a, gone at b
@@ -186,7 +192,8 @@ const NAMECARD = { img: { left: '0px', top: '60px', width: '1080px', height: '10
 const TOP = 540;            // titles over the 3D shots sit in the black above the car
 seq(0, 'hook');
 title(0, W('hook', 'contre', -0.05), [{ text: '525 CH', size: 330, cls: 'r' }, { text: 'PORSCHE 911 GT3 RS', size: 84, cls: 'k' }], { y: 520 });
-card(W('hook', 'contre', -0.05), 'zr1', '1 250 CH', 'CORVETTE ZR1X', NAMECARD);
+seq(W('hook', 'contre', -0.05), 'cv_reveal', { credit: CR.corvette });
+title(W('hook', 'contre', -0.05), C('gagne'), [{ text: '1 250 CH', size: 300, cls: 'r' }, { text: 'CORVETTE ZR1X', size: 84, cls: 'k' }], { y: 520 });
 // "Et c'est elle qui va le plus vite." — launch, wheelspin, tyre smoke
 seq(C('gagne'), 'gagne');
 title(C('gagne'), C('nom'), [{ text: 'ET C’EST ELLE', size: 150 }, { text: 'QUI VA', size: 150 }, { text: 'LE PLUS VITE', size: 210, cls: 'r', at: W('gagne', 'vite', -0.2) }], { y: TOP });
@@ -196,7 +203,7 @@ title(C('nom'), W('nom', 'pas', -0.05), [{ text: 'PORSCHE 911', size: 170 }, { t
 note(sNom, 'door', C('nom') + 1.05, W('nom', 'pas', -0.05), 'PORTIÈRES', 'EN CARBONE', { dx: 60, dy: 330 });
 const sMot = seq(W('nom', 'pas', -0.05), 'moteur');
 title(W('nom', 'pas', -0.05), W('nom', 'six', -0.1), [{ text: 'PAS DE', size: 170 }, { text: 'TURBO', size: 300, cls: 'r' }], { y: TOP });
-note(sMot, 'engine', W('nom', 'six', -0.1), C('air'), 'MOTEUR ARRIÈRE', 'FLAT-6 ATMOSPHÉRIQUE', { dx: -200, dy: -300 });
+seq(W('nom', 'six', -0.1), 'engine', { credit: CR.engine });
 counter(W('nom', 'six', -0.1), C('air'), { y: 1470, steps: [
   { at: W('nom', 'six', -0.1), from: 0, to: 6, dur: 0.25, kick: 'MOTEUR À PLAT', lab: 'CYLINDRES' },
   { at: W('nom', 'quatre', -0.1), from: 0, to: 4, dur: 0.25, kick: 'ATMOSPHÉRIQUE', lab: 'LITRES' },
@@ -213,37 +220,33 @@ const sDrs = seq(C('drs'), 'drs');
 title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 130 }, { text: 'BOUTON', size: 210, cls: 'r', at: W('drs', 'bouton', -0.05) }], { y: 440 });
 title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 130 }, { text: 'S’OUVRE', size: 200, cls: 'r' }], { y: 440 });
 note(sDrs, 'flap', C('drs') + 1.95, W('drs', 'formule', -0.2), 'DRS', 'VOLET MOBILE', { dx: 120, dy: 300 });
-plate(W('drs', 'formule', -0.2), 'f1drs', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 220 }, { text: 'F1', size: 420, cls: 'r' }, { text: 'LE « DRS »', size: 90, cls: 'k' }]);
+seq(W('drs', 'formule', -0.2), 'f1', { credit: CR.f1 });
+title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 170 }, { text: 'F1', size: 330, cls: 'r' }, { text: 'LE « DRS »', size: 80, cls: 'k' }], { y: TOP });
 seq(W('drs', 'premiere', -0.15), 'serie');
 title(W('drs', 'premiere', -0.15), C('ring'), [{ text: 'UNE PREMIÈRE', size: 200, cls: 'r' }, { text: 'SUR UNE PORSCHE DE SÉRIE', size: 72, cls: 'k', at: W('drs', 'serie', -0.3) }], { y: TOP });
-// 04 · Nürburgring, April 2026
-plate(C('ring'), 'aerial', { zoom: 0.06, s0: 1.15, punch: 0.12 });
-title(C('ring'), W('ring', 'nurburgring', -0.15), [{ text: 'AVRIL', size: 240 }, { text: '2026', size: 380, cls: 'r', at: W('ring', 'deux', -0.05) }]);
-plate(W('ring', 'nurburgring', -0.15), 'fuchs', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-title(W('ring', 'nurburgring', -0.15), W('ring', 'enfer', -0.1), [{ text: 'NÜRBURGRING', size: 230, cls: 'r' }, { text: 'BOUCLE NORD · 20,8 KM', size: 80, cls: 'k' }]);
-plate(W('ring', 'enfer', -0.1), 'ringlap', { zoom: 0.07, s0: 1.2, punch: 0.1 });
-title(W('ring', 'enfer', -0.1), C('chrono'), [{ text: 'L’ENFER', size: 300 }, { text: 'VERT', size: 380, cls: 'r' }]);
-// 05 · 6:45.389 with the Manthey kit
-plate(C('chrono'), 'ringorange_v', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-title(C('chrono'), W('chrono', 'boucle', -0.15), [{ text: 'KIT', size: 220 }, { text: 'MANTHEY', size: 300, cls: 'r', at: W('chrono', 'mantai', -0.05) }]);
-plate(W('chrono', 'boucle', -0.15), 'brunnchen', { zoom: 0.07, s0: 1.2, punch: 0.1 });
-chrono(W('chrono', 'boucle', -0.15), C('corvette'), { at: W('chrono', 'six', -0.1), to: 405.389, dur: 0.7, kick: 'UN TOUR', lab: 'GT3 RS · KIT MANTHEY', sub: 'JÖRG BERGMEISTER · AVRIL 2026' });
+// 04 · Nürburgring, April 2026: the Nordschleife draws itself (OpenStreetMap)
+seq(C('ring'), 'ring', { credit: CR.track });
+title(C('ring'), W('ring', 'nurburgring', -0.15), [{ text: 'AVRIL', size: 200 }, { text: '2026', size: 320, cls: 'r', at: W('ring', 'deux', -0.05) }], { y: 430 });
+title(W('ring', 'nurburgring', -0.15), W('ring', 'enfer', -0.1), [{ text: 'NÜRBURGRING', size: 200, cls: 'r' }, { text: 'BOUCLE NORD · 20,8 KM', size: 74, cls: 'k' }], { y: 430 });
+title(W('ring', 'enfer', -0.1), C('chrono'), [{ text: 'L’ENFER', size: 220 }, { text: 'VERT', size: 300, cls: 'r' }], { y: 430 });
+// 05 · 6:45.389 with the Manthey kit: flat out, then the lap on the map (the dot runs while the timer counts)
+seq(C('chrono'), 'run');
+title(C('chrono'), W('chrono', 'boucle', -0.15), [{ text: 'KIT', size: 170 }, { text: 'MANTHEY', size: 260, cls: 'r', at: W('chrono', 'mantai', -0.05) }], { y: TOP });
+seq(W('chrono', 'boucle', -0.15), 'lap', { credit: CR.track });
+chrono(W('chrono', 'boucle', -0.15), C('corvette'), { at: W('chrono', 'six', -0.1), to: 405.389, dur: 1.3, kick: 'UN TOUR', lab: 'GT3 RS · KIT MANTHEY', sub: 'JÖRG BERGMEISTER · AVRIL 2026', y: 1480 });
 // 06 · ahead of a 1,250 hp Corvette
-plate(C('corvette'), 'zr1_v', { zoom: 0.07, s0: 1.15, punch: 0.14 });
-title(C('corvette'), C('mustang'), [{ text: 'DEVANT', size: 220 }, { text: 'UNE CORVETTE', size: 220 }, { text: '1 250 CH', size: 340, cls: 'r', at: W('corvette', 'mille', -0.05) }]);
+seq(C('corvette'), 'cv_side', { credit: CR.corvette });
+title(C('corvette'), C('mustang'), [{ text: 'DEVANT', size: 160 }, { text: 'UNE CORVETTE', size: 160 }, { text: '1 250 CH', size: 250, cls: 'r', at: W('corvette', 'mille', -0.05) }], { y: TOP });
 // 07 · the twist: the Mustang, the same day
-plate(C('mustang'), 'gtdred_v', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-title(C('mustang'), W('mustang', 'mustang', -0.15), [{ text: 'MAIS', size: 220 }, { text: 'LE JOUR MÊME', size: 270, cls: 'r', at: W('mustang', 'jour', -0.05) }]);
-plate(W('mustang', 'mustang', -0.15), 'gtd_v', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-title(W('mustang', 'mustang', -0.15), W('mustang', 'six', -0.15), [{ text: 'FORD', size: 200 }, { text: 'MUSTANG GTD', size: 270, cls: 'r' }]);
-plate(W('mustang', 'six', -0.15), 'gtdblue_v', { zoom: 0.07, s0: 1.2, punch: 0.1 });
-chrono(W('mustang', 'six', -0.15), C('fin'), { to: 400.835, dur: 0.7, kick: 'ENCORE MIEUX', lab: 'MUSTANG GTD COMPETITION', sub: 'ANNONCÉ LE MÊME JOUR' });
+seq(C('mustang'), 'mu_reveal', { credit: CR.mustang });
+title(C('mustang'), W('mustang', 'mustang', -0.15), [{ text: 'MAIS', size: 170 }, { text: 'LE JOUR MÊME', size: 230, cls: 'r', at: W('mustang', 'jour', -0.05) }], { y: TOP });
+title(W('mustang', 'mustang', -0.15), W('mustang', 'six', -0.15), [{ text: 'FORD', size: 170 }, { text: 'MUSTANG GTD', size: 230, cls: 'r' }], { y: TOP });
+chrono(W('mustang', 'six', -0.15), C('fin'), { to: 400.835, dur: 0.7, kick: 'ENCORE MIEUX', lab: 'MUSTANG GTD COMPETITION', sub: 'ANNONCÉ LE MÊME JOUR', y: 1480 });
 // 08 · power… or downforce? — finale turntable: both doors, both windows, the front lid
 seq(C('fin'), 'fin');
 const tApp = W('fin', 'appui', -0.1);
 seq(tApp, 'fin', { from: tApp - C('fin'), tight0: 1 });
-const strobe = ['r3d_air', 'zr1_v', 'r3d_drs', 'gtd_v', 'r3d_nom', 'fuchs', 'r3d_moteur', 'f1drs', 'r3d_hook', 'aerial'];
+const strobe = ['r3d_air', 'r3d_cv', 'r3d_drs', 'r3d_mu', 'r3d_nom', 'r3d_ring', 'r3d_engine', 'r3d_f1', 'r3d_hook', 'r3d_run'];
 for (let i = 0, t = tApp + 2 * BT; t < FINAL - 0.05; i++) {
   plate(t, strobe[i % strobe.length], { zoom: 0.05, punch: 0.07 });
   t += t < B(110) ? BT : BT / 2;

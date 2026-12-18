@@ -20,7 +20,15 @@ Rendus Cycles faits avec `tools/blender/gt3_scene.py` (studio noir, sol miroir, 
 - Modèle : « 2023 Porsche 911 GT3 RS (992) » par supercarmodels, Sketchfab (uid bbb0f6181a52416bb776713cfd4987dd), publié sous licence CC BY 4.0. Crédit affiché à l'écran.
   Attention : les noms internes du fichier (« TwiXeR_992 », « CSR2_Badge ») indiquent un modèle extrait du jeu CSR Racing 2 ; la licence CC BY déclarée sur Sketchfab n'est donc peut-être pas valable. Le fichier n'est pas versionné (`assets/gt3/`, ignoré par git).
 - Éclairage : HDRI « studio_small_09 », Poly Haven (CC0).
-- Le moteur n'est pas modélisé en détail dans le modèle : ce qu'on voit sous le capot est la forme du jeu, pas une reconstitution.
+- Le moteur n'est pas modélisé en détail dans ce modèle : le capot s'ouvre, puis on coupe sur un moteur à part (ci-dessous).
+
+Version actuelle : aucune photo, tout est rendu en 3D. Autres modèles (`tools/blender/cars_scene.py`, fichiers dans `assets/gt3/`, non versionnés), crédit affiché à l'écran pendant chaque plan :
+- Corvette : « 2025 Chevrolet Corvette ZR1 ZTK Track (C8) » par adrianaflak09, Sketchfab (uid c5bada2cc3af444d93934e587c7fd38d), CC BY 4.0. La description indique « Model From CSR 2 » (même réserve que la Porsche). C'est une ZR1 ; la ZR1X citée (1 250 ch) a la même carrosserie, avec un moteur électrique en plus à l'avant.
+- Mustang : « 2025 Ford Mustang GTD » par HYPRIMPS3D, Sketchfab (uid 9e3ac32b67594e078da516e38205f979), CC BY 4.0. Repeinte en gris foncé.
+- F1 : « Formula 1 2022 Car » par luis.adrian.designs3D, Sketchfab (uid 65dcd974798f4f03be5cdf4f79e228d8), CC BY 4.0. Voiture blanche sans livrée.
+- Moteur : « F6 Boxer Engine » par scudmorello, Sketchfab (uid 5700259eeb494b8f8a0b8f63486c59cc), CC BY 4.0. Moteur 6 cylindres à plat imaginaire, inspiré de Porsche et Subaru : c'est une illustration, pas le moteur de la GT3 RS (indiqué à l'écran).
+- Nordschleife : tracé de la relation OpenStreetMap 38566 « Nürburgring Nordschleife » (20,7 km mesurés sur le tracé), © contributeurs OpenStreetMap, licence ODbL. Fichier `gt3/nordschleife.json`.
+- Les deux chronos sont des animations ; le point fait le tour pendant que le chrono compte.
 
 ## Son
 Crissement de pneus synthétique (`tools/screech.py`, aucun échantillon externe), mixé sous la voix au départ arrêté (`audio/sfx.json`).
@@ -30,8 +38,8 @@ Voix clonée à partir de la voix off des vidéos du compte @atlasfr.officiel (c
 Synthèse : Chatterbox Multilingual (licence MIT), clonage zéro-shot, `tools/tts_clone.py` (3 à 10 prises par ligne, la meilleure retenue avec Whisper et `tools/pron_check.py`).
 Prononciation : « Manthey » s'écrit « Mantaï » dans `say`, et « GT3 RS » s'écrit « gé té trois, ère esse » (sinon « G3R »).
 
-## Images (Wikimedia Commons)
-Le crédit de chaque image est affiché en bas à gauche pendant qu'elle est à l'écran.
+## Images (Wikimedia Commons) — première version seulement
+Ces photos ne sont plus utilisées dans la version 3D ; elles restent dans `img/` pour la première version.
 Pages : `https://commons.wikimedia.org/wiki/<fichier Commons>`.
 Les fichiers `img/*_v.jpg` sont des recadrages verticaux des mêmes photos (`tools/vcut.py` : fond flou + photo entière).
 
