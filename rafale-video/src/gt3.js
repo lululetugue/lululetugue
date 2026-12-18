@@ -221,7 +221,7 @@ title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 130 }, { tex
 title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 130 }, { text: 'S’OUVRE', size: 200, cls: 'r' }], { y: 440 });
 note(sDrs, 'flap', C('drs') + 1.95, W('drs', 'formule', -0.2), 'DRS', 'VOLET MOBILE', { dx: 120, dy: 300 });
 seq(W('drs', 'formule', -0.2), 'f1', { credit: CR.f1 });
-title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 170 }, { text: 'F1', size: 330, cls: 'r' }, { text: 'LE « DRS »', size: 80, cls: 'k' }], { y: TOP });
+title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 140 }, { text: 'F1', size: 270, cls: 'r' }, { text: 'LE « DRS »', size: 70, cls: 'k' }], { y: TOP + 20 });
 seq(W('drs', 'premiere', -0.15), 'serie');
 title(W('drs', 'premiere', -0.15), C('ring'), [{ text: 'UNE PREMIÈRE', size: 200, cls: 'r' }, { text: 'SUR UNE PORSCHE DE SÉRIE', size: 72, cls: 'k', at: W('drs', 'serie', -0.3) }], { y: TOP });
 // 04 · Nürburgring, April 2026: the Nordschleife draws itself (OpenStreetMap)

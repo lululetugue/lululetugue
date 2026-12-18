@@ -17,8 +17,10 @@ SRC = ROOT / "out" / f"{PROJ}_3d"
 anch = {}
 for d in sorted(p for p in SRC.iterdir() if p.is_dir()):
     a = d / "anchors.json"
-    if a.exists():
-        anch[d.name] = json.loads(a.read_text())
+    npng = len(list(d.glob("*.png")))
+    anch[d.name] = json.loads(a.read_text()) if a.exists() else {"fps": 30, "n": npng, "anchors": {}}
+    if not npng:
+        del anch[d.name]
     n = 0
     for png in sorted(d.glob("*.png")):
         jpg = png.with_suffix(".jpg")
