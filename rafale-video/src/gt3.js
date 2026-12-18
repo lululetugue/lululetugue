@@ -193,7 +193,7 @@ title(C('gagne'), C('nom'), [{ text: 'ET C’EST ELLE', size: 150 }, { text: 'QU
 // 01 · the car: the door opens, then the engine lid
 const sNom = seq(C('nom'), 'nom');
 title(C('nom'), W('nom', 'pas', -0.05), [{ text: 'PORSCHE 911', size: 170 }, { text: 'GT3 RS', size: 300, cls: 'r', at: W('nom', 'gt', -0.05) }], { y: TOP });
-note(sNom, 'door', C('nom') + 1.05, W('nom', 'pas', -0.05), 'PORTIÈRES', 'EN CARBONE', { dx: 60, dy: -330 });
+note(sNom, 'door', C('nom') + 1.05, W('nom', 'pas', -0.05), 'PORTIÈRES', 'EN CARBONE', { dx: 60, dy: 330 });
 const sMot = seq(W('nom', 'pas', -0.05), 'moteur');
 title(W('nom', 'pas', -0.05), W('nom', 'six', -0.1), [{ text: 'PAS DE', size: 170 }, { text: 'TURBO', size: 300, cls: 'r' }], { y: TOP });
 note(sMot, 'engine', W('nom', 'six', -0.1), C('air'), 'MOTEUR ARRIÈRE', 'FLAT-6 ATMOSPHÉRIQUE', { dx: -200, dy: -300 });
