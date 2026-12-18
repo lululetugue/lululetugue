@@ -107,7 +107,7 @@ def build():
     # --- anchors for the on-screen annotations (rest positions, they follow their part)
     anchors = {}
     for name, par, loc in (("engine", body, (0, 1.92, 0.86)), ("door", door["L"][0], (0.92, -0.15, 0.62)),
-                           ("wing", lid, (0.55, 2.2, 1.3)), ("flap", flap, (0.3, 2.22, 1.29)),
+                           ("wing", lid, (-0.55, 2.2, 1.3)), ("flap", flap, (0.3, 2.22, 1.29)),
                            ("louvres", body, (-0.78, -1.15, 0.78)), ("hood", hood, (0, -1.4, 0.86)),
                            ("tyre", wheels["RL"], (0.95, 1.29, 0.3))):
         anchors[name] = pivot("ANCHOR_" + name, loc, par)

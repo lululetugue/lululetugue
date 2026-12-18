@@ -183,9 +183,9 @@ function chrono(t0, t1, o) {
 const NAMECARD = { img: { left: '0px', top: '60px', width: '1080px', height: '1020px', objectFit: 'cover' },
   upd: (s) => { s.n.style.top = '1090px'; s.ch.style.top = '1430px'; } };
 // 00 · hook: the 3D car from frame 0, 525 hp; then the 1,250 hp Corvette card
-const TOP = 500;            // titles over the 3D shots sit in the black above the car
+const TOP = 540;            // titles over the 3D shots sit in the black above the car
 seq(0, 'hook');
-title(0, W('hook', 'contre', -0.05), [{ text: '525 CH', size: 330, cls: 'r' }, { text: 'PORSCHE 911 GT3 RS', size: 84, cls: 'k' }], { y: TOP });
+title(0, W('hook', 'contre', -0.05), [{ text: '525 CH', size: 330, cls: 'r' }, { text: 'PORSCHE 911 GT3 RS', size: 84, cls: 'k' }], { y: 520 });
 card(W('hook', 'contre', -0.05), 'zr1', '1 250 CH', 'CORVETTE ZR1X', NAMECARD);
 // "Et c'est elle qui va le plus vite." — launch, wheelspin, tyre smoke
 seq(C('gagne'), 'gagne');
@@ -206,12 +206,12 @@ const sAir = seq(C('air'), 'air');
 title(C('air'), W('air', 'deux', -0.1), [{ text: 'SON ARME', size: 170 }, { text: 'L’AIR', size: 320, cls: 'r', at: W('air', 'air', -0.05) }], { y: TOP });
 note(sAir, 'louvres', W('air', 'deux', -0.1), W('air', 'ailerons', -0.3), 'OUÏES SUR LES AILES', 'L’AIR SORT DES PASSAGES DE ROUE', { dx: 180, dy: -280 });
 counter(W('air', 'deux', -0.1), W('air', 'huit', -0.1), { y: 1470, steps: [{ at: W('air', 'deux', -0.1), from: 0, to: 285, dur: 0.35, kick: 'À', lab: 'KM/H', sub: 'SES AILERONS LA PLAQUENT AU SOL' }] });
-note(sAir, 'wing', W('air', 'ailerons', -0.3), C('drs'), 'AILERON', 'COL DE CYGNE', { dx: -120, dy: -300 });
+note(sAir, 'wing', W('air', 'ailerons', -0.3), C('drs'), 'AILERON', 'COL DE CYGNE', { dx: 260, dy: 260 });
 counter(W('air', 'huit', -0.1), C('drs'), { y: 1470, steps: [{ at: W('air', 'huit', -0.1), from: 0, to: 860, dur: 0.35, kick: 'APPUI', lab: 'KILOS', sub: 'SELON PORSCHE' }] });
 // 03 · DRS: the flap opens on "s'ouvre"
 const sDrs = seq(C('drs'), 'drs');
-title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 150 }, { text: 'BOUTON', size: 250, cls: 'r', at: W('drs', 'bouton', -0.05) }], { y: 330 });
-title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 160 }, { text: 'S’OUVRE', size: 230, cls: 'r' }], { y: 330 });
+title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 130 }, { text: 'BOUTON', size: 210, cls: 'r', at: W('drs', 'bouton', -0.05) }], { y: 440 });
+title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 130 }, { text: 'S’OUVRE', size: 200, cls: 'r' }], { y: 440 });
 note(sDrs, 'flap', C('drs') + 1.95, W('drs', 'formule', -0.2), 'DRS', 'VOLET MOBILE', { dx: 120, dy: 300 });
 plate(W('drs', 'formule', -0.2), 'f1drs', { zoom: 0.07, s0: 1.15, punch: 0.12 });
 title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 220 }, { text: 'F1', size: 420, cls: 'r' }, { text: 'LE « DRS »', size: 90, cls: 'k' }]);
@@ -312,7 +312,7 @@ function seek(t) {
         for (const e of [nt.ln, nt.dot, nt.box]) e.style.visibility = on ? 'visible' : 'hidden';
         if (!on) continue;
         const ax = p[0] * 1080, ay = p[1] * 1920;
-        const lx = clamp(ax + nt.dx, 250, 830), ly = ay + nt.dy;
+        const hw = nt.box.offsetWidth / 2, lx = clamp(ax + nt.dx, 110 + hw, 970 - hw), ly = ay + nt.dy;
         const d = eOutCubic(P(t, nt.a, 0.22));
         const ds = eOutExpo(P(t, nt.a, 0.12)) * (1 + 0.5 * Math.exp(-(t - nt.a) * 10));
         nt.dot.setAttribute('cx', ax.toFixed(1)); nt.dot.setAttribute('cy', ay.toFixed(1)); nt.dot.setAttribute('r', (13 * ds).toFixed(2));

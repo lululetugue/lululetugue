@@ -182,6 +182,7 @@ PROJ=macon tools/mux.sh out/video_macon.mp4 out/macon.mp4
 Même grille musicale. Voix clonée depuis la voix off des vidéos de l'utilisateur (Demucs pour retirer la musique, puis Chatterbox Multilingual en zéro-shot : `tools/tts_clone.py`, référence `gt3/audio/ref_voice.wav`).
 « Manthey » s'écrit « Mantaï » et « GT3 RS » « gé té trois, ère esse » dans `say`.
 Les photos de voitures (paysage) sont recadrées en 9:16 par `tools/vcut.py` (fond flou + voiture entière) : `img/<clé>_v.jpg`.
+Images : rendus Blender 3D de la voiture (`tools/blender/gt3_scene.py` : portières, vitres, capot moteur, volet DRS, fumée de pneus ; indications qui suivent les pièces via `anchors.json`) et photos réelles pour le Nürburgring, la Corvette, la Mustang et la F1.
 Sources des chiffres et crédits : `gt3/CREDITS.md`. `split_voice.py` épelle désormais les nombres que Whisper écrit en chiffres (« 1250 »), via `num2words`.
 ```
 python -m demucs --two-stems=vocals -n htdemucs <audio de la vidéo>.wav   # puis 10 s de parole -> ref_voice.wav
@@ -192,6 +193,11 @@ PROJ=gt3 HF_HUB_OFFLINE=1 python tools/pron_check.py
 PROJ=gt3 python tools/timeline.py
 PROJ=gt3 python tools/commons_import.py <dossier des images téléchargées>
 for k in redfront dark rear …; do python tools/vcut.py gt3/img/$k.jpg gt3/img/${k}_v.jpg; done
+# rendus 3D (Blender, bpy) : modèle Sketchfab dans assets/gt3/gt3rs.glb + studio.hdr (non versionnés, voir gt3/CREDITS.md)
+for s in hook gagne nom moteur air drs serie fin; do python tools/blender/gt3_scene.py -- $s --test; done   # 3 images de contrôle
+for s in hook gagne nom moteur air drs serie fin; do python tools/blender/gt3_scene.py -- $s; python tools/blender/gt3_scene.py -- $s --anchors; done
+PROJ=gt3 python tools/seq_prep.py --still hook:48:r3d_hook nom:90:r3d_nom moteur:110:r3d_moteur air:105:r3d_air drs:84:r3d_drs
+python tools/screech.py gt3/audio/sfx_screech.wav 1.9 7   # crissement synthétique, placé par gt3/audio/sfx.json
 PAGE=gt3.html OUT=video_gt3.mp4 node tools/render.mjs 3 30
 python tools/still.py out/video_gt3.mp4
 PROJ=gt3 tools/mux.sh out/video_gt3.mp4 out/gt3.mp4
