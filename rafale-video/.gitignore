@@ -15,3 +15,5 @@ out/*_frames/
 out/*_takes/
 out/voix_choix.mp4
 out/cheval_voix*.mp4
+assets/gt3/
+out/gt3_3d/
