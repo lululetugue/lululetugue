@@ -5,7 +5,7 @@ separate, so the script rigs them on pivots: doors (with door glass, door panel 
 going down, front hood, engine lid (with the wing), the DRS flap, the four wheels, the ride height.
 Tyre smoke is made of soft volumetric-looking cards (noise × radial fade), spawned at the contact patch.
 
-usage: python tools/blender/gt3_scene.py <shot> [--test] [--samples 16] [--res 720x1280] [--from N] [--to N]
+usage: python tools/blender/gt3_scene.py <shot> [--test | --anchors] [--samples 16] [--res 720x1280] [--from N] [--to N]
        python tools/blender/gt3_scene.py list
 writes out/gt3_3d/<shot>/0001.png … (resumes: frames already on disk are skipped);
 --test renders 3 frames of the shot (start, middle, end) to out/gt3_3d/test_<shot>_*.png
@@ -32,6 +32,9 @@ FROM = int(opt("--from", "1")); TO = int(opt("--to", "100000"))
 TEST = "--test" in argv
 if TEST:
     argv.remove("--test")
+ANCH = "--anchors" in argv
+if ANCH:
+    argv.remove("--anchors")
 SHOT = argv[0] if argv else "list"
 
 clamp = lambda x, a=0.0, b=1.0: min(b, max(a, x))
@@ -100,6 +103,14 @@ def build():
     flap = pivot("FLAP", (0, 2.14, 1.25), lid)
     attach([c for c in wing.children if any(m.name.startswith("TwiXeR_992_carbon_roof") for c2 in c.children_recursive
                                              if c2.type == "MESH" for m in c2.data.materials)], flap)
+
+    # --- anchors for the on-screen annotations (rest positions, they follow their part)
+    anchors = {}
+    for name, par, loc in (("engine", body, (0, 1.92, 0.86)), ("door", door["L"][0], (0.92, -0.15, 0.62)),
+                           ("wing", lid, (0.55, 2.2, 1.3)), ("flap", flap, (0.3, 2.22, 1.29)),
+                           ("louvres", body, (-0.78, -1.15, 0.78)), ("hood", hood, (0, -1.4, 0.86)),
+                           ("tyre", wheels["RL"], (0.95, 1.29, 0.3))):
+        anchors[name] = pivot("ANCHOR_" + name, loc, par)
 
     # --- materials: clear coat on the paint, slightly darker tyres
     for m in bpy.data.materials:
@@ -205,7 +216,7 @@ def build():
     sc.render.resolution_x, sc.render.resolution_y = RES
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"
-    return dict(car=car, body=body, wheels=wheels, door=door, hood=hood, lid=lid, flap=flap, cam=co, cards=cards, bay=bay)
+    return dict(car=car, body=body, wheels=wheels, door=door, hood=hood, lid=lid, flap=flap, cam=co, cards=cards, bay=bay, anchors=anchors)
 
 
 # ------------------------------------------------------------------------------------------- rig state
@@ -303,8 +314,8 @@ def s_air(t, d):           # orbit from front 3/4 to rear 3/4, high, then the ca
 
 def s_drs(t, d):           # the wing, close: the flap opens
     u = t / d
-    return dict(cam=(lerp(2.1, 1.4, u), lerp(3.6, 3.3, u), lerp(1.05, 1.15, u)), look=(0.1, 2.0, 1.04), lens=44, croll=lerp(7, 4, u),
-                flap=ease((t - 0.7) / 0.35), focus=(0.4, 2.1, 1.28))
+    return dict(cam=(lerp(2.1, 1.4, u), lerp(3.6, 3.3, u), lerp(1.05, 1.15, u)), look=(0.1, 2.0, 1.16), lens=44, croll=lerp(7, 4, u),
+                flap=ease((t - 1.75) / 0.35), focus=(0.4, 2.1, 1.28))
 
 def s_serie(t, d):         # rear 3/4, wing, slow orbit
     u = t / d
@@ -318,7 +329,7 @@ def s_fin(t, d):           # finale: both doors open, front hood up, turntable
                 door=ease((t - 0.3) / 1.2), glass=ease((t - 0.3) / 1.2), hood=ease((t - 1.0) / 1.2))
 
 SHOTS = {"hook": (1.6, s_hook), "gagne": (2.2, s_gagne), "nom": (3.2, s_nom), "moteur": (3.8, s_moteur),
-         "air": (7.0, s_air), "drs": (2.8, s_drs), "serie": (2.1, s_serie), "fin": (5.8, s_fin)}
+         "air": (7.0, s_air), "drs": (2.8, s_drs), "serie": (2.1, s_serie), "fin": (3.0, s_fin)}
 
 
 if __name__ == "__main__":
@@ -330,6 +341,19 @@ if __name__ == "__main__":
     R = build()
     sc = bpy.context.scene
     n = round(d * FPS)
+    if ANCH:     # screen positions of the anchors, every frame: out/gt3_3d/<shot>/anchors.json (x, y from top-left, 0..1)
+        import json
+        from bpy_extras.object_utils import world_to_camera_view
+        res = {k: [] for k in R["anchors"]}
+        for f in range(1, n + 1):
+            t = (f - 1) / FPS
+            pose(R, t, fn(t, d)); bpy.context.view_layer.update()
+            for k, e in R["anchors"].items():
+                v = world_to_camera_view(sc, R["cam"], e.matrix_world.translation)
+                res[k].append([round(v.x, 4), round(1 - v.y, 4), int(v.z > 0 and 0 <= v.x <= 1 and 0 <= v.y <= 1)])
+        (OUT / SHOT).mkdir(parents=True, exist_ok=True)
+        (OUT / SHOT / "anchors.json").write_text(json.dumps({"fps": FPS, "n": n, "anchors": res}))
+        print("anchors", SHOT, n); sys.exit()
     frames = [1, n // 2, n] if TEST else range(max(1, FROM), min(n, TO) + 1)
     (OUT / SHOT).mkdir(parents=True, exist_ok=True)
     import time

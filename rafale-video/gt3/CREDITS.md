@@ -13,6 +13,18 @@ Script original (angle : « 525 chevaux contre 1 250 », puis la Mustang le jour
 - Corvette ZR1X : 1 250 ch (Autoblog). La photo à l'écran montre une Corvette ZR1 (C8), d'apparence très proche.
 - La photo « KIT MANTHEY » montre une GT3 RS plus ancienne (type 997) sur la Nordschleife : image d'ambiance.
 
+- Indications sur les rendus 3D : portières en carbone (PRFC), ouïes sur les ailes avant qui réduisent la pression dans les passages de roue, aileron arrière « col de cygne », DRS. Source : dossier de presse Porsche « 911 GT3 RS » (newsroom.porsche.com, 2022).
+
+## Rendus 3D (Blender)
+Rendus Cycles faits avec `tools/blender/gt3_scene.py` (studio noir, sol miroir, éclairage rouge) ; portières, vitres, capot moteur, volet DRS, roues et fumée de pneus animés dans le script.
+- Modèle : « 2023 Porsche 911 GT3 RS (992) » par supercarmodels, Sketchfab (uid bbb0f6181a52416bb776713cfd4987dd), publié sous licence CC BY 4.0. Crédit affiché à l'écran.
+  Attention : les noms internes du fichier (« TwiXeR_992 », « CSR2_Badge ») indiquent un modèle extrait du jeu CSR Racing 2 ; la licence CC BY déclarée sur Sketchfab n'est donc peut-être pas valable. Le fichier n'est pas versionné (`assets/gt3/`, ignoré par git).
+- Éclairage : HDRI « studio_small_09 », Poly Haven (CC0).
+- Le moteur n'est pas modélisé en détail dans le modèle : ce qu'on voit sous le capot est la forme du jeu, pas une reconstitution.
+
+## Son
+Crissement de pneus synthétique (`tools/screech.py`, aucun échantillon externe), mixé sous la voix au départ arrêté (`audio/sfx.json`).
+
 ## Voix
 Voix clonée à partir de la voix off des vidéos du compte @atlasfr.officiel (compte de l'utilisateur) : musique retirée avec Demucs (piste « vocals »), 10 s de parole propre (`audio/ref_voice.wav`).
 Synthèse : Chatterbox Multilingual (licence MIT), clonage zéro-shot, `tools/tts_clone.py` (3 à 10 prises par ligne, la meilleure retenue avec Whisper et `tools/pron_check.py`).

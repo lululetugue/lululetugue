@@ -8,6 +8,15 @@
 <style>
 /* soft top edge on the hook band */
 .title.hook::before { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.72) 30%, rgba(0,0,0,.72) 70%, rgba(0,0,0,0) 100%); }
+/* 3D shots (Blender frames 720x1280, shown full frame, no darkening) */
+.seq { position: absolute; inset: 0; visibility: hidden; transform-origin: 50% 45%; overflow: visible; }
+.seq img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.seq svg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+.seq .nl { stroke: #fff; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(0,0,0,.8)); }
+.seq .nd { fill: var(--red); stroke: #fff; stroke-width: 5; }
+.note { position: absolute; padding: 14px 26px 12px 30px; background: rgba(8,8,8,.82); border-left: 12px solid var(--red); white-space: nowrap; }
+.note b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 76px; line-height: .95; color: #fff; letter-spacing: .01em; }
+.note i { display: block; font-style: normal; font-weight: 700; font-size: 27px; letter-spacing: .1em; color: rgba(255,255,255,.82); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -23,6 +32,7 @@
 </div>
 <script src="../gt3/timeline.js"></script>
 <script src="../gt3/credits.js"></script>
+<script src="../gt3/anchors3d.js"></script>
 <script src="gt3.js"></script>
 </body>
 </html>

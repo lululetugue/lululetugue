@@ -1,7 +1,8 @@
 /* LE DOSSIER — N°05 PORSCHE 911 GT3 RS, documentary style.
  * Real photographs (Wikimedia Commons, free licences, see gt3/CREDITS.md), one big condensed title per idea
  * (key word in red), red name cards, counters and lap timers.
- * Voice: gt3/narration.json (Kyutai TTS, one take), same music grid as N°01-N°04. Every shot keeps moving (re-cut every 2 beats).
+ * 3D: Blender renders of the car (tools/blender/gt3_scene.py) with callouts on the parts.
+ * Voice: gt3/narration.json (cloned voice, tools/tts_clone.py), same music grid as N°01-N°04. Every shot keeps moving (re-cut every 2 beats).
  */
 (() => {
 'use strict';
@@ -35,7 +36,7 @@ function plate(t0, name, o = {}) {
   const wrap = el('plate', '', $('#bg'));
   const im = document.createElement('img'); im.src = IMG + name + '.jpg'; wrap.appendChild(im); imgs.push(im);
   const s = { t0, wrap, kind: 'img', zoom: o.zoom ?? 0.035, dx: o.dx ?? (rnd() - 0.5) * 22, dy: o.dy ?? (rnd() - 0.5) * 14,
-    s0: o.s0 ?? 1.0, ox: o.ox ?? 0, oy: o.oy ?? 0, punch: o.punch ?? 0.05, credit: CREDIT[name] || CREDIT[name.replace(/_v$/, '')] };
+    s0: o.s0 ?? 1.0, ox: o.ox ?? 0, oy: o.oy ?? 0, punch: o.punch ?? 0.05, credit: CREDIT[name] || CREDIT[name.replace(/_v$/, '')] || (name.startsWith('r3d_') ? CREDIT3D : undefined) };
   if (o.pos) im.style.objectPosition = o.pos;
   shots.push(s); return s;
 }
@@ -81,6 +82,30 @@ function docShot(t0, html, o = {}) {
   const dim = el('', '', bgd, { position: 'absolute', inset: '0', background: 'rgba(0,0,0,.42)' });
   const s = { t0, wrap: bgd, kind: 'doc', d, upd: o.upd };
   shots.push(s); return s;
+}
+// 3D shot: Blender frames out/gt3_3d/<id>/NNNN.jpg (tools/blender/gt3_scene.py, tools/seq_prep.py), played from
+// `from` s into the sequence, slowed just enough never to run out before the next cut (so it never freezes);
+// re-cut on the music every 2 beats (wide / tight framing). Callouts (note) follow their part frame by frame.
+const SEQ = params.get('seq') || '../out/gt3_3d/';
+const A3 = window.ANCH3D || {};
+const CREDIT3D = 'RENDU 3D BLENDER · MODÈLE : SUPERCARMODELS / SKETCHFAB (CC BY)';
+const SVG = 'http://www.w3.org/2000/svg';
+function seq(t0, id, o = {}) {
+  const wrap = el('seq', '', $('#bg'));
+  if (o.origin) wrap.style.transformOrigin = o.origin;
+  const im = document.createElement('img'); im.src = SEQ + id + '/' + String(Math.round((o.from || 0) * 30) + 1).padStart(4, '0') + '.jpg';
+  wrap.appendChild(im); imgs.push(im);
+  const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', '0 0 1080 1920'); wrap.appendChild(svg);
+  const s = { t0, wrap, kind: 'seq', id, im, svg, n: A3[id] ? A3[id].n : 1, from: o.from || 0, rate: 1, tight0: o.tight0 || 0,
+    s0: o.s0 || 1, notes: [], credit: CREDIT3D };
+  shots.push(s); return s;
+}
+// callout on a 3D shot: dot on the part, a line, a label box (red bar); drawn on at a, gone at b
+function note(s, anchor, a, b, label, sub, o = {}) {
+  const ln = document.createElementNS(SVG, 'line'); ln.setAttribute('class', 'nl'); s.svg.appendChild(ln);
+  const dot = document.createElementNS(SVG, 'circle'); dot.setAttribute('class', 'nd'); dot.setAttribute('r', '13'); s.svg.appendChild(dot);
+  const box = el('note', `<b>${label}</b>${sub ? '<i>' + sub + '</i>' : ''}`, s.wrap);
+  s.notes.push({ anchor, a, b, ln, dot, box, dx: o.dx ?? 0, dy: o.dy ?? -300 });
 }
 function endShot(t0) {
   const e = el('endcard', '<div><div class="b"><i></i>LE DOSSIER</div><div class="s">N°05 <span>·</span> PORSCHE 911 GT3 RS</div></div>', $('#bg'));
@@ -157,39 +182,41 @@ function chrono(t0, t1, o) {
 }
 const NAMECARD = { img: { left: '0px', top: '60px', width: '1080px', height: '1020px', objectFit: 'cover' },
   upd: (s) => { s.n.style.top = '1090px'; s.ch.style.top = '1430px'; } };
-// 00 · hook: 525 hp against 1,250, one red card each, from frame 0
-card(0, 'black', '525 CH', 'PORSCHE 911 GT3 RS', NAMECARD);
+// 00 · hook: the 3D car from frame 0, 525 hp; then the 1,250 hp Corvette card
+const TOP = 500;            // titles over the 3D shots sit in the black above the car
+seq(0, 'hook');
+title(0, W('hook', 'contre', -0.05), [{ text: '525 CH', size: 330, cls: 'r' }, { text: 'PORSCHE 911 GT3 RS', size: 84, cls: 'k' }], { y: TOP });
 card(W('hook', 'contre', -0.05), 'zr1', '1 250 CH', 'CORVETTE ZR1X', NAMECARD);
-// "Et c'est elle qui va le plus vite."
-plate(C('gagne'), 'redfront_v', { zoom: 0.07, s0: 1.05, punch: 0.14 });
-title(C('gagne'), C('nom'), [{ text: 'ET C’EST ELLE', size: 200 }, { text: 'QUI VA', size: 200 }, { text: 'LE PLUS VITE', size: 260, cls: 'r', at: W('gagne', 'vite', -0.2) }], { cls: 'hook' });
-// 01 · the car, no turbo
-plate(C('nom'), 'dark_v', { zoom: 0.06, s0: 1.1, punch: 0.12 });
-title(C('nom'), W('nom', 'pas', -0.05), [{ text: 'PORSCHE 911', size: 220 }, { text: 'GT3 RS', size: 360, cls: 'r', at: W('nom', 'gt', -0.05) }]);
-plate(W('nom', 'pas', -0.05), 'rear_v', { zoom: 0.07, s0: 1.15, punch: 0.1 });
-title(W('nom', 'pas', -0.05), W('nom', 'six', -0.1), [{ text: 'PAS DE', size: 220 }, { text: 'TURBO', size: 360, cls: 'r' }]);
-plate(W('nom', 'six', -0.1), 'blueside_v', { zoom: 0.07, s0: 1.2, punch: 0.1 });
-counter(W('nom', 'six', -0.1), C('air'), { steps: [
+// "Et c'est elle qui va le plus vite." — launch, wheelspin, tyre smoke
+seq(C('gagne'), 'gagne');
+title(C('gagne'), C('nom'), [{ text: 'ET C’EST ELLE', size: 150 }, { text: 'QUI VA', size: 150 }, { text: 'LE PLUS VITE', size: 210, cls: 'r', at: W('gagne', 'vite', -0.2) }], { y: TOP });
+// 01 · the car: the door opens, then the engine lid
+const sNom = seq(C('nom'), 'nom');
+title(C('nom'), W('nom', 'pas', -0.05), [{ text: 'PORSCHE 911', size: 170 }, { text: 'GT3 RS', size: 300, cls: 'r', at: W('nom', 'gt', -0.05) }], { y: TOP });
+note(sNom, 'door', C('nom') + 1.05, W('nom', 'pas', -0.05), 'PORTIÈRES', 'EN CARBONE', { dx: 60, dy: -330 });
+const sMot = seq(W('nom', 'pas', -0.05), 'moteur');
+title(W('nom', 'pas', -0.05), W('nom', 'six', -0.1), [{ text: 'PAS DE', size: 170 }, { text: 'TURBO', size: 300, cls: 'r' }], { y: TOP });
+note(sMot, 'engine', W('nom', 'six', -0.1), C('air'), 'MOTEUR ARRIÈRE', 'FLAT-6 ATMOSPHÉRIQUE', { dx: -200, dy: -300 });
+counter(W('nom', 'six', -0.1), C('air'), { y: 1470, steps: [
   { at: W('nom', 'six', -0.1), from: 0, to: 6, dur: 0.25, kick: 'MOTEUR À PLAT', lab: 'CYLINDRES' },
   { at: W('nom', 'quatre', -0.1), from: 0, to: 4, dur: 0.25, kick: 'ATMOSPHÉRIQUE', lab: 'LITRES' },
   { at: W('nom', 'neuf', -0.1), from: 0, to: 9000, dur: 0.4, kick: 'JUSQU’À', lab: 'TOURS / MIN' }] });
-plate(W('nom', 'neuf', -0.1), 'ssr_v', { zoom: 0.07, s0: 1.15, punch: 0.12 });
-// 02 · the air: 860 kg of downforce at 285 km/h
-plate(C('air'), 'bluewing_v', { zoom: 0.07, s0: 1.1, punch: 0.12 });
-title(C('air'), W('air', 'deux', -0.1), [{ text: 'SON ARME', size: 220 }, { text: 'L’AIR', size: 380, cls: 'r', at: W('air', 'air', -0.05) }]);
-plate(W('air', 'deux', -0.1), 'wing', { zoom: 0.07, s0: 1.1, punch: 0.1 });
-counter(W('air', 'deux', -0.1), W('air', 'huit', -0.1), { steps: [{ at: W('air', 'deux', -0.1), from: 0, to: 285, dur: 0.35, kick: 'À', lab: 'KM/H', sub: 'SES AILERONS LA PLAQUENT AU SOL' }] });
-plate(W('air', 'huit', -0.1), 'rear', { zoom: 0.07, s0: 1.5, oy: 120, punch: 0.12 });
-counter(W('air', 'huit', -0.1), C('drs'), { steps: [{ at: W('air', 'huit', -0.1), from: 0, to: 860, dur: 0.35, kick: 'APPUI', lab: 'KILOS', sub: 'SELON PORSCHE' }] });
-// 03 · DRS
-plate(C('drs'), 'weissach_v', { zoom: 0.07, s0: 1.1, punch: 0.12 });
-title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 220 }, { text: 'BOUTON', size: 340, cls: 'r', at: W('drs', 'bouton', -0.05) }]);
-plate(W('drs', 'aileron', -0.1), 'redrear_v', { zoom: 0.07, s0: 1.2, punch: 0.1 });
-title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 250 }, { text: 'S’OUVRE', size: 320, cls: 'r' }]);
+// 02 · the air: orbit front to rear, louvres, wing, the car squats under 860 kg
+const sAir = seq(C('air'), 'air');
+title(C('air'), W('air', 'deux', -0.1), [{ text: 'SON ARME', size: 170 }, { text: 'L’AIR', size: 320, cls: 'r', at: W('air', 'air', -0.05) }], { y: TOP });
+note(sAir, 'louvres', W('air', 'deux', -0.1), W('air', 'ailerons', -0.3), 'OUÏES SUR LES AILES', 'L’AIR SORT DES PASSAGES DE ROUE', { dx: 180, dy: -280 });
+counter(W('air', 'deux', -0.1), W('air', 'huit', -0.1), { y: 1470, steps: [{ at: W('air', 'deux', -0.1), from: 0, to: 285, dur: 0.35, kick: 'À', lab: 'KM/H', sub: 'SES AILERONS LA PLAQUENT AU SOL' }] });
+note(sAir, 'wing', W('air', 'ailerons', -0.3), C('drs'), 'AILERON', 'COL DE CYGNE', { dx: -120, dy: -300 });
+counter(W('air', 'huit', -0.1), C('drs'), { y: 1470, steps: [{ at: W('air', 'huit', -0.1), from: 0, to: 860, dur: 0.35, kick: 'APPUI', lab: 'KILOS', sub: 'SELON PORSCHE' }] });
+// 03 · DRS: the flap opens on "s'ouvre"
+const sDrs = seq(C('drs'), 'drs');
+title(C('drs'), W('drs', 'aileron', -0.1), [{ text: 'D’UN', size: 150 }, { text: 'BOUTON', size: 250, cls: 'r', at: W('drs', 'bouton', -0.05) }], { y: 330 });
+title(W('drs', 'aileron', -0.1), W('drs', 'formule', -0.2), [{ text: 'L’AILERON', size: 160 }, { text: 'S’OUVRE', size: 230, cls: 'r' }], { y: 330 });
+note(sDrs, 'flap', C('drs') + 1.95, W('drs', 'formule', -0.2), 'DRS', 'VOLET MOBILE', { dx: 120, dy: 300 });
 plate(W('drs', 'formule', -0.2), 'f1drs', { zoom: 0.07, s0: 1.15, punch: 0.12 });
 title(W('drs', 'formule', -0.2), W('drs', 'premiere', -0.15), [{ text: 'COMME EN', size: 220 }, { text: 'F1', size: 420, cls: 'r' }, { text: 'LE « DRS »', size: 90, cls: 'k' }]);
-plate(W('drs', 'premiere', -0.15), 'redfront', { zoom: 0.07, s0: 1.4, oy: 60, punch: 0.1 });
-title(W('drs', 'premiere', -0.15), C('ring'), [{ text: 'UNE PREMIÈRE', size: 230, cls: 'r' }, { text: 'SUR UNE PORSCHE DE SÉRIE', size: 90, cls: 'k', at: W('drs', 'serie', -0.3) }]);
+seq(W('drs', 'premiere', -0.15), 'serie');
+title(W('drs', 'premiere', -0.15), C('ring'), [{ text: 'UNE PREMIÈRE', size: 200, cls: 'r' }, { text: 'SUR UNE PORSCHE DE SÉRIE', size: 72, cls: 'k', at: W('drs', 'serie', -0.3) }], { y: TOP });
 // 04 · Nürburgring, April 2026
 plate(C('ring'), 'aerial', { zoom: 0.06, s0: 1.15, punch: 0.12 });
 title(C('ring'), W('ring', 'nurburgring', -0.15), [{ text: 'AVRIL', size: 240 }, { text: '2026', size: 380, cls: 'r', at: W('ring', 'deux', -0.05) }]);
@@ -212,21 +239,27 @@ plate(W('mustang', 'mustang', -0.15), 'gtd_v', { zoom: 0.07, s0: 1.15, punch: 0.
 title(W('mustang', 'mustang', -0.15), W('mustang', 'six', -0.15), [{ text: 'FORD', size: 200 }, { text: 'MUSTANG GTD', size: 270, cls: 'r' }]);
 plate(W('mustang', 'six', -0.15), 'gtdblue_v', { zoom: 0.07, s0: 1.2, punch: 0.1 });
 chrono(W('mustang', 'six', -0.15), C('fin'), { to: 400.835, dur: 0.7, kick: 'ENCORE MIEUX', lab: 'MUSTANG GTD COMPETITION', sub: 'ANNONCÉ LE MÊME JOUR' });
-// 08 · power… or downforce?
-plate(C('fin'), 'black_v', { zoom: 0.07, s0: 1.15, punch: 0.14 });
+// 08 · power… or downforce? — finale turntable: both doors, both windows, the front lid
+seq(C('fin'), 'fin');
 const tApp = W('fin', 'appui', -0.1);
-plate(tApp, 'bluewing', { zoom: 0.07, s0: 1.3, punch: 0.14 });
-const strobe = ['rear_v', 'zr1_v', 'wing', 'gtd_v', 'fuchs', 'redfront_v', 'f1drs', 'black_v', 'aerial', 'dark_v'];
+seq(tApp, 'fin', { from: tApp - C('fin'), tight0: 1 });
+const strobe = ['r3d_air', 'zr1_v', 'r3d_drs', 'gtd_v', 'r3d_nom', 'fuchs', 'r3d_moteur', 'f1drs', 'r3d_hook', 'aerial'];
 for (let i = 0, t = tApp + 2 * BT; t < FINAL - 0.05; i++) {
   plate(t, strobe[i % strobe.length], { zoom: 0.05, punch: 0.07 });
   t += t < B(110) ? BT : BT / 2;
 }
-title(C('fin'), tApp, [{ text: 'ALORS', size: 200 }, { text: 'LA PUISSANCE…', size: 250, cls: 'r', at: W('fin', 'puissance', -0.05) }]);
-title(tApp, FINAL, [{ text: 'OU', size: 220 }, { text: 'L’APPUI ?', size: 340, cls: 'r' }]);
+title(C('fin'), tApp, [{ text: 'ALORS', size: 200 }, { text: 'LA PUISSANCE…', size: 250, cls: 'r', at: W('fin', 'puissance', -0.05) }], { y: TOP });
+title(tApp, FINAL, [{ text: 'OU', size: 220 }, { text: 'L’APPUI ?', size: 340, cls: 'r' }], { y: TOP + 40 });
 const cta = el('cta', '<b>N°06</b> QUI ENSUITE ? DIS-LE EN COMMENTAIRE ↓', $('#txt'));
 add((t) => { const v = t >= B(109) && t < FINAL; cta.style.visibility = v ? 'visible' : 'hidden'; cta.style.opacity = P(t, B(109), 0.15); });
 endShot(FINAL);
 shots.sort((a, b) => a.t0 - b.t0);
+shots.forEach((s, i) => {
+  if (s.kind !== 'seq') return;
+  const end = i + 1 < shots.length ? shots[i + 1].t0 : TOTAL, avail = (s.n - 1) / 30 - s.from;
+  s.rate = Math.min(1, avail / (end - s.t0));
+  if (avail <= 0) console.error('seq ' + s.id + ' has no frames left');
+});
 
 // ---------------------------------------------------------------- frame update
 const BIG = [...TL.cuts, FINAL];
@@ -264,6 +297,33 @@ function seek(t) {
       const cu = Math.max(0, us - subs[ci][0]);
       const z = [1.0, 1.2, 1.08, 1.3][ci % 4];
       s.fg.style.transform = `translate(${(ci % 2 ? -1 : 1) * 14 * cu}px, 0) scale(${(z + 0.05 * u + 0.06 * Math.exp(-(ci ? cu : u) * 16)).toFixed(4)})`;
+    } else if (s.kind === 'seq') {
+      const k = Math.floor(u / (2 * BT) + 1e-6), uk = u - k * 2 * BT;
+      const tight = (k + s.tight0) % 2 === 1, jx = tight ? ((k + s.tight0) % 4 === 1 ? 46 : -46) : 0;
+      const sc = s.s0 * (tight ? 1.14 : 1) + 0.025 * u + (k ? 0.05 : 0.1) * Math.exp(-uk * 16);
+      s.wrap.style.transform = `translate(${jx}px, 0) scale(${sc.toFixed(4)})`;
+      const f = Math.min(s.n, Math.max(1, Math.round((s.from + u * s.rate) * 30) + 1));
+      const src = SEQ + s.id + '/' + String(f).padStart(4, '0') + '.jpg';
+      if (s.im.getAttribute('src') !== src) { s.im.src = src; wait = s.im.decode().catch(() => null); }
+      const an = A3[s.id] ? A3[s.id].anchors : {};
+      for (const nt of s.notes) {
+        const p = an[nt.anchor] && an[nt.anchor][f - 1];
+        const on = p && p[2] && t >= nt.a && t < nt.b;
+        for (const e of [nt.ln, nt.dot, nt.box]) e.style.visibility = on ? 'visible' : 'hidden';
+        if (!on) continue;
+        const ax = p[0] * 1080, ay = p[1] * 1920;
+        const lx = clamp(ax + nt.dx, 250, 830), ly = ay + nt.dy;
+        const d = eOutCubic(P(t, nt.a, 0.22));
+        const ds = eOutExpo(P(t, nt.a, 0.12)) * (1 + 0.5 * Math.exp(-(t - nt.a) * 10));
+        nt.dot.setAttribute('cx', ax.toFixed(1)); nt.dot.setAttribute('cy', ay.toFixed(1)); nt.dot.setAttribute('r', (13 * ds).toFixed(2));
+        const ey = ly + (nt.dy < 0 ? 48 : -48);
+        nt.ln.setAttribute('x1', ax.toFixed(1)); nt.ln.setAttribute('y1', ay.toFixed(1));
+        nt.ln.setAttribute('x2', lerp(ax, lx, d).toFixed(1)); nt.ln.setAttribute('y2', lerp(ay, ey, d).toFixed(1));
+        const q = P(t, nt.a + 0.14, 0.12);
+        nt.box.style.opacity = q.toFixed(3);
+        nt.box.style.left = (lx - nt.box.offsetWidth / 2).toFixed(1) + 'px';
+        nt.box.style.top = (ly - nt.box.offsetHeight / 2 + 20 * (1 - eOutCubic(q))).toFixed(1) + 'px';
+      }
     } else if (s.kind === 'doc') {
       if (s.upd) s.upd(s, t);
     } else if (s.kind === 'end') {

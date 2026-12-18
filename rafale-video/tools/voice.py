@@ -46,4 +46,17 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-
                        "acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2,alimiter=limit=0.9",
                 "-ac", "2", "-c:a", "pcm_s16le", str(out)], check=True)
 raw.unlink()
+# sound effects, after the voice chain (not compressed with it): <proj>/audio/sfx.json [{"file", "at", "db"}]
+sfx = proj / "audio" / "sfx.json"
+if sfx.exists():
+    import json
+    st = load(out); v = np.zeros(int(round(dur * SR)), dtype=np.float32); v[:min(len(st), len(v))] = st[:len(v)]
+    for e in json.loads(sfx.read_text()):
+        x = load(proj / "audio" / e["file"]) * 10 ** (e.get("db", 0) / 20)
+        i = int(round(e["at"] * SR)); n = min(len(x), len(v) - i)
+        v[i:i + n] += x[:n]
+    v.tofile(raw)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(raw),
+                    "-af", "alimiter=limit=0.9", "-ac", "2", "-c:a", "pcm_s16le", str(out)], check=True)
+    raw.unlink()
 print("wrote", out, f"{dur:.2f}s")
