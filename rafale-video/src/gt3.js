@@ -201,9 +201,8 @@ title(C('gagne'), C('nom'), [{ text: 'ET C’EST ELLE', size: 150 }, { text: 'QU
 const sNom = seq(C('nom'), 'nom');
 title(C('nom'), W('nom', 'pas', -0.05), [{ text: 'PORSCHE 911', size: 170 }, { text: 'GT3 RS', size: 300, cls: 'r', at: W('nom', 'gt', -0.05) }], { y: TOP });
 note(sNom, 'door', C('nom') + 1.05, W('nom', 'pas', -0.05), 'PORTIÈRES', 'EN CARBONE', { dx: 60, dy: 330 });
-const sMot = seq(W('nom', 'pas', -0.05), 'moteur');
+seq(W('nom', 'pas', -0.05), 'engine', { credit: CR.engine });
 title(W('nom', 'pas', -0.05), W('nom', 'six', -0.1), [{ text: 'PAS DE', size: 170 }, { text: 'TURBO', size: 300, cls: 'r' }], { y: TOP });
-seq(W('nom', 'six', -0.1), 'engine', { credit: CR.engine });
 counter(W('nom', 'six', -0.1), C('air'), { y: 1470, steps: [
   { at: W('nom', 'six', -0.1), from: 0, to: 6, dur: 0.25, kick: 'MOTEUR À PLAT', lab: 'CYLINDRES' },
   { at: W('nom', 'quatre', -0.1), from: 0, to: 4, dur: 0.25, kick: 'ATMOSPHÉRIQUE', lab: 'LITRES' },
@@ -226,9 +225,9 @@ seq(W('drs', 'premiere', -0.15), 'serie');
 title(W('drs', 'premiere', -0.15), C('ring'), [{ text: 'UNE PREMIÈRE', size: 200, cls: 'r' }, { text: 'SUR UNE PORSCHE DE SÉRIE', size: 72, cls: 'k', at: W('drs', 'serie', -0.3) }], { y: TOP });
 // 04 · Nürburgring, April 2026: the Nordschleife draws itself (OpenStreetMap)
 seq(C('ring'), 'ring', { credit: CR.track });
-title(C('ring'), W('ring', 'nurburgring', -0.15), [{ text: 'AVRIL', size: 200 }, { text: '2026', size: 320, cls: 'r', at: W('ring', 'deux', -0.05) }], { y: 430 });
-title(W('ring', 'nurburgring', -0.15), W('ring', 'enfer', -0.1), [{ text: 'NÜRBURGRING', size: 200, cls: 'r' }, { text: 'BOUCLE NORD · 20,8 KM', size: 74, cls: 'k' }], { y: 430 });
-title(W('ring', 'enfer', -0.1), C('chrono'), [{ text: 'L’ENFER', size: 220 }, { text: 'VERT', size: 300, cls: 'r' }], { y: 430 });
+title(C('ring'), W('ring', 'nurburgring', -0.15), [{ text: 'AVRIL', size: 170 }, { text: '2026', size: 260, cls: 'r', at: W('ring', 'deux', -0.05) }], { y: 1560 });
+title(W('ring', 'nurburgring', -0.15), W('ring', 'enfer', -0.1), [{ text: 'NÜRBURGRING', size: 200, cls: 'r' }, { text: 'BOUCLE NORD · 20,8 KM', size: 74, cls: 'k' }], { y: 1560 });
+title(W('ring', 'enfer', -0.1), C('chrono'), [{ text: 'L’ENFER', size: 190 }, { text: 'VERT', size: 260, cls: 'r' }], { y: 1560 });
 // 05 · 6:45.389 with the Manthey kit: flat out, then the lap on the map (the dot runs while the timer counts)
 seq(C('chrono'), 'run');
 title(C('chrono'), W('chrono', 'boucle', -0.15), [{ text: 'KIT', size: 170 }, { text: 'MANTHEY', size: 260, cls: 'r', at: W('chrono', 'mantai', -0.05) }], { y: TOP });
@@ -240,7 +239,7 @@ title(C('corvette'), C('mustang'), [{ text: 'DEVANT', size: 160 }, { text: 'UNE 
 // 07 · the twist: the Mustang, the same day
 seq(C('mustang'), 'mu_reveal', { credit: CR.mustang });
 title(C('mustang'), W('mustang', 'mustang', -0.15), [{ text: 'MAIS', size: 170 }, { text: 'LE JOUR MÊME', size: 230, cls: 'r', at: W('mustang', 'jour', -0.05) }], { y: TOP });
-title(W('mustang', 'mustang', -0.15), W('mustang', 'six', -0.15), [{ text: 'FORD', size: 170 }, { text: 'MUSTANG GTD', size: 230, cls: 'r' }], { y: TOP });
+title(W('mustang', 'mustang', -0.15), W('mustang', 'six', -0.15), [{ text: 'FORD', size: 170 }, { text: 'MUSTANG GTD', size: 200, cls: 'r' }], { y: TOP });
 chrono(W('mustang', 'six', -0.15), C('fin'), { to: 400.835, dur: 0.7, kick: 'ENCORE MIEUX', lab: 'MUSTANG GTD COMPETITION', sub: 'ANNONCÉ LE MÊME JOUR', y: 1480 });
 // 08 · power… or downforce? — finale turntable: both doors, both windows, the front lid
 seq(C('fin'), 'fin');
